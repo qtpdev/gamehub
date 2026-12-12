@@ -55,16 +55,24 @@
     }
 
     @keyframes urgentPulse {
-    /* Chế độ TV thuần túy: ẩn thanh cuộn & tối ưu vùng hiển thị 2/3 trên */
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.01); box-shadow: 0 0 32px 6px rgba(239, 68, 68, 0.55); }
+    }
+    .urgent-pulse {
+      animation: urgentPulse 0.8s infinite;
+    }
+
+    /* Chế độ TV & Chơi 1 máy: khóa vừa khít 100% chiều cao khung hình, không bao giờ lẹm */
     body.mode-tv {
       overflow: hidden;
-      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
     }
 
     .cw-responsive-cell {
-      width: clamp(24px, 3.1vw, 44px);
-      height: clamp(24px, 3.1vw, 44px);
-      font-size: clamp(0.85rem, 1.5vw, 1.35rem);
+      width: clamp(22px, 2.7vw, 38px);
+      height: clamp(22px, 2.7vw, 38px);
+      font-size: clamp(0.8rem, 1.35vw, 1.2rem);
     }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -262,7 +270,7 @@
        VIEW 1: CHẾ ĐỘ TRÌNH CHIẾU (TV DISPLAY MODE) & CHƠI TRỰC TIẾP (SOLO)
        Tối ưu 16:9 ngang, luôn nằm gọn 100% trong 1 khung hình không tràn dưới
   ====================================================================== -->
-  <main id="view-tv" class="mode-container hidden flex-1 w-full px-3 md:px-6 pt-1 pb-4 flex-col justify-start overflow-hidden">
+  <main id="view-tv" class="mode-container hidden flex-1 min-h-0 w-full px-3 md:px-5 pt-1 pb-14 flex-col justify-start overflow-hidden">
 
     <!-- BANNER MỞ KHÓA ÂM THANH TRÊN TV (HIỆN KHI CHƯA CHẠM VÀO TRANG TV) -->
     <div id="tvAudioUnlockBanner" class="max-w-3xl mx-auto w-full mb-1.5 shrink-0">
@@ -272,126 +280,126 @@
     </div>
     
     <!-- TV LOBBY -->
-    <div id="tv-lobby" class="max-w-6xl mx-auto w-full pt-1">
-      <div class="text-center mb-4">
-        <h2 class="text-3xl md:text-5xl font-black text-white drop-shadow">
+    <div id="tv-lobby" class="max-w-6xl mx-auto w-full flex-1 min-h-0 flex flex-col justify-center overflow-y-auto py-1">
+      <div class="text-center mb-3 shrink-0">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white drop-shadow">
           CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI <span class="text-amber-400">TOURGAME HUB</span>
         </h2>
-        <p class="text-sky-300 text-lg md:text-2xl font-bold mt-1">
+        <p class="text-sky-300 text-sm sm:text-base md:text-xl font-bold mt-0.5">
           Sẵn sàng bùng nổ tiếng cười trên hành trình! • Mã Phòng: <span class="text-amber-300">#<span class="room-pin-badge">8888</span></span>
         </p>
       </div>
-      <div id="tvLobbyGameCards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      <div id="tvLobbyGameCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"></div>
     </div>
 
     <!-- TV GAME 1: LẬT Ô CHỮ DU LỊCH (LUÔN CHIA 2 CỘT NGANG TỪ MÀN HÌNH VỪA TRỞ LÊN) -->
-    <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch pt-0.5">
-      <div class="md:col-span-7 tv-panel rounded-2xl p-3 md:p-4 flex flex-col items-center justify-center overflow-hidden">
-        <div id="tvCwTitle" class="text-sky-300 font-black text-base md:text-xl mb-1.5 uppercase tracking-wide text-center">DI SẢN VỊNH HẠ LONG</div>
-        <div id="tvCwGrid" class="flex flex-col gap-1.5 w-full items-center justify-center py-0.5"></div>
+    <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full flex-1 min-h-0 grid-cols-1 md:grid-cols-12 gap-3 items-stretch pt-0.5 overflow-hidden">
+      <div class="md:col-span-7 tv-panel rounded-2xl p-2.5 md:p-3 flex flex-col items-center justify-center overflow-hidden min-h-0">
+        <div id="tvCwTitle" class="text-sky-300 font-black text-sm md:text-lg mb-1 uppercase tracking-wide text-center shrink-0">DI SẢN VỊNH HẠ LONG</div>
+        <div id="tvCwGrid" class="flex flex-col gap-1 w-full items-center justify-center overflow-y-auto min-h-0"></div>
       </div>
-      <div class="md:col-span-5 tv-panel rounded-2xl p-3.5 md:p-5 border-2 border-sky-400/40 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-xl text-sm md:text-lg">HÀNG SỐ 1</span>
-            <span id="tvCwTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-3 py-1 rounded-xl text-base md:text-xl">⏱️ 20s</span>
+      <div class="md:col-span-5 tv-panel rounded-2xl p-3 md:p-4 border-2 border-sky-400/40 flex flex-col justify-between min-h-0 overflow-hidden">
+        <div class="flex flex-col flex-1 min-h-0">
+          <div class="flex items-center justify-between mb-2 shrink-0">
+            <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs md:text-base">HÀNG SỐ 1</span>
+            <span id="tvCwTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-3 py-1 rounded-xl text-sm md:text-lg">⏱️ 20s</span>
           </div>
-          <div class="bg-slate-950/85 border border-slate-700 rounded-xl p-3.5 md:p-5 min-h-[120px] md:min-h-[160px] flex items-center">
-            <p id="tvCwClue" class="text-lg md:text-2xl font-extrabold text-white leading-snug">Đang chờ câu hỏi...</p>
+          <div class="bg-slate-950/85 border border-slate-700 rounded-xl p-3 md:p-4 flex-1 min-h-0 flex items-center overflow-y-auto">
+            <p id="tvCwClue" class="text-base sm:text-lg md:text-2xl font-extrabold text-white leading-snug">Đang chờ câu hỏi...</p>
           </div>
         </div>
-        <div id="tvCwKeywordBanner" class="hidden mt-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-lg md:text-2xl p-3 rounded-xl text-center shadow-xl">
+        <div id="tvCwKeywordBanner" class="hidden mt-2 shrink-0 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-base md:text-xl p-2.5 rounded-xl text-center shadow-xl">
           🏆 TỪ KHÓA: HALONG
         </div>
       </div>
     </div>
 
     <!-- TV GAME 2: ĐOÁN TỪ HEADS UP! -->
-    <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full pt-0.5">
-      <div id="tvHuCard" class="tv-panel rounded-2xl p-4 md:p-7 border-4 border-amber-400/40 flex flex-col justify-between items-center text-center min-h-[280px] md:min-h-[340px]">
-        <div class="w-full">
-          <div class="flex justify-between items-center mb-2 font-black text-xl md:text-2xl">
-            <span id="tvHuCatBadge" class="bg-amber-400/20 text-amber-300 px-4 py-1 rounded-xl border border-amber-400/40">Chủ đề</span>
-            <span class="text-emerald-300">Đúng lượt này: <strong id="tvHuCorrectCount" class="text-3xl text-white">0</strong></span>
-            <span id="tvHuTimer" class="text-3xl md:text-5xl text-emerald-400 font-black">60s</span>
+    <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 pt-0.5 flex flex-col">
+      <div id="tvHuCard" class="tv-panel rounded-2xl p-4 md:p-6 border-4 border-amber-400/40 flex-1 min-h-0 flex flex-col justify-between items-center text-center overflow-hidden">
+        <div class="w-full shrink-0">
+          <div class="flex justify-between items-center mb-2 font-black text-base md:text-2xl">
+            <span id="tvHuCatBadge" class="bg-amber-400/20 text-amber-300 px-3 py-1 rounded-xl border border-amber-400/40">Chủ đề</span>
+            <span class="text-emerald-300">Đúng lượt này: <strong id="tvHuCorrectCount" class="text-2xl md:text-3xl text-white">0</strong></span>
+            <span id="tvHuTimer" class="text-2xl md:text-4xl text-emerald-400 font-black">60s</span>
           </div>
-          <div class="w-full h-5 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
+          <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
             <div id="tvHuProgress" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
           </div>
         </div>
 
-        <div id="tvHuReadyMsg" class="my-auto py-6">
-          <div class="text-6xl mb-3">🙈👉📺</div>
-          <div class="text-3xl md:text-5xl font-black text-white">Mời người chơi đứng quay lưng với màn hình TV!</div>
+        <div id="tvHuReadyMsg" class="my-auto py-2">
+          <div class="text-5xl md:text-6xl mb-2">🙈👉📺</div>
+          <div class="text-2xl md:text-4xl font-black text-white">Mời người chơi đứng quay lưng với màn hình TV!</div>
         </div>
 
-        <div id="tvHuWordDisplay" class="hidden my-auto py-4 text-6xl md:text-8xl font-black text-amber-300 uppercase tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
+        <div id="tvHuWordDisplay" class="hidden my-auto py-2 text-5xl sm:text-6xl md:text-8xl font-black text-amber-300 uppercase tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
           BÁNH XÈO
         </div>
 
-        <div id="tvHuSummaryDisplay" class="hidden my-auto w-full">
-          <div class="text-3xl md:text-4xl font-black text-amber-400 mb-4">⏰ HẾT GIỜ! KẾT QUẢ LƯỢT CHƠI</div>
-          <div id="tvHuSummaryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-48 overflow-y-auto"></div>
+        <div id="tvHuSummaryDisplay" class="hidden my-auto w-full min-h-0 flex flex-col">
+          <div class="text-2xl md:text-3xl font-black text-amber-400 mb-3 shrink-0">⏰ HẾT GIỜ! KẾT QUẢ LƯỢT CHƠI</div>
+          <div id="tvHuSummaryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 overflow-y-auto max-h-40"></div>
         </div>
       </div>
     </div>
 
     <!-- TV GAME 3: ZOOM ẢNH ĐOÁN VẬT (CHIA 2 CỘT NGANG GỌN GÀNG) -->
-    <div id="tv-game3" class="hidden max-w-6xl mx-auto w-full grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch pt-0.5">
-      <div class="md:col-span-7 tv-panel rounded-2xl p-3 flex items-center justify-center border-2 border-emerald-400/40">
-        <div class="w-full h-[240px] md:h-[340px] rounded-xl overflow-hidden bg-slate-950 relative border-2 border-slate-700 flex items-center justify-center">
+    <div id="tv-game3" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 grid-cols-1 md:grid-cols-12 gap-3 items-stretch pt-0.5 overflow-hidden">
+      <div class="md:col-span-7 tv-panel rounded-2xl p-2.5 flex items-center justify-center border-2 border-emerald-400/40 min-h-0 overflow-hidden">
+        <div class="w-full h-full min-h-[180px] rounded-xl overflow-hidden bg-slate-950 relative border-2 border-slate-700 flex items-center justify-center">
           <img id="tvZoomImg" src="" alt="Zoom" class="zoom-stage-img w-full h-full object-contain" />
-          <div id="tvZoomLevelBadge" class="absolute top-3 left-3 bg-slate-950/90 border border-amber-400/60 text-amber-300 font-black px-4 py-1.5 rounded-xl text-lg">
+          <div id="tvZoomLevelBadge" class="absolute top-2.5 left-2.5 bg-slate-950/90 border border-amber-400/60 text-amber-300 font-black px-3 py-1 rounded-xl text-sm md:text-base">
             🔍 Phóng đại: 500%
           </div>
-          <div id="tvZoomPointsBadge" class="absolute top-3 right-3 bg-emerald-500 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xl">
+          <div id="tvZoomPointsBadge" class="absolute top-2.5 right-2.5 bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-xl text-sm md:text-lg">
             💎 +50 Điểm
           </div>
         </div>
       </div>
-      <div class="lg:col-span-5 tv-panel rounded-3xl p-6 border-2 border-emerald-400/30 flex flex-col justify-between">
-        <div>
-          <span id="tvZoomCounter" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-black px-4 py-1.5 rounded-xl text-lg">Ảnh 1 / 4</span>
-          <div class="mt-4 bg-slate-950/85 border border-slate-700 rounded-2xl p-5">
-            <div class="text-sm uppercase text-amber-400 font-extrabold mb-1">💡 Gợi ý:</div>
-            <div id="tvZoomHint" class="text-2xl font-bold text-white leading-snug">Gợi ý</div>
+      <div class="md:col-span-5 tv-panel rounded-2xl p-3.5 md:p-4 border-2 border-emerald-400/30 flex flex-col justify-between gap-2 min-h-0 overflow-hidden">
+        <div class="flex flex-col flex-1 min-h-0">
+          <span id="tvZoomCounter" class="self-start bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-black px-3 py-1 rounded-xl text-sm md:text-base shrink-0">Ảnh 1 / 4</span>
+          <div class="mt-2.5 bg-slate-950/85 border border-slate-700 rounded-xl p-3.5 flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
+            <div class="text-xs uppercase text-amber-400 font-extrabold mb-1">💡 Gợi ý:</div>
+            <div id="tvZoomHint" class="text-lg md:text-2xl font-bold text-white leading-snug">Gợi ý</div>
           </div>
         </div>
-        <div class="bg-slate-950/90 border-2 border-amber-400/40 rounded-2xl p-5 text-center">
-          <div class="text-xs uppercase text-emerald-400 font-extrabold mb-1">🎯 Đáp án</div>
-          <div id="tvZoomAnswer" class="text-3xl md:text-4xl font-black text-slate-600">? ? ? ? ? ?</div>
+        <div class="bg-slate-950/90 border-2 border-amber-400/40 rounded-xl p-3 text-center shrink-0">
+          <div class="text-[11px] uppercase text-emerald-400 font-extrabold mb-0.5">🎯 Đáp án</div>
+          <div id="tvZoomAnswer" class="text-2xl md:text-3xl font-black text-slate-600">? ? ? ? ? ?</div>
         </div>
       </div>
     </div>
 
     <!-- TV CUSTOM GAME -->
-    <div id="tv-custom" class="hidden max-w-6xl mx-auto w-full pt-1">
-      <div class="tv-panel rounded-3xl p-6 md:p-8 border-2 border-purple-400/40 flex flex-col justify-between min-h-[360px]">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-3 mb-4">
-          <div class="flex items-center gap-3">
-            <span id="tvCustomIcon" class="text-4xl">🎯</span>
+    <div id="tv-custom" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 pt-0.5 flex flex-col">
+      <div class="tv-panel rounded-2xl p-4 md:p-5 border-2 border-purple-400/40 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-2 mb-2 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span id="tvCustomIcon" class="text-3xl">🎯</span>
             <div>
-              <h2 id="tvCustomTitle" class="text-2xl md:text-3xl font-black text-purple-300">Tên Game Tùy Chỉnh</h2>
-              <p id="tvCustomRule" class="text-slate-300 text-sm md:text-base">Luật chơi tóm tắt</p>
+              <h2 id="tvCustomTitle" class="text-xl md:text-2xl font-black text-purple-300">Tên Game Tùy Chỉnh</h2>
+              <p id="tvCustomRule" class="text-slate-300 text-xs md:text-sm">Luật chơi tóm tắt</p>
             </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="tvCustomCounter" class="bg-purple-500/20 text-purple-300 border border-purple-400/40 font-black px-4 py-1.5 rounded-xl text-lg">Câu 1/5</span>
-            <span id="tvCustomTimer" class="bg-slate-900 text-amber-300 border border-amber-400/40 font-black px-4 py-1.5 rounded-xl text-2xl">⏱️ 20s</span>
+          <div class="flex items-center gap-2">
+            <span id="tvCustomCounter" class="bg-purple-500/20 text-purple-300 border border-purple-400/40 font-black px-3 py-1 rounded-xl text-sm md:text-base">Câu 1/5</span>
+            <span id="tvCustomTimer" class="bg-slate-900 text-amber-300 border border-amber-400/40 font-black px-3 py-1 rounded-xl text-lg md:text-xl">⏱️ 20s</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center my-auto">
-          <div id="tvCustomImgWrap" class="hidden md:col-span-5 bg-slate-950 rounded-2xl overflow-hidden border border-slate-700 h-60 flex items-center justify-center">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center flex-1 min-h-0 overflow-y-auto">
+          <div id="tvCustomImgWrap" class="hidden md:col-span-5 bg-slate-950 rounded-xl overflow-hidden border border-slate-700 h-44 md:h-52 flex items-center justify-center">
             <img id="tvCustomImg" src="" class="w-full h-full object-contain">
           </div>
-          <div id="tvCustomTextWrap" class="md:col-span-12 bg-slate-950/80 border border-slate-700 rounded-2xl p-6">
-            <div id="tvCustomQuestion" class="text-2xl md:text-4xl font-black text-white leading-snug">Nội dung câu hỏi</div>
-            <div id="tvCustomOptions" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4"></div>
+          <div id="tvCustomTextWrap" class="md:col-span-12 bg-slate-950/80 border border-slate-700 rounded-xl p-4">
+            <div id="tvCustomQuestion" class="text-xl md:text-3xl font-black text-white leading-snug">Nội dung câu hỏi</div>
+            <div id="tvCustomOptions" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-3"></div>
           </div>
         </div>
 
-        <div id="tvCustomAnswerBox" class="hidden mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-2xl md:text-3xl p-4 rounded-2xl text-center">
+        <div id="tvCustomAnswerBox" class="hidden mt-2 shrink-0 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xl md:text-2xl p-2.5 rounded-xl text-center">
           ✅ ĐÁP ÁN: ...
         </div>
       </div>
@@ -1778,26 +1786,30 @@
       ['tv-lobby', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-custom'].forEach(id => {
         const el = document.getElementById(id);
         el.classList.add('hidden');
-        el.classList.remove('grid');
+        el.classList.remove('grid', 'flex');
       });
 
       const g = liveState.activeGame;
 
       if (g === 'lobby') {
-        document.getElementById('tv-lobby').classList.remove('hidden');
+        const lobby = document.getElementById('tv-lobby');
+        lobby.classList.remove('hidden');
+        lobby.classList.add('flex');
         const cards = [
-          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', color: 'sky' },
-          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', color: 'amber' },
-          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 500% đoán vật thể đặc trưng', color: 'emerald' },
-          ...dbData.customGames.map(cg => ({ key: `custom:${cg.id}`, icon: cg.icon, title: cg.title, desc: cg.rule || 'Trò chơi đặc biệt trên xe', color: 'purple' }))
+          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/50 hover:border-sky-300', titleCls: 'text-sky-300', badgeCls: 'bg-sky-500/20 text-sky-300' },
+          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/50 hover:border-amber-300', titleCls: 'text-amber-300', badgeCls: 'bg-amber-500/20 text-amber-300' },
+          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 500% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/50 hover:border-emerald-300', titleCls: 'text-emerald-300', badgeCls: 'bg-emerald-500/20 text-emerald-300' },
+          ...dbData.customGames.map(cg => ({ key: `custom:${cg.id}`, icon: cg.icon, title: cg.title, desc: cg.rule || 'Trò chơi đặc biệt trên xe', borderCls: 'border-purple-400/50 hover:border-purple-300', titleCls: 'text-purple-300', badgeCls: 'bg-purple-500/20 text-purple-300' }))
         ];
         document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-          <div onclick="${currentAppMode === 'solo' ? `remoteSelectGame('${c.key}')` : ''}"
-            class="tv-panel rounded-3xl p-6 border-2 border-${c.color}-400/40 ${currentAppMode === 'solo' ? 'cursor-pointer hover:border-white hover:-translate-y-1 transition' : ''}">
-            <div class="text-5xl mb-3">${c.icon}</div>
-            <h3 class="text-2xl md:text-3xl font-black text-${c.color}-300 mb-2">${c.title}</h3>
-            <p class="text-slate-200 text-lg">${c.desc}</p>
-            ${currentAppMode === 'solo' ? `<div class="mt-4 inline-block bg-${c.color}-500/20 text-${c.color}-300 font-extrabold px-3 py-1 rounded-xl text-sm">▶ Bấm để chơi ngay</div>` : ''}
+          <div role="button" tabindex="0" onclick="handleLobbyCardClick('${c.key}')"
+            class="tv-panel rounded-2xl p-4 md:p-5 border-2 ${c.borderCls} flex flex-col justify-between ${currentAppMode === 'solo' ? 'cursor-pointer hover:-translate-y-1 transition shadow-lg' : ''}">
+            <div>
+              <div class="text-4xl mb-2">${c.icon}</div>
+              <h3 class="text-xl md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
+              <p class="text-slate-200 text-sm md:text-base">${c.desc}</p>
+            </div>
+            ${currentAppMode === 'solo' ? `<div class="mt-3 self-start ${c.badgeCls} font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">▶ Bấm để chơi ngay</div>` : ''}
           </div>
         `).join('');
       } else if (g === 'game1') {
@@ -1805,18 +1817,28 @@
         el.classList.remove('hidden'); el.classList.add('grid');
         renderTvCrossword();
       } else if (g === 'game2') {
-        document.getElementById('tv-game2').classList.remove('hidden');
+        const el = document.getElementById('tv-game2');
+        el.classList.remove('hidden'); el.classList.add('flex');
         renderTvHeadsUp();
       } else if (g === 'game3') {
         const el = document.getElementById('tv-game3');
         el.classList.remove('hidden'); el.classList.add('grid');
         await renderTvZoom();
       } else if (g.startsWith('custom:')) {
-        document.getElementById('tv-custom').classList.remove('hidden');
+        const el = document.getElementById('tv-custom');
+        el.classList.remove('hidden'); el.classList.add('flex');
         await renderTvCustomGame();
       }
 
       if (currentAppMode === 'solo') renderSoloControlButtons();
+    }
+
+    function handleLobbyCardClick(gameKey) {
+      if (currentAppMode === 'solo') {
+        remoteSelectGame(gameKey);
+      } else {
+        showToast('💡 Đang ở chế độ TV Display. Hãy dùng Remote iPad để chọn game hoặc chuyển sang Chơi Trực Tiếp (1 Máy).');
+      }
     }
 
     function renderSoloControlButtons() {
