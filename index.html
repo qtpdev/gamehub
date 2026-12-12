@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TourGame Hub Pro - TV Xe Du Lịch, Remote iPad & Firebase Cloud</title>
+  <title>TourGame Hub Pro - TV, Remote iPad & Admin Cloud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
 
-  <!-- FIREBASE SDK v10 COMPAT (REALTIME DATABASE + STORAGE) -->
+  <!-- FIREBASE SDK V10 (COMPAT CHO SINGLE-FILE OFFLINE + CLOUD SYNC) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
@@ -21,28 +21,150 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background: radial-gradient(circle at 50% 8%, #0f2c4a 0%, #06101e 65%, #030710 100%);
-      color: #f8fafc;
+    html, body {
+      max-width: 100%;
       overflow-x: hidden;
-      min-height: 100vh;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #0f2942 0%, #06101e 65%, #030710 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .tv-panel {
-      background: rgba(13, 30, 54, 0.86);
+      background: rgba(13, 30, 54, 0.88);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* =====================================================================
+       CHẾ ĐỘ GIAO DIỆN SÁNG (LIGHT MODE - CHỐNG CHÓI BAN NGÀY TRÊN XE)
+    ====================================================================== */
+    body.theme-light {
+      background: radial-gradient(circle at 50% 10%, #e0f2fe 0%, #f1f5f9 65%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+
+    body.theme-light #launcherOverlay {
+      background: rgba(241, 245, 249, 0.96);
+    }
+
+    body.theme-light .tv-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(14, 165, 233, 0.42);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+    }
+
+    body.theme-light .text-white {
+      color: #0f172a !important;
+    }
+
+    body.theme-light .text-slate-200,
+    body.theme-light .text-slate-300 {
+      color: #334155 !important;
+    }
+
+    body.theme-light .text-slate-400 {
+      color: #475569 !important;
+    }
+
+    body.theme-light .text-sky-300 {
+      color: #0369a1 !important;
+    }
+
+    body.theme-light .text-sky-200 {
+      color: #075985 !important;
+    }
+
+    body.theme-light .text-amber-300,
+    body.theme-light .text-amber-400 {
+      color: #b45309 !important;
+    }
+
+    body.theme-light .text-emerald-300,
+    body.theme-light .text-emerald-400 {
+      color: #047857 !important;
+    }
+
+    body.theme-light .text-purple-300 {
+      color: #6d28d9 !important;
+    }
+
+    body.theme-light .bg-slate-950,
+    body.theme-light .bg-slate-950\/95,
+    body.theme-light .bg-slate-950\/90,
+    body.theme-light .bg-slate-950\/85,
+    body.theme-light .bg-slate-950\/80,
+    body.theme-light .bg-slate-900,
+    body.theme-light .bg-slate-900\/95,
+    body.theme-light .bg-slate-900\/90,
+    body.theme-light .bg-slate-900\/80 {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+
+    body.theme-light .bg-slate-800,
+    body.theme-light .bg-slate-800\/90 {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    body.theme-light .bg-sky-950\/90,
+    body.theme-light .bg-sky-950\/80 {
+      background-color: #e0f2fe !important;
+    }
+
+    body.theme-light .bg-amber-950\/75,
+    body.theme-light .bg-amber-950\/60,
+    body.theme-light .bg-amber-950\/50 {
+      background-color: #fef3c7 !important;
+    }
+
+    body.theme-light .bg-emerald-950\/50 {
+      background-color: #d1fae5 !important;
+    }
+
+    body.theme-light .bg-purple-950\/50 {
+      background-color: #f3e8ff !important;
+    }
+
+    body.theme-light .border-slate-700,
+    body.theme-light .border-slate-600 {
+      border-color: #cbd5e1 !important;
+    }
+
+    /* Giữ nguyên chữ trắng trên các nút hành động nền đậm */
+    body.theme-light .bg-rose-600,
+    body.theme-light .bg-rose-700,
+    body.theme-light .bg-sky-600,
+    body.theme-light .bg-emerald-600,
+    body.theme-light .bg-indigo-600,
+    body.theme-light .bg-purple-500 {
+      color: #ffffff !important;
+    }
+
+    .tv-panel {
+      background: rgba(13, 30, 54, 0.88);
       backdrop-filter: blur(14px);
       border: 2px solid rgba(56, 189, 248, 0.28);
       box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72);
     }
 
     .remote-btn {
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease, background-color 0.2s ease;
     }
     .remote-btn:active {
       transform: scale(0.95);
     }
 
     .cw-cell {
+      width: clamp(24px, 3.2vw, 46px);
+      height: clamp(24px, 3.2vw, 46px);
+      font-size: clamp(0.85rem, 1.5vw, 1.45rem);
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
     }
     .cw-cell.revealed {
@@ -62,20 +184,14 @@
       animation: urgentPulse 0.8s infinite;
     }
 
-    /* Chế độ TV & Chơi 1 máy: khóa vừa khít 100% chiều cao khung hình, không bao giờ lẹm */
-    body.mode-tv {
-      overflow: hidden;
+    body.mode-tv,
+    body.mode-solo {
       height: 100dvh;
       max-height: 100dvh;
+      overflow: hidden;
     }
 
-    .cw-responsive-cell {
-      width: clamp(22px, 2.7vw, 38px);
-      height: clamp(22px, 2.7vw, 38px);
-      font-size: clamp(0.8rem, 1.35vw, 1.2rem);
-    }
-
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
     ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
   </style>
@@ -86,525 +202,504 @@
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
   <!-- TOAST THÔNG BÁO -->
-  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
-    <div id="toastInner" class="px-6 py-3 rounded-2xl font-extrabold text-base md:text-xl shadow-2xl border-2 bg-slate-900/95 text-amber-300 border-amber-400">
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4 w-[92%] max-w-md text-center">
+    <div id="toastInner" class="px-5 py-2.5 rounded-2xl font-extrabold text-sm md:text-lg shadow-2xl border-2 bg-slate-900/95 text-amber-300 border-amber-400">
       Thông báo
     </div>
   </div>
 
-  <!-- MODAL KẾT NỐI PHÒNG CLOUD FIREBASE (PIN 4-12 KÝ TỰ) -->
+  <!-- MODAL CẤU HÌNH ĐỒNG BỘ FIREBASE CLOUD & MÃ PIN PHÒNG -->
   <div id="syncModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="tv-panel rounded-3xl max-w-xl w-full p-6 md:p-7 border-2 border-sky-400/50">
-      <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-4">
-        <h2 class="text-2xl font-black text-sky-300 flex items-center gap-2">
-          <span>☁️</span> Đồng Bộ Cloud Firebase (TV ↔ iPad)
+    <div class="tv-panel rounded-3xl max-w-xl w-full p-5 md:p-7 border-2 border-sky-400/50 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <h2 class="text-xl md:text-2xl font-black text-sky-300 flex items-center gap-2">
+          <span>☁️</span> Đồng Bộ Cloud TV ↔ iPad
         </h2>
-        <button onclick="toggleSyncModal(false)" class="bg-slate-800 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl">Đóng</button>
+        <button onclick="toggleSyncModal(false)" class="bg-slate-800 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl text-sm">Đóng</button>
       </div>
 
-      <div class="space-y-4 text-sm md:text-base">
-        <div class="bg-emerald-950/50 border border-emerald-500/40 p-4 rounded-2xl">
-          <div class="font-black text-emerald-300 text-base mb-1">✅ Đã kết nối sẵn dự án: <code>gamehub-5d06e</code></div>
-          <p class="text-slate-300 text-xs md:text-sm">
-            Trạng thái trận đấu đồng bộ tại <code>rooms/{pin}</code> và hình ảnh tự động tải lên <code>tourgame_media/{pin}/</code> kèm cache ngoại tuyến <strong>IndexedDB</strong> khi qua vùng mất 4G.
-          </p>
+      <div class="space-y-4 text-sm">
+        <div class="bg-emerald-950/50 border border-emerald-500/40 p-3.5 rounded-2xl">
+          <div class="font-black text-emerald-300 text-base mb-1">✅ Đã kết nối Firebase: gamehub-5d06e</div>
+          <p class="text-slate-300 text-xs md:text-sm">Nhập cùng <strong>Mã PIN Phòng</strong> trên cả TV và iPad để đồng bộ tức thì theo thời gian thực.</p>
         </div>
 
         <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-2xl space-y-3">
-          <label class="block text-xs font-extrabold text-amber-300 uppercase">Mã PIN Phòng Tour (4 - 12 ký tự, nhập giống nhau trên TV và iPad):</label>
+          <label class="block text-xs font-bold text-slate-400 uppercase">Mã PIN Phòng Tour (4–12 ký tự)</label>
           <div class="flex gap-2">
-            <input id="syncRoomPinInput" type="text" minlength="4" maxlength="12" value="8888"
-              class="flex-1 bg-slate-800 border-2 border-amber-400/60 rounded-xl px-4 py-2.5 text-amber-300 font-black text-2xl tracking-widest uppercase">
-            <button onclick="generateRandomPin()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 font-extrabold px-4 py-2.5 rounded-xl border border-slate-600">
-              🎲 Tạo PIN
-            </button>
+            <input id="syncRoomPinInput" type="text" value="8888" maxlength="12" class="flex-1 min-w-0 bg-slate-800 border border-amber-400/50 rounded-xl px-4 py-2.5 text-amber-300 font-black text-xl tracking-widest uppercase">
+            <button onclick="generateRandomPin()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shrink-0">🎲 Ngẫu nhiên</button>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-            <button onclick="saveSyncPinAndConnect()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3 px-4 rounded-xl">
-              🔗 Tham Gia Phòng Này
-            </button>
-            <button onclick="pushFullDataAndStateToCloud()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 px-4 rounded-xl">
-              ☁️ Đồng Bộ Cloud Ngay
-            </button>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveSyncPinAndConnect()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black px-5 py-2.5 rounded-xl">🔗 Vào Phòng Ngay</button>
+            <button onclick="pushFullDataAndStateToCloud()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl">☁️ Đẩy Dữ Liệu Lên Cloud</button>
           </div>
-
-          <div id="syncModalStatusText" class="text-xs font-bold text-emerald-400 pt-1">
-            Trạng thái: Sẵn sàng kết nối Firebase Realtime Database...
-          </div>
+          <div id="syncStatusText" class="text-xs font-bold text-emerald-400">Trạng thái: Sẵn sàng kết nối Phòng #8888</div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       MÀN HÌNH KHỞI ĐỘNG CHỌN 1 TRONG 3 CHẾ ĐỘ (LAUNCHER)
+       MÀN HÌNH KHỞI ĐỘNG CHỌN 1 TRONG 4 CHẾ ĐỘ (LAUNCHER)
   ====================================================================== -->
-  <div id="launcherOverlay" class="fixed inset-0 z-40 bg-[#050d1a]/95 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-8 overflow-y-auto">
-    <div class="max-w-5xl w-full">
-      <div class="text-center mb-6 md:mb-8">
-        <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 px-4 py-1.5 rounded-full text-xs md:text-sm font-extrabold mb-3">
-          <span>🚌</span> TOURGAME HUB PRO • FIREBASE CLOUD & OFFLINE READY
+  <div id="launcherOverlay" class="fixed inset-0 z-40 bg-[#050d1a]/95 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 overflow-y-auto">
+    <div class="max-w-6xl w-full my-auto">
+      <div class="text-center mb-5 md:mb-7">
+        <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 px-4 py-1 rounded-full text-xs md:text-sm font-extrabold mb-2">
+          <span>🚌</span> TOURGAME HUB PRO • CLOUD + OFFLINE
         </div>
-        <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">
-          CHỌN CHẾ ĐỘ CHO THIẾT BỊ NÀY
+        <h1 class="text-2xl md:text-4xl font-black text-white tracking-tight">
+          CHỌN CHẾ ĐỘ HOẠT ĐỘNG CHO THIẾT BỊ NÀY
         </h1>
-        <p class="text-slate-300 text-sm md:text-lg mt-2">
-          Phòng Cloud: <strong class="text-amber-300 text-xl">#<span class="room-pin-badge">8888</span></strong> • Hỗ trợ chơi 1 máy trực tiếp hoặc tách đôi TV &amp; iPad
+        <p class="text-slate-300 text-sm md:text-base mt-1">
+          Có thể dùng <strong>1 thiết bị duy nhất</strong> cắm thẳng TV hoặc tách riêng <strong>TV + Remote iPad</strong>
         </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- CHẾ ĐỘ 1: CHƠI TRỰC TIẾP (SOLO / 1 MÀN HÌNH) -->
-        <button onclick="enterAppMode('solo')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-indigo-400/50 hover:border-indigo-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <!-- CHẾ ĐỘ 1: CHƠI TRỰC TIẾP (1 THIẾT BỊ) -->
+        <button onclick="enterAppMode('solo')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-indigo-400/60 hover:border-indigo-300 transition-all hover:-translate-y-1 flex flex-col justify-between bg-indigo-950/30">
           <div>
-            <div class="text-4xl mb-3 bg-indigo-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-indigo-400/30 group-hover:scale-110 transition">🎮</div>
-            <h2 class="text-xl font-black text-indigo-300 mb-2">1. Chơi Trực Tiếp (1 Máy)</h2>
+            <div class="text-4xl mb-3 bg-indigo-500/25 w-14 h-14 rounded-2xl flex items-center justify-center border border-indigo-400/40">🎮</div>
+            <h2 class="text-xl font-black text-indigo-300 mb-1.5">1. Chơi Trực Tiếp (1 Máy)</h2>
             <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
-              Cắm thẳng Laptop/iPad lên TV xe và điều khiển ngay trên 1 màn hình (hỗ trợ phím tắt Space, Enter, mũi tên). Không cần 2 thiết bị.
+              Dùng <strong>1 máy duy nhất</strong> cắm thẳng lên TV xe. Tích hợp sẵn thanh điều khiển gọn bên dưới & phím tắt.
             </p>
           </div>
-          <div class="mt-5 bg-indigo-500 group-hover:bg-indigo-400 text-white font-black py-2.5 px-3 rounded-xl text-center text-sm">
-            Vào Chơi Trực Tiếp →
+          <div class="mt-4 bg-indigo-500 group-hover:bg-indigo-400 text-white font-black py-2.5 px-3 rounded-xl text-center text-sm">
+            Mở Chơi Trực Tiếp →
           </div>
         </button>
 
         <!-- CHẾ ĐỘ 2: TV DISPLAY -->
-        <button onclick="enterAppMode('tv')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-sky-400/40 hover:border-sky-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <button onclick="enterAppMode('tv')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-sky-400/40 hover:border-sky-400 transition-all hover:-translate-y-1 flex flex-col justify-between">
           <div>
-            <div class="text-4xl mb-3 bg-sky-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-sky-400/30 group-hover:scale-110 transition">📺</div>
-            <h2 class="text-xl font-black text-sky-300 mb-2">2. Trình Chiếu (TV)</h2>
+            <div class="text-4xl mb-3 bg-sky-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-sky-400/30">📺</div>
+            <h2 class="text-xl font-black text-sky-300 mb-1.5">2. Trình Chiếu (TV)</h2>
             <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
-              Màn hình sạch 16:9 cho khách xem (2/3 phía trên), ẩn đáp án bí mật và phát toàn bộ âm thanh đếm ngược + hiệu ứng ra loa xe.
+              Màn hình sạch 16:9 chỉ hiện nội dung cho khách xem, ẩn đáp án bí mật và nhận lệnh từ Remote iPad.
             </p>
           </div>
-          <div class="mt-5 bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
+          <div class="mt-4 bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Màn Hình TV →
           </div>
         </button>
 
         <!-- CHẾ ĐỘ 3: REMOTE CONTROLLER -->
-        <button onclick="enterAppMode('remote')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-amber-400/40 hover:border-amber-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <button onclick="enterAppMode('remote')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-amber-400/40 hover:border-amber-400 transition-all hover:-translate-y-1 flex flex-col justify-between">
           <div>
-            <div class="text-4xl mb-3 bg-amber-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-400/30 group-hover:scale-110 transition">🎛️</div>
-            <h2 class="text-xl font-black text-amber-300 mb-2">3. Điều Khiển (Remote)</h2>
+            <div class="text-4xl mb-3 bg-amber-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-400/30">🎛️</div>
+            <h2 class="text-xl font-black text-amber-300 mb-1.5">3. Điều Khiển (Remote)</h2>
             <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
-              Dành cho iPad/điện thoại HDV. Hiện trước <strong>Đáp án bí mật</strong>, báo nhận lệnh tức thì từ TV, tự tắt tiếng tích tắc tránh vọng âm.
+              Tay cầm cho HDV trên iPad/điện thoại: xem trước đáp án, chọn câu hỏi, bấm giờ & báo xác nhận lệnh tức thì.
             </p>
           </div>
-          <div class="mt-5 bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
+          <div class="mt-4 bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Bảng Điều Khiển →
           </div>
         </button>
 
         <!-- CHẾ ĐỘ 4: ADMIN STUDIO -->
-        <button onclick="enterAppMode('admin')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <button onclick="enterAppMode('admin')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:-translate-y-1 flex flex-col justify-between">
           <div>
-            <div class="text-4xl mb-3 bg-emerald-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-emerald-400/30 group-hover:scale-110 transition">🛠️</div>
-            <h2 class="text-xl font-black text-emerald-300 mb-2">4. Admin Studio</h2>
+            <div class="text-4xl mb-3 bg-emerald-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-emerald-400/30">🛠️</div>
+            <h2 class="text-xl font-black text-emerald-300 mb-1.5">4. Admin Studio</h2>
             <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
-              Thêm/sửa câu hỏi, <strong>tạo thêm mini-game mới</strong>, upload ảnh gốc không giới hạn (IndexedDB + Firebase Storage) &amp; xuất/nhập JSON.
+              Chỉnh sửa game, <strong>tạo game mới tùy ý</strong>, tải lên ảnh không giới hạn dung lượng & đồng bộ Cloud.
             </p>
           </div>
-          <div class="mt-5 bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
+          <div class="mt-4 bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Admin Studio →
           </div>
         </button>
       </div>
 
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <button onclick="toggleSyncModal(true)" class="bg-slate-800/90 hover:bg-slate-700 text-sky-300 font-extrabold px-5 py-3 rounded-xl border border-sky-400/40">
-          ☁️ Đổi Mã PIN Phòng Cloud (#<span class="room-pin-badge">8888</span>)
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs md:text-sm">
+        <button onclick="toggleSyncModal(true)" class="bg-slate-800/90 hover:bg-slate-700 text-sky-300 font-bold px-4 py-2 rounded-xl border border-slate-600 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span>Phòng Cloud: #<span class="room-pin-badge font-black text-amber-300">8888</span></span>
+        </button>
+        <button onclick="toggleAppTheme()" class="theme-toggle-btn bg-slate-800/90 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2 rounded-xl border border-slate-600 flex items-center gap-2">
+          ☀️ Giao Diện Sáng
         </button>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       HEADER CHUNG: BẢNG ĐIỂM 2 ĐỘI CỐ ĐỊNH + CHUYỂN CHẾ ĐỘ NHANH
+       HEADER CHUNG: BẢNG ĐIỂM 2 ĐỘI GỌN NHẸ ĐỂ CHỪA TỐI ĐA DIỆN TÍCH MÀN HÌNH
   ====================================================================== -->
-  <header class="w-full px-3 md:px-5 pt-2 pb-1 z-30 shrink-0">
-    <div class="tv-panel rounded-2xl px-3 md:px-4 py-1.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/40">
+  <header class="w-full px-2 md:px-4 pt-1.5 pb-1 z-30 shrink-0">
+    <div class="tv-panel rounded-2xl px-2.5 md:px-4 py-1.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/40">
       
       <!-- ĐỘI 1 (TRÁI) -->
-      <div class="flex items-center gap-2 bg-sky-950/90 border-2 border-sky-400/60 rounded-xl px-2.5 py-1">
-        <span id="hdrTeam1Name" class="font-black text-sky-300 text-sm sm:text-base md:text-xl truncate max-w-[100px] sm:max-w-[160px] md:max-w-[220px]">Đội Dãy Trái</span>
-        <div id="hdrTeam1Score" class="bg-sky-400 text-slate-950 font-black text-lg sm:text-xl md:text-3xl px-2.5 py-0.5 rounded-lg min-w-[46px] text-center shadow-inner">
+      <div class="flex items-center gap-2 bg-sky-950/90 border border-sky-400/60 rounded-xl px-2.5 py-1 min-w-0">
+        <span id="hdrTeam1Name" class="font-black text-sky-300 text-sm md:text-lg truncate max-w-[95px] md:max-w-[180px]">Đội Dãy Trái</span>
+        <div id="hdrTeam1Score" class="bg-sky-400 text-slate-950 font-black text-lg md:text-2xl px-2.5 py-0.5 rounded-lg min-w-[42px] text-center">
           0
         </div>
       </div>
 
-      <!-- THANH TRẠNG THÁI CLOUD & CHUYỂN CHẾ ĐỘ -->
+      <!-- THANH TRẠNG THÁI & CHUYỂN CHẾ ĐỘ -->
       <div class="flex items-center gap-1 md:gap-1.5 flex-wrap justify-center">
-        <span id="activeModeBadge" class="px-2.5 py-1 rounded-lg font-black text-[11px] md:text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40">
-          📺 TV DISPLAY
+        <span id="activeModeBadge" class="px-2 py-1 rounded-lg font-black text-[11px] md:text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40">
+          📺 TV
         </span>
-        <!-- CHỈ BÁO NHẬN LỆNH TỨC THÌ (REMOTE ACK) -->
-        <span id="cmdAckBadge" class="hidden px-2.5 py-1 rounded-lg font-black text-[11px] md:text-xs bg-slate-800 text-slate-300 border border-slate-600 transition-all">
-          ⚡ Sẵn sàng gửi lệnh
-        </span>
-        <button onclick="toggleSyncModal(true)" title="Kết nối đồng bộ Cloud" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-extrabold px-2 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 flex items-center gap-1">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="cloudStatusLabel" class="hidden sm:inline">Cloud</span>
-          <span class="text-amber-300">#<span class="room-pin-badge">8888</span></span>
+        <button onclick="toggleSyncModal(true)" title="Kết nối Cloud" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-2 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 flex items-center gap-1">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>#<span class="room-pin-badge">8888</span></span>
         </button>
-        <button onclick="openLauncher()" class="bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-200 font-extrabold px-2.5 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 transition">
+        <button onclick="openLauncher()" class="bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-200 font-extrabold px-2 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 transition">
           ⇄ Chế Độ
         </button>
-        <button onclick="unlockAndToggleTvAudio()" id="muteBtn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold px-2.5 py-1 rounded-lg text-[11px] md:text-xs border border-amber-400/50">🔊 Tiếng</button>
-        <button onclick="toggleFullscreen()" class="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded-lg text-xs border border-slate-600">⛶</button>
+        <button onclick="toggleAppTheme()" title="Đổi giao diện Sáng / Tối" class="theme-toggle-btn bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 font-bold">☀️ Sáng</button>
+        <button onclick="unlockAndToggleTvAudio()" id="muteBtn" class="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded-lg text-xs border border-slate-600 font-bold">🔊</button>
+        <button onclick="toggleFullscreen()" class="hidden sm:inline-block bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded-lg text-xs border border-slate-600">⛶</button>
       </div>
 
       <!-- ĐỘI 2 (PHẢI) -->
-      <div class="flex items-center gap-2 bg-amber-950/75 border-2 border-amber-400/60 rounded-xl px-2.5 py-1">
-        <div id="hdrTeam2Score" class="bg-amber-400 text-slate-950 font-black text-lg sm:text-xl md:text-3xl px-2.5 py-0.5 rounded-lg min-w-[46px] text-center shadow-inner">
+      <div class="flex items-center gap-2 bg-amber-950/75 border border-amber-400/60 rounded-xl px-2.5 py-1 min-w-0">
+        <div id="hdrTeam2Score" class="bg-amber-400 text-slate-950 font-black text-lg md:text-2xl px-2.5 py-0.5 rounded-lg min-w-[42px] text-center">
           0
         </div>
-        <span id="hdrTeam2Name" class="font-black text-amber-300 text-sm sm:text-base md:text-xl truncate max-w-[100px] sm:max-w-[160px] md:max-w-[220px]">Đội Dãy Phải</span>
+        <span id="hdrTeam2Name" class="font-black text-amber-300 text-sm md:text-lg truncate max-w-[95px] md:max-w-[180px]">Đội Dãy Phải</span>
       </div>
 
     </div>
   </header>
 
   <!-- =====================================================================
-       VIEW 1: CHẾ ĐỘ TRÌNH CHIẾU (TV DISPLAY MODE) & CHƠI TRỰC TIẾP (SOLO)
-       Tối ưu 16:9 ngang, luôn nằm gọn 100% trong 1 khung hình không tràn dưới
+       VIEW 1 & SOLO: MÀN HÌNH HIỂN THỊ CHÍNH (TV DISPLAY & CHƠI TRỰC TIẾP)
   ====================================================================== -->
-  <main id="view-tv" class="mode-container hidden flex-1 min-h-0 w-full px-3 md:px-5 pt-1 pb-14 flex-col justify-start overflow-hidden">
-
-    <!-- BANNER MỞ KHÓA ÂM THANH TRÊN TV (HIỆN KHI CHƯA CHẠM VÀO TRANG TV) -->
-    <div id="tvAudioUnlockBanner" class="max-w-3xl mx-auto w-full mb-1.5 shrink-0">
-      <button onclick="unlockAndToggleTvAudio(true)" class="w-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black py-1.5 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs md:text-sm animate-pulse">
-        <span>🔊</span> BẤM VÀO ĐÂY 1 LẦN ĐỂ BẬT ÂM THANH ĐẾM NGƯỢC &amp; HIỆU ỨNG TRÊN TV
-      </button>
-    </div>
+  <main id="view-tv" class="mode-container hidden flex-1 min-h-0 w-full px-2 md:px-5 pt-1 pb-2 flex-col justify-between overflow-hidden">
     
-    <!-- TV LOBBY -->
-    <div id="tv-lobby" class="max-w-6xl mx-auto w-full flex-1 min-h-0 flex flex-col justify-center overflow-y-auto py-1">
-      <div class="text-center mb-3 shrink-0">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white drop-shadow">
-          CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI <span class="text-amber-400">TOURGAME HUB</span>
-        </h2>
-        <p class="text-sky-300 text-sm sm:text-base md:text-xl font-bold mt-0.5">
-          Sẵn sàng bùng nổ tiếng cười trên hành trình! • Mã Phòng: <span class="text-amber-300">#<span class="room-pin-badge">8888</span></span>
-        </p>
-      </div>
-      <div id="tvLobbyGameCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"></div>
+    <!-- BANNER BẬT ÂM THANH TV -->
+    <div id="tvAudioUnlockBanner" onclick="unlockAndToggleTvAudio(true)" class="cursor-pointer bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-200 text-center py-1 px-3 rounded-xl text-xs font-extrabold mb-1 shrink-0">
+      🔊 Bấm vào đây 1 lần để bật âm thanh đếm ngược & hiệu ứng trên loa TV
     </div>
 
-    <!-- TV GAME 1: LẬT Ô CHỮ DU LỊCH (LUÔN CHIA 2 CỘT NGANG TỪ MÀN HÌNH VỪA TRỞ LÊN) -->
-    <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full flex-1 min-h-0 grid-cols-1 md:grid-cols-12 gap-3 items-stretch pt-0.5 overflow-hidden">
-      <div class="md:col-span-7 tv-panel rounded-2xl p-2.5 md:p-3 flex flex-col items-center justify-center overflow-hidden min-h-0">
-        <div id="tvCwTitle" class="text-sky-300 font-black text-sm md:text-lg mb-1 uppercase tracking-wide text-center shrink-0">DI SẢN VỊNH HẠ LONG</div>
-        <div id="tvCwGrid" class="flex flex-col gap-1 w-full items-center justify-center overflow-y-auto min-h-0"></div>
+    <!-- VÙNG HIỂN THỊ NỘI DUNG CHÍNH -->
+    <div class="flex-1 min-h-0 w-full flex flex-col justify-center overflow-hidden">
+      
+      <!-- LOBBY CHỌN GAME -->
+      <div id="tv-lobby" class="max-w-6xl mx-auto w-full h-full flex flex-col justify-center overflow-y-auto py-1">
+        <div class="text-center mb-3 shrink-0">
+          <h2 class="text-xl md:text-3xl font-black text-white drop-shadow">
+            CHỌN TRÒ CHƠI KHỞI ĐỘNG CHUYẾN ĐI <span class="text-amber-400">TOURGAME HUB</span>
+          </h2>
+        </div>
+        <div id="tvLobbyGameCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
-      <div class="md:col-span-5 tv-panel rounded-2xl p-3 md:p-4 border-2 border-sky-400/40 flex flex-col justify-between min-h-0 overflow-hidden">
-        <div class="flex flex-col flex-1 min-h-0">
-          <div class="flex items-center justify-between mb-2 shrink-0">
-            <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs md:text-base">HÀNG SỐ 1</span>
-            <span id="tvCwTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-3 py-1 rounded-xl text-sm md:text-lg">⏱️ 20s</span>
-          </div>
-          <div class="bg-slate-950/85 border border-slate-700 rounded-xl p-3 md:p-4 flex-1 min-h-0 flex items-center overflow-y-auto">
-            <p id="tvCwClue" class="text-base sm:text-lg md:text-2xl font-extrabold text-white leading-snug">Đang chờ câu hỏi...</p>
-          </div>
-        </div>
-        <div id="tvCwKeywordBanner" class="hidden mt-2 shrink-0 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-base md:text-xl p-2.5 rounded-xl text-center shadow-xl">
-          🏆 TỪ KHÓA: HALONG
-        </div>
-      </div>
-    </div>
 
-    <!-- TV GAME 2: ĐOÁN TỪ HEADS UP! -->
-    <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 pt-0.5 flex flex-col">
-      <div id="tvHuCard" class="tv-panel rounded-2xl p-4 md:p-6 border-4 border-amber-400/40 flex-1 min-h-0 flex flex-col justify-between items-center text-center overflow-hidden">
-        <div class="w-full shrink-0">
-          <div class="flex justify-between items-center mb-2 font-black text-base md:text-2xl">
-            <span id="tvHuCatBadge" class="bg-amber-400/20 text-amber-300 px-3 py-1 rounded-xl border border-amber-400/40">Chủ đề</span>
-            <span class="text-emerald-300">Đúng lượt này: <strong id="tvHuCorrectCount" class="text-2xl md:text-3xl text-white">0</strong></span>
-            <span id="tvHuTimer" class="text-2xl md:text-4xl text-emerald-400 font-black">60s</span>
+      <!-- GAME 1: LẬT Ô CHỮ DU LỊCH -->
+      <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full h-full grid-cols-1 md:grid-cols-12 gap-3 items-stretch min-h-0">
+        <div class="md:col-span-7 tv-panel rounded-2xl p-2.5 md:p-3 flex flex-col items-center justify-center min-h-0 overflow-hidden">
+          <div id="tvCwTitle" class="text-sky-300 font-black text-base md:text-xl mb-1.5 uppercase tracking-wide shrink-0">DI SẢN VỊNH HẠ LONG</div>
+          <div id="tvCwGrid" class="flex flex-col gap-1 w-full items-center justify-center overflow-auto py-0.5 flex-1 min-h-0"></div>
+        </div>
+        <div class="md:col-span-5 tv-panel rounded-2xl p-3 md:p-4 border-2 border-sky-400/40 flex flex-col justify-between min-h-0">
+          <div class="flex flex-col flex-1 min-h-0">
+            <div class="flex items-center justify-between mb-2 shrink-0 gap-2">
+              <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-xl text-sm md:text-lg">HÀNG SỐ 1</span>
+              <button onclick="remoteToggleCwTimer()" class="bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-300 font-black px-3 py-1 rounded-xl text-base md:text-xl cursor-pointer">
+                ⏱️ <span id="tvCwTimer">20s</span>
+              </button>
+            </div>
+            <div class="bg-slate-950/85 border border-slate-700 rounded-2xl p-3.5 md:p-4 flex-1 flex items-center justify-center overflow-y-auto min-h-0">
+              <p id="tvCwClue" class="text-lg md:text-2xl font-extrabold text-white leading-snug text-center">Đang chờ câu hỏi...</p>
+            </div>
           </div>
-          <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
-            <div id="tvHuProgress" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+          <div id="tvCwKeywordBanner" class="hidden mt-2 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-base md:text-xl p-2.5 rounded-xl text-center shadow-xl shrink-0">
+            🏆 TỪ KHÓA: HALONG
           </div>
-        </div>
-
-        <div id="tvHuReadyMsg" class="my-auto py-2">
-          <div class="text-5xl md:text-6xl mb-2">🙈👉📺</div>
-          <div class="text-2xl md:text-4xl font-black text-white">Mời người chơi đứng quay lưng với màn hình TV!</div>
-        </div>
-
-        <div id="tvHuWordDisplay" class="hidden my-auto py-2 text-5xl sm:text-6xl md:text-8xl font-black text-amber-300 uppercase tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
-          BÁNH XÈO
-        </div>
-
-        <div id="tvHuSummaryDisplay" class="hidden my-auto w-full min-h-0 flex flex-col">
-          <div class="text-2xl md:text-3xl font-black text-amber-400 mb-3 shrink-0">⏰ HẾT GIỜ! KẾT QUẢ LƯỢT CHƠI</div>
-          <div id="tvHuSummaryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 overflow-y-auto max-h-40"></div>
         </div>
       </div>
-    </div>
 
-    <!-- TV GAME 3: ZOOM ẢNH ĐOÁN VẬT (CHIA 2 CỘT NGANG GỌN GÀNG) -->
-    <div id="tv-game3" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 grid-cols-1 md:grid-cols-12 gap-3 items-stretch pt-0.5 overflow-hidden">
-      <div class="md:col-span-7 tv-panel rounded-2xl p-2.5 flex items-center justify-center border-2 border-emerald-400/40 min-h-0 overflow-hidden">
-        <div class="w-full h-full min-h-[180px] rounded-xl overflow-hidden bg-slate-950 relative border-2 border-slate-700 flex items-center justify-center">
-          <img id="tvZoomImg" src="" alt="Zoom" class="zoom-stage-img w-full h-full object-contain" />
-          <div id="tvZoomLevelBadge" class="absolute top-2.5 left-2.5 bg-slate-950/90 border border-amber-400/60 text-amber-300 font-black px-3 py-1 rounded-xl text-sm md:text-base">
-            🔍 Phóng đại: 500%
+      <!-- GAME 2: ĐOÁN TỪ HEADS UP! -->
+      <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full h-full flex-col justify-center min-h-0">
+        <div id="tvHuCard" class="tv-panel rounded-3xl p-4 md:p-6 border-4 border-amber-400/40 flex flex-col justify-between items-center text-center h-full max-h-[540px]">
+          <div class="w-full shrink-0">
+            <div class="flex justify-between items-center mb-1.5 font-black text-sm md:text-xl">
+              <span id="tvHuCatBadge" class="bg-amber-400/20 text-amber-300 px-3 py-1 rounded-xl border border-amber-400/40">Chủ đề</span>
+              <span class="text-emerald-300">Đúng: <strong id="tvHuCorrectCount" class="text-xl md:text-2xl text-white">0</strong></span>
+              <button onclick="remoteStartOrPauseHu()" id="tvHuTimer" class="text-2xl md:text-4xl text-emerald-400 font-black cursor-pointer">60s</button>
+            </div>
+            <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
+              <div id="tvHuProgress" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
           </div>
-          <div id="tvZoomPointsBadge" class="absolute top-2.5 right-2.5 bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-xl text-sm md:text-lg">
+
+          <div id="tvHuReadyMsg" class="my-auto py-2">
+            <div class="text-4xl md:text-5xl mb-2">🙈👉📺</div>
+            <div class="text-xl md:text-3xl font-black text-white">Mời người chơi đứng quay lưng với màn hình TV!</div>
+          </div>
+
+          <div id="tvHuWordDisplay" class="hidden my-auto py-2 text-4xl sm:text-6xl md:text-7xl font-black text-amber-300 uppercase tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
+            BÁNH XÈO
+          </div>
+
+          <div id="tvHuSummaryDisplay" class="hidden my-auto w-full overflow-y-auto">
+            <div class="text-xl md:text-2xl font-black text-amber-400 mb-2">⏰ HẾT GIỜ! KẾT QUẢ LƯỢT CHƠI</div>
+            <div id="tvHuSummaryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME 3: ZOOM ẢNH ĐOÁN VẬT (ẢNH LỚN CHIẾM PHẦN LỚN MÀN HÌNH) -->
+      <div id="tv-game3" class="hidden max-w-7xl mx-auto w-full h-full flex-col justify-between gap-2 min-h-0">
+        <!-- KHUNG ẢNH SIÊU LỚN CHIẾM TỐI ĐA CHIỀU CAO -->
+        <div class="flex-1 min-h-0 w-full tv-panel rounded-2xl p-2 flex items-center justify-center border-2 border-emerald-400/40 relative overflow-hidden">
+          <img id="tvZoomImg" src="" alt="Zoom" onclick="remoteZoomOut()" class="zoom-stage-img w-full h-full object-contain cursor-pointer" />
+          <div id="tvZoomLevelBadge" class="absolute top-2.5 left-2.5 bg-slate-950/90 border border-amber-400/60 text-amber-300 font-black px-3 py-1 rounded-xl text-xs md:text-base">
+            🔍 Phóng đại: 550%
+          </div>
+          <div id="tvZoomPointsBadge" class="absolute top-2.5 right-2.5 bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-xl text-xs md:text-base">
             💎 +50 Điểm
           </div>
         </div>
+
+        <!-- THANH GỢI Ý & ĐÁP ÁN NHỎ GỌN BÊN DƯỚI -->
+        <div class="shrink-0 tv-panel rounded-2xl px-3.5 py-2 border border-emerald-400/30 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="tvZoomCounter" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-black px-2.5 py-1 rounded-lg text-xs shrink-0">Ảnh 1/4</span>
+            <span id="tvZoomHint" class="text-sm md:text-lg font-bold text-white truncate">💡 Gợi ý</span>
+          </div>
+          <button onclick="remoteRevealZoom()" id="tvZoomAnswer" class="bg-slate-950/90 hover:bg-slate-900 border border-amber-400/40 rounded-xl px-4 py-1 text-base md:text-2xl font-black text-slate-400 shrink-0 cursor-pointer">
+            🎯 ? ? ? ? ? ?
+          </button>
+        </div>
       </div>
-      <div class="md:col-span-5 tv-panel rounded-2xl p-3.5 md:p-4 border-2 border-emerald-400/30 flex flex-col justify-between gap-2 min-h-0 overflow-hidden">
-        <div class="flex flex-col flex-1 min-h-0">
-          <span id="tvZoomCounter" class="self-start bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-black px-3 py-1 rounded-xl text-sm md:text-base shrink-0">Ảnh 1 / 4</span>
-          <div class="mt-2.5 bg-slate-950/85 border border-slate-700 rounded-xl p-3.5 flex-1 min-h-0 overflow-y-auto flex flex-col justify-center">
-            <div class="text-xs uppercase text-amber-400 font-extrabold mb-1">💡 Gợi ý:</div>
-            <div id="tvZoomHint" class="text-lg md:text-2xl font-bold text-white leading-snug">Gợi ý</div>
+
+      <!-- CUSTOM GAME (ẢNH TO ĐÙNG CHIẾM PHẦN LỚN, CHỮ NHỎ GỌN BÊN DƯỚI) -->
+      <div id="tv-custom" class="hidden max-w-7xl mx-auto w-full h-full flex-col justify-between gap-2 min-h-0">
+        <!-- THANH TIÊU ĐỀ & ĐỒNG HỒ GỌN TRÊN CÙNG -->
+        <div class="shrink-0 tv-panel rounded-2xl px-3.5 py-1.5 border border-purple-400/40 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tvCustomIcon" class="text-xl md:text-2xl shrink-0">🎯</span>
+            <h2 id="tvCustomTitle" class="text-base md:text-xl font-black text-purple-300 truncate">Tên Game Tùy Chỉnh</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="tvCustomCounter" class="bg-purple-500/20 text-purple-300 border border-purple-400/40 font-black px-2.5 py-1 rounded-lg text-xs md:text-sm">Câu 1/5</span>
+            <button onclick="remoteToggleCustomTimer()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 font-black px-3 py-1 rounded-lg text-sm md:text-lg cursor-pointer">
+              ⏱️ <span id="tvCustomTimer">20s</span>
+            </button>
           </div>
         </div>
-        <div class="bg-slate-950/90 border-2 border-amber-400/40 rounded-xl p-3 text-center shrink-0">
-          <div class="text-[11px] uppercase text-emerald-400 font-extrabold mb-0.5">🎯 Đáp án</div>
-          <div id="tvZoomAnswer" class="text-2xl md:text-3xl font-black text-slate-600">? ? ? ? ? ?</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- TV CUSTOM GAME -->
-    <div id="tv-custom" class="hidden max-w-6xl mx-auto w-full flex-1 min-h-0 pt-0.5 flex flex-col">
-      <div class="tv-panel rounded-2xl p-4 md:p-5 border-2 border-purple-400/40 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-2 mb-2 shrink-0">
-          <div class="flex items-center gap-2.5">
-            <span id="tvCustomIcon" class="text-3xl">🎯</span>
-            <div>
-              <h2 id="tvCustomTitle" class="text-xl md:text-2xl font-black text-purple-300">Tên Game Tùy Chỉnh</h2>
-              <p id="tvCustomRule" class="text-slate-300 text-xs md:text-sm">Luật chơi tóm tắt</p>
+        <!-- VÙNG ẢNH TO ĐÙNG CHIẾM PHẦN LỚN MÀN HÌNH -->
+        <div id="tvCustomImgWrap" class="hidden flex-1 min-h-0 w-full tv-panel rounded-2xl p-2 border border-slate-700 flex items-center justify-center overflow-hidden bg-slate-950/90">
+          <img id="tvCustomImg" src="" class="w-full h-full object-contain">
+        </div>
+
+        <!-- PHẦN TEXT CÂU HỎI & ĐÁP ÁN NHỎ GỌN BÊN DƯỚI -->
+        <div id="tvCustomTextWrap" class="shrink-0 tv-panel rounded-2xl px-4 py-2.5 border border-slate-700 flex flex-col justify-center">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="tvCustomQuestion" class="text-base md:text-2xl font-black text-white leading-snug">Nội dung câu hỏi</div>
+            <div id="tvCustomAnswerBox" class="hidden bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm md:text-xl px-4 py-1.5 rounded-xl shrink-0">
+              ✅ ĐÁP ÁN: ...
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="tvCustomCounter" class="bg-purple-500/20 text-purple-300 border border-purple-400/40 font-black px-3 py-1 rounded-xl text-sm md:text-base">Câu 1/5</span>
-            <span id="tvCustomTimer" class="bg-slate-900 text-amber-300 border border-amber-400/40 font-black px-3 py-1 rounded-xl text-lg md:text-xl">⏱️ 20s</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center flex-1 min-h-0 overflow-y-auto">
-          <div id="tvCustomImgWrap" class="hidden md:col-span-5 bg-slate-950 rounded-xl overflow-hidden border border-slate-700 h-44 md:h-52 flex items-center justify-center">
-            <img id="tvCustomImg" src="" class="w-full h-full object-contain">
-          </div>
-          <div id="tvCustomTextWrap" class="md:col-span-12 bg-slate-950/80 border border-slate-700 rounded-xl p-4">
-            <div id="tvCustomQuestion" class="text-xl md:text-3xl font-black text-white leading-snug">Nội dung câu hỏi</div>
-            <div id="tvCustomOptions" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-3"></div>
-          </div>
-        </div>
-
-        <div id="tvCustomAnswerBox" class="hidden mt-2 shrink-0 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xl md:text-2xl p-2.5 rounded-xl text-center">
-          ✅ ĐÁP ÁN: ...
+          <div id="tvCustomOptions" class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2"></div>
         </div>
       </div>
+
     </div>
 
-    <!-- THANH ĐIỀU KHIỂN TRỰC TIẾP GỌN GÀNG Ở DƯỚI CÙNG (CHỈ HIỆN KHI Ở CHẾ ĐỘ SOLO 1 MÀN HÌNH) -->
-    <div id="soloControlDock" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-6xl">
-      <div class="tv-panel rounded-2xl px-3 py-2 border-2 border-indigo-400/50 flex flex-wrap items-center justify-between gap-2 shadow-2xl">
-        <!-- Cộng điểm nhanh 2 đội -->
-        <div class="flex items-center gap-1.5">
-          <span class="text-xs font-black text-sky-300">Trái:</span>
-          <button onclick="remoteAdjustScore(1, 10)" class="remote-btn bg-sky-500 text-slate-950 font-black px-2.5 py-1.5 rounded-lg text-xs">+10</button>
-          <button onclick="remoteAdjustScore(1, -10)" class="remote-btn bg-slate-800 text-rose-300 font-bold px-2 py-1.5 rounded-lg text-xs">-10</button>
-          <span class="text-xs font-black text-amber-300 ml-2">Phải:</span>
-          <button onclick="remoteAdjustScore(2, 10)" class="remote-btn bg-amber-400 text-slate-950 font-black px-2.5 py-1.5 rounded-lg text-xs">+10</button>
-          <button onclick="remoteAdjustScore(2, -10)" class="remote-btn bg-slate-800 text-rose-300 font-bold px-2 py-1.5 rounded-lg text-xs">-10</button>
-        </div>
-
-        <!-- Nút điều khiển theo từng game đang mở -->
-        <div id="soloGameActionButtons" class="flex items-center gap-1.5 flex-wrap justify-center">
-          <!-- Render động theo game -->
-        </div>
-
-        <!-- Về sảnh & âm thanh -->
-        <div class="flex items-center gap-1.5">
-          <button onclick="triggerSoundEffect('correct')" class="remote-btn bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">🔔</button>
-          <button onclick="triggerSoundEffect('wrong')" class="remote-btn bg-rose-500/20 border border-rose-400/40 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">🚨</button>
-          <button onclick="remoteSelectGame('lobby')" class="remote-btn bg-indigo-500 hover:bg-indigo-400 text-white font-black px-3 py-1.5 rounded-lg text-xs">🏠 Chọn Game</button>
-        </div>
-      </div>
+    <!-- THANH ĐIỀU KHIỂN DƯỚI ĐÁY (CHỈ HIỆN Ở CHẾ ĐỘ CHƠI TRỰC TIẾP 1 MÁY / SOLO) -->
+    <div id="soloControlDock" class="hidden shrink-0 mt-1.5 tv-panel rounded-2xl p-2 border-2 border-indigo-400/50 bg-slate-950/95 z-40">
+      <div id="soloDynamicControls" class="flex flex-wrap items-center justify-between gap-1.5"></div>
     </div>
 
   </main>
 
   <!-- =====================================================================
-       VIEW 2: CHẾ ĐỘ NGƯỜI ĐIỀU KHIỂN (REMOTE / PRESENTER CONTROLLER - IPAD)
+       VIEW 2: CHẾ ĐỘ NGƯỜI ĐIỀU KHIỂN (REMOTE IPAD / ĐIỆN THOẠI)
   ====================================================================== -->
-  <main id="view-remote" class="mode-container hidden flex-1 w-full max-w-5xl mx-auto px-3 md:px-6 pt-2 pb-12 flex-col gap-4">
+  <main id="view-remote" class="mode-container hidden flex-1 w-full max-w-4xl mx-auto px-3 pt-2 pb-10 flex-col gap-3 overflow-x-hidden">
     
-    <!-- THANH ĐIỀU KHIỂN ĐIỂM SỐ NHANH TRÊN IPAD -->
-    <div class="tv-panel rounded-2xl p-3.5 border border-amber-400/40">
-      <div class="grid grid-cols-2 gap-3">
-        <!-- CỘNG TRỪ ĐIỂM ĐỘI 1 -->
-        <div class="bg-sky-950/80 border border-sky-400/40 rounded-2xl p-3">
-          <div class="flex items-center justify-between mb-2 gap-1">
+    <!-- THANH XÁC NHẬN TRẠNG THÁI GỬI LỆNH SANG TV -->
+    <div id="remoteAckBanner" class="bg-slate-900/95 border border-emerald-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-extrabold">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="remoteAckDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="remoteAckText" class="text-emerald-300 truncate">Sẵn sàng điều khiển TV • Phòng #<span class="room-pin-badge">8888</span></span>
+      </div>
+      <span id="remoteAckLatency" class="text-slate-400 shrink-0">Cloud Live</span>
+    </div>
+
+    <!-- ĐIỀU KHIỂN ĐIỂM SỐ 2 ĐỘI -->
+    <div class="tv-panel rounded-2xl p-3 border border-amber-400/40">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="bg-sky-950/80 border border-sky-400/40 rounded-xl p-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <input id="rmTeam1Name" type="text" value="Đội Dãy Trái" onchange="updateTeamNameFromRemote(1, this.value)"
-              class="bg-slate-900/80 text-sky-300 font-black text-sm md:text-base px-2.5 py-1 rounded-lg w-full max-w-[140px] border border-sky-500/30">
-            <span id="rmTeam1Score" class="font-black text-2xl text-white">0</span>
+              class="bg-slate-900/90 text-sky-300 font-black text-sm px-2.5 py-1 rounded-lg flex-1 min-w-0 border border-sky-500/30">
+            <span id="rmTeam1Score" class="font-black text-xl text-white shrink-0">0</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="remoteAdjustScore(1, 10)" class="remote-btn bg-emerald-500 text-slate-950 font-black py-2.5 rounded-xl text-base">+10</button>
-            <button onclick="remoteAdjustScore(1, 20)" class="remote-btn bg-emerald-600 text-white font-black py-2.5 rounded-xl text-base">+20</button>
-            <button onclick="remoteAdjustScore(1, -10)" class="remote-btn bg-rose-600 text-white font-black py-2.5 rounded-xl text-base">-10</button>
+            <button onclick="remoteAdjustScore(1, 10)" class="remote-btn bg-emerald-500 text-slate-950 font-black py-2 rounded-lg text-sm">+10</button>
+            <button onclick="remoteAdjustScore(1, 20)" class="remote-btn bg-emerald-600 text-white font-black py-2 rounded-lg text-sm">+20</button>
+            <button onclick="remoteAdjustScore(1, -10)" class="remote-btn bg-rose-600 text-white font-black py-2 rounded-lg text-sm">-10</button>
           </div>
         </div>
 
-        <!-- CỘNG TRỪ ĐIỂM ĐỘI 2 -->
-        <div class="bg-amber-950/60 border border-amber-400/40 rounded-2xl p-3">
-          <div class="flex items-center justify-between mb-2 gap-1">
+        <div class="bg-amber-950/60 border border-amber-400/40 rounded-xl p-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <input id="rmTeam2Name" type="text" value="Đội Dãy Phải" onchange="updateTeamNameFromRemote(2, this.value)"
-              class="bg-slate-900/80 text-amber-300 font-black text-sm md:text-base px-2.5 py-1 rounded-lg w-full max-w-[140px] border border-amber-500/30">
-            <span id="rmTeam2Score" class="font-black text-2xl text-white">0</span>
+              class="bg-slate-900/90 text-amber-300 font-black text-sm px-2.5 py-1 rounded-lg flex-1 min-w-0 border border-amber-500/30">
+            <span id="rmTeam2Score" class="font-black text-xl text-white shrink-0">0</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="remoteAdjustScore(2, 10)" class="remote-btn bg-emerald-500 text-slate-950 font-black py-2.5 rounded-xl text-base">+10</button>
-            <button onclick="remoteAdjustScore(2, 20)" class="remote-btn bg-emerald-600 text-white font-black py-2.5 rounded-xl text-base">+20</button>
-            <button onclick="remoteAdjustScore(2, -10)" class="remote-btn bg-rose-600 text-white font-black py-2.5 rounded-xl text-base">-10</button>
+            <button onclick="remoteAdjustScore(2, 10)" class="remote-btn bg-emerald-500 text-slate-950 font-black py-2 rounded-lg text-sm">+10</button>
+            <button onclick="remoteAdjustScore(2, 20)" class="remote-btn bg-emerald-600 text-white font-black py-2 rounded-lg text-sm">+20</button>
+            <button onclick="remoteAdjustScore(2, -10)" class="remote-btn bg-rose-600 text-white font-black py-2 rounded-lg text-sm">-10</button>
           </div>
         </div>
       </div>
 
-      <!-- THANH HIỆU ỨNG ÂM THANH NHANH CHO HDV -->
-      <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-700/80">
-        <button onclick="triggerSoundEffect('correct')" class="remote-btn bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold py-2.5 rounded-xl text-xs md:text-sm">🔔 Ting Đúng</button>
-        <button onclick="triggerSoundEffect('wrong')" class="remote-btn bg-rose-500/20 border border-rose-400/50 text-rose-300 font-extrabold py-2.5 rounded-xl text-xs md:text-sm">🚨 Buzzer Sai</button>
-        <button onclick="triggerSoundEffect('victory')" class="remote-btn bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold py-2.5 rounded-xl text-xs md:text-sm">👏 Vỗ Tay / Pháo Hoa</button>
-        <button onclick="remoteSelectGame('lobby')" class="remote-btn bg-slate-800 border border-slate-600 text-slate-200 font-extrabold py-2.5 rounded-xl text-xs md:text-sm">🏠 Về Sảnh TV</button>
+      <!-- THANH HIỆU ỨNG ÂM THANH PHÁT TRÊN TV -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2.5 pt-2.5 border-t border-slate-700/80">
+        <button onclick="triggerSoundEffect('correct')" class="remote-btn bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold py-2 rounded-xl text-xs">🔔 Ting TV</button>
+        <button onclick="triggerSoundEffect('wrong')" class="remote-btn bg-rose-500/20 border border-rose-400/50 text-rose-300 font-extrabold py-2 rounded-xl text-xs">🚨 Buzzer TV</button>
+        <button onclick="triggerSoundEffect('victory')" class="remote-btn bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold py-2 rounded-xl text-xs">🎉 Pháo Hoa TV</button>
+        <button onclick="remoteSelectGame('lobby')" class="remote-btn bg-slate-800 border border-slate-600 text-slate-200 font-extrabold py-2 rounded-xl text-xs">🏠 Sảnh TV</button>
       </div>
     </div>
 
-    <!-- CHỌN GAME ĐỂ CHIẾU LÊN TV -->
-    <div class="tv-panel rounded-2xl p-3.5">
-      <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">🎮 Chọn trò chơi chiếu lên màn hình TV:</div>
-      <div id="remoteGameSelectorList" class="flex gap-2 overflow-x-auto pb-1"></div>
+    <!-- CHỌN GAME CHIẾU LÊN TV (TỰ XUỐNG DÒNG, KHÔNG TRÀN NGANG) -->
+    <div class="tv-panel rounded-2xl p-3">
+      <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">🎮 Chọn trò chơi hiển thị trên TV:</div>
+      <div id="remoteGameSelectorList" class="flex flex-wrap gap-2"></div>
     </div>
 
-    <!-- BẢNG ĐIỀU KHIỂN CHI TIẾT THEO TỪNG GAME -->
-    <div class="tv-panel rounded-3xl p-4 md:p-6 border-2 border-amber-400/30 flex-1">
+    <!-- BẢNG ĐIỀU KHIỂN CHI TIẾT THEO GAME -->
+    <div class="tv-panel rounded-3xl p-4 border-2 border-amber-400/30 flex-1">
       
-      <!-- REMOTE: LOBBY -->
-      <div id="rm-panel-lobby" class="text-center py-8">
-        <div class="text-5xl mb-3">🎛️</div>
-        <h3 class="text-2xl font-black text-white">Sẵn sàng điều khiển màn hình TV</h3>
-        <p class="text-slate-300 mt-1">Chọn một trò chơi ở thanh phía trên để bắt đầu chiếu lên TV.</p>
+      <!-- REMOTE LOBBY -->
+      <div id="rm-panel-lobby" class="text-center py-6">
+        <div class="text-4xl mb-2">🎛️</div>
+        <h3 class="text-xl font-black text-white">Sẵn sàng điều khiển TV</h3>
+        <p class="text-slate-300 text-sm mt-1">Chọn một trò chơi phía trên để chiếu lên màn hình TV.</p>
       </div>
 
-      <!-- REMOTE: GAME 1 (LẬT Ô CHỮ) -->
-      <div id="rm-panel-game1" class="hidden space-y-4">
+      <!-- REMOTE GAME 1: LẬT Ô CHỮ -->
+      <div id="rm-panel-game1" class="hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <select id="rmCwSetSelect" onchange="remoteLoadCwSet(this.value)" class="bg-slate-800 border border-sky-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-base"></select>
-          <div class="flex gap-2">
-            <button onclick="remoteResetCw()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3 py-2 rounded-xl text-sm border border-slate-600">🔄 Úp lại</button>
-            <button onclick="remoteSolveCwKeyword()" class="remote-btn bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-sm">🏆 Giải Từ Khóa</button>
+          <select id="rmCwSetSelect" onchange="remoteLoadCwSet(this.value)" class="flex-1 min-w-0 bg-slate-800 border border-sky-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-sm"></select>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="remoteResetCw()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3 py-2 rounded-xl text-xs border border-slate-600">🔄 Úp lại</button>
+            <button onclick="remoteSolveCwKeyword()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3 py-2 rounded-xl text-xs">🏆 Mở Từ Khóa</button>
           </div>
         </div>
 
-        <!-- GỢI Ý BÍ MẬT CHO HDV -->
-        <div class="bg-amber-950/50 border-2 border-amber-400/60 rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs font-black uppercase text-amber-300 mb-1">
-            <span>👁️ GỢI Ý BÍ MẬT CHO HDV (CHỈ HIỆN TRÊN REMOTE)</span>
+        <div class="bg-amber-950/50 border-2 border-amber-400/60 rounded-2xl p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-black uppercase text-amber-300 mb-1">
+            <span>👁️ ĐÁP ÁN BÍ MẬT</span>
             <span id="rmCwSecretKeyword">Từ khóa dọc: HALONG</span>
           </div>
-          <div id="rmCwSecretAnswer" class="text-2xl md:text-3xl font-black text-emerald-400 tracking-wider">ĐÁP ÁN: HONTRONGMAI</div>
-          <div id="rmCwSecretClue" class="text-slate-200 text-base mt-1">Câu hỏi gợi ý...</div>
+          <div id="rmCwSecretAnswer" class="text-xl md:text-2xl font-black text-emerald-400 tracking-wider break-words">ĐÁP ÁN: HONTRONGMAI</div>
+          <div id="rmCwSecretClue" class="text-slate-200 text-sm mt-1 break-words">Câu hỏi gợi ý...</div>
         </div>
 
-        <div id="rmCwRowButtons" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+        <div id="rmCwRowButtons" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="remoteRevealCwRow()" class="col-span-2 remote-btn bg-emerald-500 text-slate-950 font-black py-4 rounded-2xl text-xl shadow-lg">
-            ✅ MỞ HÀNG NÀY TRÊN TV
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="remoteRevealCwRow()" class="col-span-2 remote-btn bg-emerald-500 text-slate-950 font-black py-3.5 rounded-2xl text-lg shadow-lg">
+            ✅ LẬT MỞ HÀNG NÀY TRÊN TV
           </button>
-          <button onclick="remoteToggleCwTimer()" id="rmCwTimerBtn" class="remote-btn bg-sky-600 text-white font-black py-3.5 rounded-2xl text-lg">
-            ⏱️ Bấm Giờ 20s
+          <button onclick="remoteToggleCwTimer()" id="rmCwTimerBtn" class="remote-btn bg-sky-600 text-white font-black py-3 rounded-2xl text-sm">
+            ⏱️ Bấm Giờ (20s)
           </button>
-          <button onclick="remoteNextCwRow()" class="remote-btn bg-slate-800 text-sky-300 font-black py-3.5 rounded-2xl text-lg border border-slate-600">
+          <button onclick="remoteNextCwRow()" class="remote-btn bg-slate-800 text-sky-300 font-black py-3 rounded-2xl text-sm border border-slate-600">
             ⏭️ Hàng Tiếp Theo
           </button>
         </div>
       </div>
 
-      <!-- REMOTE: GAME 2 (HEADS UP) -->
-      <div id="rm-panel-game2" class="hidden space-y-4">
-        <div class="flex flex-wrap gap-2 justify-between items-center">
-          <select id="rmHuCatSelect" onchange="remotePrepareHu()" class="bg-slate-800 border border-amber-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-base"></select>
-          <select id="rmHuTimeSelect" onchange="remotePrepareHu()" class="bg-slate-800 border border-slate-600 text-emerald-300 font-extrabold px-3 py-2 rounded-xl text-base">
+      <!-- REMOTE GAME 2: HEADS UP -->
+      <div id="rm-panel-game2" class="hidden space-y-3">
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="rmHuCatSelect" onchange="remotePrepareHu()" class="flex-1 min-w-0 bg-slate-800 border border-amber-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-sm"></select>
+          <select id="rmHuTimeSelect" onchange="remotePrepareHu()" class="bg-slate-800 border border-slate-600 text-emerald-300 font-extrabold px-3 py-2 rounded-xl text-sm">
             <option value="60">60 Giây</option>
             <option value="90">90 Giây</option>
             <option value="45">45 Giây</option>
           </select>
-          <button onclick="remotePrepareHu()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3.5 py-2 rounded-xl border border-slate-600">🔄 Vòng Mới</button>
+          <button onclick="remotePrepareHu()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3 py-2 rounded-xl text-sm border border-slate-600">🔄 Vòng Mới</button>
         </div>
 
-        <div class="bg-slate-950/90 border-2 border-amber-400/50 rounded-2xl p-5 text-center">
-          <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">👁️ Từ khóa đang hiện trên TV:</div>
-          <div id="rmHuCurrentWord" class="text-3xl md:text-4xl font-black text-amber-300 uppercase">CHƯA BẮT ĐẦU</div>
-          <div class="mt-2 text-lg font-black text-emerald-400">Thời gian: <span id="rmHuTimerText">60s</span> • Đúng: <span id="rmHuCorrectText">0</span></div>
+        <div class="bg-slate-950/90 border-2 border-amber-400/50 rounded-2xl p-4 text-center">
+          <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">Từ khóa đang hiện trên TV:</div>
+          <div id="rmHuCurrentWord" class="text-2xl md:text-3xl font-black text-amber-300 uppercase break-words">CHƯA BẮT ĐẦU</div>
+          <div class="mt-2 text-base font-black text-emerald-400">Thời gian: <span id="rmHuTimerText">60s</span> • Đúng: <span id="rmHuCorrectText">0</span></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="remoteStartOrPauseHu()" id="rmHuStartBtn" class="col-span-2 remote-btn bg-sky-500 text-slate-950 font-black py-4 rounded-2xl text-xl">
-            ▶️ BẮT ĐẦU ĐẾM GIỜ
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="remoteStartOrPauseHu()" id="rmHuStartBtn" class="col-span-2 remote-btn bg-sky-500 text-slate-950 font-black py-3.5 rounded-2xl text-lg">
+            ▶️ BẮT ĐẦU / TẠM DỪNG GIỜ
           </button>
-          <button onclick="remoteHuSkip()" class="remote-btn bg-amber-500 text-slate-950 font-black py-5 rounded-2xl text-xl">
+          <button onclick="remoteHuSkip()" class="remote-btn bg-amber-500 text-slate-950 font-black py-4 rounded-2xl text-base">
             ⏭️ BỎ QUA
           </button>
-          <button onclick="remoteHuCorrect()" class="remote-btn bg-emerald-500 text-slate-950 font-black py-5 rounded-2xl text-xl">
-            ✅ ĐOÁN ĐÚNG (+10đ)
+          <button onclick="remoteHuCorrect()" class="remote-btn bg-emerald-500 text-slate-950 font-black py-4 rounded-2xl text-base">
+            ✅ ĐOÁN ĐÚNG
           </button>
         </div>
       </div>
 
-      <!-- REMOTE: GAME 3 (ZOOM ẢNH) -->
-      <div id="rm-panel-game3" class="hidden space-y-4">
-        <div class="bg-amber-950/50 border-2 border-amber-400/60 rounded-2xl p-4 flex items-center gap-4">
-          <img id="rmZoomThumb" src="" class="w-20 h-20 rounded-xl object-cover bg-slate-950 border border-slate-600 shrink-0">
-          <div>
-            <div class="text-xs font-black uppercase text-amber-300">👁️ GỢI Ý BÍ MẬT CHO HDV:</div>
-            <div id="rmZoomSecretAnswer" class="text-2xl font-black text-emerald-400">BÁNH CHƯNG XANH</div>
-            <div id="rmZoomStatus" class="text-sm font-bold text-slate-300 mt-0.5">Mức Zoom: 500% (+50đ)</div>
+      <!-- REMOTE GAME 3: ZOOM ẢNH -->
+      <div id="rm-panel-game3" class="hidden space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-400 shrink-0">Chọn ảnh:</span>
+          <select id="rmZoomSelect" onchange="remoteLoadZoom(parseInt(this.value, 10))" class="flex-1 min-w-0 bg-slate-800 border border-emerald-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-sm"></select>
+        </div>
+
+        <div class="bg-amber-950/50 border-2 border-amber-400/60 rounded-2xl p-3.5 flex items-center gap-3">
+          <img id="rmZoomThumb" src="" class="w-16 h-16 rounded-xl object-cover bg-slate-950 border border-slate-600 shrink-0">
+          <div class="min-w-0">
+            <div class="text-[11px] font-black uppercase text-amber-300">👁️ ĐÁP ÁN BÍ MẬT:</div>
+            <div id="rmZoomSecretAnswer" class="text-lg md:text-xl font-black text-emerald-400 break-words">BÁNH CHƯNG XANH</div>
+            <div id="rmZoomStatus" class="text-xs font-bold text-slate-300 mt-0.5">Mức Zoom: 550% (+50đ)</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="remoteZoomOut()" class="col-span-2 remote-btn bg-amber-400 text-slate-950 font-black py-4 rounded-2xl text-xl">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="remoteZoomOut()" class="col-span-2 remote-btn bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-lg">
             🔭 THU NHỎ ẢNH (ZOOM OUT)
           </button>
-          <button onclick="remoteRevealZoom()" class="remote-btn bg-emerald-500 text-slate-950 font-black py-4 rounded-2xl text-lg">
+          <button onclick="remoteRevealZoom()" class="remote-btn bg-emerald-500 text-slate-950 font-black py-3.5 rounded-2xl text-base">
             🎉 MỞ ĐÁP ÁN
           </button>
-          <button onclick="remoteNextZoom()" class="remote-btn bg-slate-800 text-sky-300 font-black py-4 rounded-2xl text-lg border border-slate-600">
-            ⏭️ ẢNH TIẾP THEO
+          <button onclick="remoteNextZoom()" class="remote-btn bg-slate-800 text-sky-300 font-black py-3.5 rounded-2xl text-base border border-slate-600">
+            ⏭️ ẢNH TIẾP
           </button>
         </div>
       </div>
 
-      <!-- REMOTE: CUSTOM GAME -->
-      <div id="rm-panel-custom" class="hidden space-y-4">
-        <div class="bg-purple-950/50 border-2 border-purple-400/50 rounded-2xl p-4">
-          <div class="flex justify-between text-xs font-black uppercase text-purple-300 mb-1">
-            <span id="rmCustomGameName">TÊN GAME TÙY CHỈNH</span>
-            <span id="rmCustomQCounter">Câu 1/5</span>
-          </div>
-          <div id="rmCustomQuestionText" class="text-lg font-bold text-white mb-2">Câu hỏi...</div>
-          <div id="rmCustomSecretAnswer" class="text-xl font-black text-emerald-400">👁️ Đáp án bí mật: ...</div>
+      <!-- REMOTE CUSTOM GAME -->
+      <div id="rm-panel-custom" class="hidden space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-400 shrink-0">Chọn câu:</span>
+          <select id="rmCustomQSelect" onchange="remoteSelectCustomQuestion(parseInt(this.value, 10))" class="flex-1 min-w-0 bg-slate-800 border border-purple-400/50 text-white font-extrabold px-3 py-2 rounded-xl text-sm"></select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="remoteRevealCustomAnswer()" class="col-span-2 remote-btn bg-emerald-500 text-slate-950 font-black py-4 rounded-2xl text-xl">
+        <div class="bg-purple-950/50 border-2 border-purple-400/50 rounded-2xl p-3.5">
+          <div class="flex justify-between gap-2 text-xs font-black uppercase text-purple-300 mb-1">
+            <span id="rmCustomGameName" class="truncate">TÊN GAME TÙY CHỈNH</span>
+            <span id="rmCustomQCounter" class="shrink-0">Câu 1/5</span>
+          </div>
+          <div id="rmCustomQuestionText" class="text-sm md:text-base font-bold text-white mb-2 break-words">Câu hỏi...</div>
+          <div id="rmCustomSecretAnswer" class="text-lg font-black text-emerald-400 break-words">👁️ Đáp án: ...</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="remoteRevealCustomAnswer()" class="col-span-2 remote-btn bg-emerald-500 text-slate-950 font-black py-3.5 rounded-2xl text-lg">
             ✅ HIỆN ĐÁP ÁN LÊN TV
           </button>
-          <button onclick="remoteToggleCustomTimer()" class="remote-btn bg-sky-600 text-white font-black py-3.5 rounded-2xl text-lg">
+          <button onclick="remoteToggleCustomTimer()" class="remote-btn bg-sky-600 text-white font-black py-3 rounded-2xl text-sm">
             ⏱️ Bấm Giờ Câu Hỏi
           </button>
-          <button onclick="remoteNextCustomQuestion()" class="remote-btn bg-slate-800 text-purple-300 font-black py-3.5 rounded-2xl text-lg border border-slate-600">
+          <button onclick="remoteNextCustomQuestion()" class="remote-btn bg-slate-800 text-purple-300 font-black py-3 rounded-2xl text-sm border border-slate-600">
             ⏭️ Câu Tiếp Theo
           </button>
         </div>
@@ -617,160 +712,159 @@
        VIEW 3: CHẾ ĐỘ QUẢN TRỊ (ADMIN STUDIO - INDEXEDDB + FIREBASE STORAGE)
   ====================================================================== -->
   <main id="view-admin" class="mode-container hidden flex-1 w-full max-w-7xl mx-auto px-3 md:px-6 pt-2 pb-16 flex-col">
-    <div class="tv-panel rounded-3xl p-5 md:p-6 border-2 border-emerald-400/40">
+    <div class="tv-panel rounded-3xl p-4 md:p-6 border-2 border-emerald-400/40">
       
-      <!-- HEADER ADMIN -->
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4 mb-4">
         <div>
-          <h2 class="text-2xl md:text-3xl font-black text-emerald-300">🛠️ Admin Studio • Kho Dữ Liệu Cloud & Tạo Game Mới</h2>
-          <p class="text-slate-300 text-xs md:text-base">
-            Lưu ảnh gốc không giới hạn (<strong>IndexedDB</strong> offline + tự động tải lên <strong>Firebase Storage</strong>) • Bộ nhớ cục bộ: <span id="storageUsageBadge" class="text-amber-300 font-black">Đang tính...</span>
+          <h2 class="text-xl md:text-2xl font-black text-emerald-300">🛠️ Admin Studio • Kho Dữ Liệu & Tạo Game Tùy Ý</h2>
+          <p class="text-slate-300 text-xs md:text-sm">
+            Lưu trữ ảnh gốc không giới hạn dung lượng (<strong>IndexedDB + Firebase Storage</strong>) • Đang dùng: <span id="storageUsageBadge" class="text-amber-300 font-black">Đang tính...</span>
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="pushFullDataAndStateToCloud()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs md:text-sm">
-            ☁️ Đẩy Dữ Liệu Lên Cloud
+          <button onclick="pushFullDataAndStateToCloud()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs md:text-sm">
+            ☁️ Đồng Bộ Cloud Ngay
           </button>
-          <button onclick="exportFullBackupJson()" class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm">
-            📥 Xuất Tour (.JSON)
+          <button onclick="exportFullBackupJson()" class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs md:text-sm">
+            📥 Xuất File .JSON
           </button>
-          <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm">
-            📤 Nhập Tour (.JSON)
+          <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs md:text-sm">
+            📤 Nhập File .JSON
             <input type="file" accept=".json" onchange="importFullBackupJson(event)" class="hidden">
           </label>
-          <button onclick="resetAllToFactoryDefaults()" class="bg-rose-700 hover:bg-rose-600 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm">
-            ♻️ Khôi Phục Gốc
+          <button onclick="resetAllToFactoryDefaults()" class="bg-rose-700 hover:bg-rose-600 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs md:text-sm">
+            ♻️ Mặc Định
           </button>
         </div>
       </div>
 
       <!-- TABS ADMIN -->
-      <div class="flex gap-2 mb-5 flex-wrap">
-        <button onclick="switchAdminTab('custom')" id="admTab-custom" class="adm-tab px-4 py-2.5 rounded-xl font-black text-sm md:text-base bg-purple-500 text-white">
+      <div class="flex gap-2 mb-4 flex-wrap">
+        <button onclick="switchAdminTab('custom')" id="admTab-custom" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-purple-500 text-white">
           ✨ Tạo Game Mới Tùy Ý
         </button>
-        <button onclick="switchAdminTab('cw')" id="admTab-cw" class="adm-tab px-4 py-2.5 rounded-xl font-black text-sm md:text-base bg-slate-800 text-slate-300">
+        <button onclick="switchAdminTab('cw')" id="admTab-cw" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
           🧩 1. Lật Ô Chữ
         </button>
-        <button onclick="switchAdminTab('hu')" id="admTab-hu" class="adm-tab px-4 py-2.5 rounded-xl font-black text-sm md:text-base bg-slate-800 text-slate-300">
+        <button onclick="switchAdminTab('hu')" id="admTab-hu" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
           🎭 2. Heads Up!
         </button>
-        <button onclick="switchAdminTab('zm')" id="admTab-zm" class="adm-tab px-4 py-2.5 rounded-xl font-black text-sm md:text-base bg-slate-800 text-slate-300">
-          🔍 3. Zoom Ảnh (Không giới hạn)
+        <button onclick="switchAdminTab('zm')" id="admTab-zm" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
+          🔍 3. Zoom Ảnh (Không giới hạn MB)
         </button>
       </div>
 
       <!-- TAB: TẠO GAME MỚI TÙY Ý -->
-      <div id="admPanel-custom" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="admPanel-custom" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-purple-500/40 space-y-3">
-          <h3 class="font-black text-lg text-purple-300">✨ Custom Game Builder</h3>
+          <h3 class="font-black text-base text-purple-300">✨ Thiết Kế Mini-Game Mới</h3>
           <div class="grid grid-cols-4 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-400 mb-1">Icon</label>
-              <input id="cgIcon" type="text" value="🎯" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-center text-xl">
+              <input id="cgIcon" type="text" value="🎯" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-center text-lg">
             </div>
             <div class="col-span-3">
-              <label class="block text-xs font-bold text-slate-400 mb-1">Tên Mini-Game Mới</label>
-              <input id="cgTitle" type="text" placeholder="VD: Đuổi Hình Bắt Chữ Đặc Sản" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
+              <label class="block text-xs font-bold text-slate-400 mb-1">Tên Game Mới</label>
+              <input id="cgTitle" type="text" placeholder="VD: Nhìn hình đoán ca dao tục ngữ" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">Thể loại game</label>
-              <select id="cgTemplate" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-amber-300 font-bold text-sm">
-                <option value="quiz">Trắc Nghiệm / Đố Vui</option>
-                <option value="pictionary">Nhìn Hình Đoán Chữ</option>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Khung luật chơi</label>
+              <select id="cgTemplate" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-amber-300 font-bold text-xs">
+                <option value="pictionary">Đuổi Hình Bắt Chữ / Ca Dao</option>
+                <option value="quiz">Trắc Nghiệm / Đố Vui Nhanh</option>
+                <option value="mystery">Lật Ô Bí Mật</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">Thời gian / câu (giây)</label>
-              <input id="cgTimer" type="number" value="20" min="5" max="180" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
+              <label class="block text-xs font-bold text-slate-400 mb-1">Thời gian mỗi câu (giây)</label>
+              <input id="cgTimer" type="number" value="15" min="5" max="180" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1">Mô tả luật chơi</label>
-            <input id="cgRule" type="text" placeholder="VD: Giơ tay nhanh nhất giành quyền trả lời (+10đ)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Mô tả luật chơi ngắn gọn</label>
+            <input id="cgRule" type="text" placeholder="VD: Mỗi đội lần lượt trả lời (+10đ)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-xs">
           </div>
-          <button onclick="createCustomGame()" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-3 rounded-xl text-base">
-            ➕ Tạo Mini-Game Mới
+          <button onclick="createCustomGame()" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-2.5 rounded-xl text-sm">
+            ➕ Tạo Game Mới Này
           </button>
 
-          <!-- THÊM CÂU HỎI VÀO GAME TÙY CHỈNH -->
-          <div class="border-t border-slate-700 pt-3 mt-3 space-y-2.5">
-            <h4 class="font-black text-sm text-amber-300 uppercase">Thêm Câu Hỏi Vào Game:</h4>
-            <select id="cgTargetGameSelect" class="w-full bg-slate-800 border border-amber-400/50 rounded-xl px-3 py-2 text-white font-bold text-sm"></select>
-            <input id="cgQText" type="text" placeholder="Nội dung câu hỏi / gợi ý..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
-            <input id="cgQOptions" type="text" placeholder="Các phương án (tùy chọn, ngăn cách dấu | vd: A. Hà Nội | B. Huế)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-slate-300 text-xs">
-            <input id="cgQAnswer" type="text" placeholder="Đáp án chính xác (Chỉ hiện trên Remote & khi mở)" class="w-full bg-slate-800 border border-emerald-500/50 rounded-xl px-3 py-2 text-emerald-300 font-bold text-sm">
+          <div class="border-t border-slate-700 pt-3 mt-3 space-y-2">
+            <h4 class="font-black text-xs text-amber-300 uppercase">Thêm Câu Hỏi Vào Game Tùy Chỉnh:</h4>
+            <select id="cgTargetGameSelect" class="w-full bg-slate-800 border border-amber-400/50 rounded-xl px-3 py-2 text-white font-bold text-xs"></select>
+            <input id="cgQText" type="text" placeholder="Nội dung câu hỏi / gợi ý..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-xs">
+            <input id="cgQOptions" type="text" placeholder="Các phương án (tùy chọn, cách nhau dấu |)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-slate-300 text-xs">
+            <input id="cgQAnswer" type="text" placeholder="Đáp án chính xác" class="w-full bg-slate-800 border border-emerald-500/50 rounded-xl px-3 py-2 text-emerald-300 font-bold text-xs">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Ảnh minh họa (Lưu IndexedDB + Firebase Storage):</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Đính kèm ảnh minh họa (Không giới hạn dung lượng):</label>
               <input id="cgQImageFile" type="file" accept="image/*" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2 py-1.5 text-xs text-slate-300">
             </div>
-            <button onclick="addQuestionToCustomGame()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">
-              💾 Lưu Câu Hỏi Vào Game
+            <button onclick="addQuestionToCustomGame()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">
+              💾 Lưu Câu Hỏi & Đồng Bộ Cloud
             </button>
           </div>
         </div>
 
         <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[540px] overflow-y-auto">
-          <h3 class="font-black text-lg text-purple-300 mb-3">📋 Các Mini-Game Tùy Chỉnh</h3>
+          <h3 class="font-black text-base text-purple-300 mb-3">📋 Các Game Tùy Chỉnh Đã Tạo</h3>
           <div id="admCustomGamesList" class="space-y-3"></div>
         </div>
       </div>
 
       <!-- TAB 1: ADMIN LẬT Ô CHỮ -->
-      <div id="admPanel-cw" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="admPanel-cw" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 space-y-3">
-          <h3 class="font-black text-lg text-amber-300">➕ Thêm Bộ Ô Chữ Mới</h3>
-          <input id="admCwTitle" type="text" placeholder="Tên bộ (VD: Tuyến Nha Trang)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
-          <input id="admCwKeyword" type="text" placeholder="Từ khóa dọc (VD: NHATRANG)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-amber-300 font-black uppercase">
-          <textarea id="admCwRows" rows="6" placeholder="Mỗi dòng: ĐÁP ÁN | Câu hỏi gợi ý&#10;VINPEARL | Khu vui chơi nổi tiếng trên đảo Hòn Tre?" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white"></textarea>
-          <button onclick="admAddCrossword()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl">Lưu Bộ Ô Chữ</button>
+          <h3 class="font-black text-base text-amber-300">➕ Thêm Bộ Ô Chữ Mới</h3>
+          <input id="admCwTitle" type="text" placeholder="Tên bộ (VD: Tuyến Nha Trang)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
+          <input id="admCwKeyword" type="text" placeholder="Từ khóa dọc (VD: NHATRANG)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-amber-300 font-black uppercase text-sm">
+          <textarea id="admCwRows" rows="5" placeholder="Mỗi dòng: ĐÁP ÁN | Câu hỏi gợi ý" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+          <button onclick="admAddCrossword()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">Lưu Bộ Ô Chữ</button>
         </div>
         <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
-          <h3 class="font-black text-lg text-sky-300 mb-3">📋 Danh Sách Bộ Ô Chữ</h3>
-          <div id="admCwList" class="space-y-2.5"></div>
+          <h3 class="font-black text-base text-sky-300 mb-3">📋 Danh Sách Bộ Ô Chữ</h3>
+          <div id="admCwList" class="space-y-2"></div>
         </div>
       </div>
 
       <!-- TAB 2: ADMIN HEADS UP -->
-      <div id="admPanel-hu" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="admPanel-hu" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 space-y-3">
-          <h3 class="font-black text-lg text-amber-300">➕ Thêm Từ Khóa Heads Up</h3>
-          <input id="admHuCat" type="text" value="Ẩm Thực Việt" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
-          <textarea id="admHuWords" rows="5" placeholder="Mỗi dòng 1 từ khóa..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold"></textarea>
-          <button onclick="admAddHeadsUp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl">Thêm Từ Khóa</button>
+          <h3 class="font-black text-base text-amber-300">➕ Thêm Từ Khóa Heads Up</h3>
+          <input id="admHuCat" type="text" value="Ẩm Thực Việt" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
+          <textarea id="admHuWords" rows="5" placeholder="Mỗi dòng 1 từ khóa..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm"></textarea>
+          <button onclick="admAddHeadsUp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">Thêm Từ Khóa</button>
         </div>
         <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
-          <h3 class="font-black text-lg text-sky-300 mb-3">📋 Kho Từ Khóa (<span id="admHuCount">0</span> từ)</h3>
+          <h3 class="font-black text-base text-sky-300 mb-3">📋 Kho Từ Khóa (<span id="admHuCount">0</span> từ)</h3>
           <div id="admHuList" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
       <!-- TAB 3: ADMIN ZOOM ẢNH -->
-      <div id="admPanel-zm" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="admPanel-zm" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 space-y-3">
-          <h3 class="font-black text-lg text-amber-300">➕ Thêm Ảnh Zoom (IndexedDB + Firebase Storage)</h3>
-          <input id="admZmAnswer" type="text" placeholder="Tên đáp án (VD: Cầu Rồng Đà Nẵng)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
-          <input id="admZmHint" type="text" placeholder="Câu gợi ý cho khách..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white">
+          <h3 class="font-black text-base text-amber-300">➕ Thêm Ảnh Độ Phân Giải Cao (Không Giới Hạn MB)</h3>
+          <input id="admZmAnswer" type="text" placeholder="Tên đáp án (VD: Cầu Rồng Đà Nẵng)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
+          <input id="admZmHint" type="text" placeholder="Câu gợi ý cho khách..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
           <div>
-            <label class="block text-xs font-bold text-emerald-400 mb-1">Chọn file ảnh gốc không giới hạn dung lượng:</label>
-            <input id="admZmFile" type="file" accept="image/*" class="w-full bg-slate-800 border border-emerald-500/40 rounded-xl px-3 py-2 text-sm text-slate-200">
+            <label class="block text-xs font-bold text-emerald-400 mb-1">Chọn file ảnh gốc chất lượng cao:</label>
+            <input id="admZmFile" type="file" accept="image/*" class="w-full bg-slate-800 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-slate-200">
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs text-slate-400">Tâm Zoom X (%)</label>
-              <input id="admZmOriginX" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold">
+              <input id="admZmOriginX" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold text-sm">
             </div>
             <div>
               <label class="block text-xs text-slate-400">Tâm Zoom Y (%)</label>
-              <input id="admZmOriginY" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold">
+              <input id="admZmOriginY" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold text-sm">
             </div>
           </div>
-          <button onclick="admAddZoomItem()" id="admZmSaveBtn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl">💾 Lưu & Tải Lên Cloud</button>
+          <button onclick="admAddZoomItem()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">💾 Lưu Ảnh Gốc & Đồng Bộ Cloud</button>
         </div>
         <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
-          <h3 class="font-black text-lg text-sky-300 mb-3">📋 Danh Sách Ảnh Trong Kho (<span id="admZmCount">0</span> ảnh)</h3>
+          <h3 class="font-black text-base text-sky-300 mb-3">📋 Danh Sách Ảnh Trong Kho (<span id="admZmCount">0</span> ảnh)</h3>
           <div id="admZmList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
       </div>
@@ -778,12 +872,9 @@
     </div>
   </main>
 
-  <!-- =====================================================================
-       SCRIPT XỬ LÝ FIREBASE REALTIME DB + STORAGE + INDEXEDDB + 3 GIAO DIỆN
-  ====================================================================== -->
   <script>
     /* =====================================================================
-       1. KHỞI TẠO FIREBASE SDK v10 CHO DỰ ÁN gamehub-5d06e
+       1. KHỞI TẠO FIREBASE CLOUD (gamehub-5d06e)
     ====================================================================== */
     const firebaseConfig = {
       apiKey: "AIzaSyAGGaVVQUkHjPK10LRgY2yaZKq9BexKutg",
@@ -800,24 +891,26 @@
     let fbDb = null;
     let fbStorage = null;
     let isFirebaseReady = false;
+    let fbRoomRef = null;
 
     try {
-      fbApp = firebase.initializeApp(firebaseConfig);
-      fbDb = firebase.database();
-      fbStorage = firebase.storage();
-      isFirebaseReady = true;
+      if (typeof firebase !== 'undefined') {
+        fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        fbDb = firebase.database();
+        fbStorage = firebase.storage();
+        isFirebaseReady = true;
+      }
     } catch (err) {
-      console.warn('Khởi tạo Firebase offline fallback:', err);
+      console.warn('Chạy chế độ ngoại tuyến (Offline):', err);
     }
 
     /* =====================================================================
-       2. INDEXEDDB STORAGE ENGINE (CACHE OFFLINE KHÔNG GIỚI HẠN DUNG LƯỢNG)
+       2. INDEXEDDB STORAGE ENGINE (KHO ẢNH GỐC KHÔNG GIỚI HẠN DUNG LƯỢNG)
     ====================================================================== */
-    const DB_NAME = 'TourGameHubPro_IDB_v2';
+    const DB_NAME = 'TourGameHubPro_IDB_V2';
     const DB_VERSION = 1;
     const STORE_STATE = 'app_state';
     const STORE_IMAGES = 'hd_images';
-
     let idbInstance = null;
 
     function openIndexedDB() {
@@ -829,7 +922,10 @@
           if (!db.objectStoreNames.contains(STORE_STATE)) db.createObjectStore(STORE_STATE);
           if (!db.objectStoreNames.contains(STORE_IMAGES)) db.createObjectStore(STORE_IMAGES);
         };
-        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
         req.onerror = (e) => reject(e.target.error);
       });
     }
@@ -871,115 +967,100 @@
           const est = await navigator.storage.estimate();
           const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
           const quotaGB = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(1);
-          badge.textContent = `${usedMB} MB / ${quotaGB} GB`;
+          badge.textContent = `${usedMB} MB / ${quotaGB} GB khả dụng`;
         } else {
-          badge.textContent = 'Không giới hạn';
+          badge.textContent = 'Không giới hạn (IndexedDB)';
         }
       } catch (e) {
         badge.textContent = 'IndexedDB Sẵn Sàng';
       }
     }
 
-    // Giải mã nguồn ảnh: ưu tiên cache Blob cục bộ (chạy offline trên đèo cực mượt), fallback sang downloadURL Cloud
     const imageUrlCache = {};
-    async function resolveImageSrc(imgObjOrRef) {
-      if (!imgObjOrRef) return '';
-      if (typeof imgObjOrRef === 'string') {
-        if (imgObjOrRef.startsWith('data:') || imgObjOrRef.startsWith('http')) return imgObjOrRef;
-        if (imageUrlCache[imgObjOrRef]) return imageUrlCache[imgObjOrRef];
-        const blob = await idbGet(STORE_IMAGES, imgObjOrRef);
-        if (blob instanceof Blob) {
-          const url = URL.createObjectURL(blob);
-          imageUrlCache[imgObjOrRef] = url;
-          return url;
-        }
-        return '';
+    async function resolveImageSrc(imgRef) {
+      if (!imgRef) return '';
+      if (imgRef.startsWith('data:') || imgRef.startsWith('http')) return imgRef;
+      if (imageUrlCache[imgRef]) return imageUrlCache[imgRef];
+      const blobOrData = await idbGet(STORE_IMAGES, imgRef);
+      if (!blobOrData) return '';
+      if (blobOrData instanceof Blob) {
+        const url = URL.createObjectURL(blobOrData);
+        imageUrlCache[imgRef] = url;
+        return url;
       }
-      // Dạng object { localKey, cloudUrl }
-      if (imgObjOrRef.localKey) {
-        if (imageUrlCache[imgObjOrRef.localKey]) return imageUrlCache[imgObjOrRef.localKey];
-        const blob = await idbGet(STORE_IMAGES, imgObjOrRef.localKey);
-        if (blob instanceof Blob) {
-          const url = URL.createObjectURL(blob);
-          imageUrlCache[imgObjOrRef.localKey] = url;
-          return url;
-        }
-      }
-      return imgObjOrRef.cloudUrl || '';
+      return blobOrData;
     }
 
-    // Lưu file ảnh vào IndexedDB trước, đồng thời upload lên Firebase Storage tourgame_media/{pin}/{id}
-    async function saveMediaHybrid(file, prefix = 'media') {
-      const id = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      await idbSet(STORE_IMAGES, id, file);
-      let cloudUrl = '';
+    async function uploadMediaToCloudAndIDB(file, prefix) {
+      const localKey = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      await idbSet(STORE_IMAGES, localKey, file);
 
-      if (isFirebaseReady && navigator.onLine && fbStorage) {
+      if (isFirebaseReady && fbStorage && navigator.onLine) {
         try {
-          showToast('☁️ Đang tải ảnh lên Firebase Storage...');
-          const storageRef = fbStorage.ref(`tourgame_media/${currentRoomPin}/${id}`);
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storageRef = fbStorage.ref(`tourgame_media/${currentRoomPin}/${Date.now()}_${safeName}`);
           const snap = await storageRef.put(file);
-          cloudUrl = await snap.ref.getDownloadURL();
+          const downloadUrl = await snap.ref.getDownloadURL();
+          return downloadUrl;
         } catch (err) {
-          console.warn('Upload Firebase Storage tạm hoãn (dùng cache offline):', err);
+          console.warn('Upload Storage lỗi, giữ bản gốc IndexedDB:', err);
         }
       }
-      return { localKey: id, cloudUrl };
+      return localKey;
     }
 
     /* =====================================================================
-       3. HỆ THỐNG ÂM THANH WEB AUDIO API (PHÁT TRÊN TV & SOLO, TẮT TÍCH TẮC TRÊN REMOTE)
+       3. HỆ THỐNG ÂM THANH CHUẨN TRÊN MÀN HÌNH TV / CHƠI TRỰC TIẾP
     ====================================================================== */
     let audioCtx = null;
-    let isMuted = false;
     let isAudioUnlocked = false;
-    let lastSoundEventId = '';
-
-    function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      isAudioUnlocked = true;
-      const banner = document.getElementById('tvAudioUnlockBanner');
-      if (banner) banner.classList.add('hidden');
-      const muteBtn = document.getElementById('muteBtn');
-      if (muteBtn && !isMuted) {
-        muteBtn.textContent = '🔊 TV Đang Bật Tiếng';
-        muteBtn.className = 'bg-emerald-500/20 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-emerald-400/40';
-      }
-    }
+    let isMuted = false;
 
     function unlockAndToggleTvAudio(forceEnable = false) {
-      if (forceEnable || !isAudioUnlocked) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isAudioUnlocked = true;
+      } catch (e) {}
+
+      if (forceEnable) {
         isMuted = false;
-        initAudio();
-        playTickSound(false);
-        showToast('🔊 Đã bật hệ thống âm thanh trên màn hình TV!');
-        return;
+      } else {
+        isMuted = !isMuted;
       }
-      isMuted = !isMuted;
+
+      const banner = document.getElementById('tvAudioUnlockBanner');
+      if (banner && isAudioUnlocked && !isMuted) {
+        banner.classList.add('hidden');
+      }
+
       const btn = document.getElementById('muteBtn');
-      btn.textContent = isMuted ? '🔇 Đã Tắt Tiếng' : '🔊 TV Đang Bật Tiếng';
-      btn.className = isMuted
-        ? 'bg-slate-800 text-slate-400 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-slate-600'
-        : 'bg-emerald-500/20 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-emerald-400/40';
-      showToast(isMuted ? '🔇 Đã tắt âm thanh' : '🔊 Đã bật âm thanh');
+      if (btn) btn.textContent = isMuted ? '🔇' : '🔊';
+      playTickSound(false);
+      showToast(isMuted ? '🔇 Đã tắt âm thanh' : '🔊 Đã bật âm thanh trên loa TV!');
     }
 
-    // Chỉ phát âm thanh đếm ngược & hiệu ứng trên TV Display hoặc Solo (không phát trên Remote để tránh vọng âm)
-    function shouldPlayAudioOnThisDevice() {
+    function ensureAudioActive() {
+      if (currentAppMode === 'remote') return false;
       if (isMuted) return false;
-      return currentAppMode === 'tv' || currentAppMode === 'solo';
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function playCorrectSound() {
-      if (!shouldPlayAudioOnThisDevice()) return;
+      if (!ensureAudioActive()) return;
       try {
-        initAudio();
         const now = audioCtx.currentTime;
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc1.type = 'sine'; osc2.type = 'triangle';
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
         osc1.frequency.setValueAtTime(587.33, now);
         osc1.frequency.setValueAtTime(880, now + 0.11);
         osc2.frequency.setValueAtTime(1174.66, now + 0.11);
@@ -992,9 +1073,8 @@
     }
 
     function playWrongBuzzer() {
-      if (!shouldPlayAudioOnThisDevice()) return;
+      if (!ensureAudioActive()) return;
       try {
-        initAudio();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -1009,15 +1089,14 @@
     }
 
     function playTickSound(urgent = false) {
-      if (!shouldPlayAudioOnThisDevice()) return;
+      if (!ensureAudioActive()) return;
       try {
-        initAudio();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(urgent ? 1040 : 720, now);
-        gain.gain.setValueAtTime(urgent ? 0.22 : 0.11, now);
+        osc.frequency.setValueAtTime(urgent ? 1020 : 680, now);
+        gain.gain.setValueAtTime(urgent ? 0.22 : 0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.08);
@@ -1025,9 +1104,8 @@
     }
 
     function playVictoryFanfare() {
-      if (!shouldPlayAudioOnThisDevice()) return;
+      if (!ensureAudioActive()) return;
       try {
-        initAudio();
         [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
           const now = audioCtx.currentTime + idx * 0.12;
           const osc = audioCtx.createOscillator();
@@ -1038,150 +1116,218 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + 0.45);
-      });
-    } catch (e) {}
-  }
-
-  /* =====================================================================
-     4. DỮ LIỆU MẶC ĐỊNH CHUẨN DU LỊCH VIỆT NAM & LƯU TRỮ INDEXEDDB
-  ====================================================================== */
-  function svgToDataUrl(svgString) {
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
-  }
-
-  const DEFAULT_ZOOM_ITEMS = [
-    {
-      id: 'zm-1', answer: 'BÁNH CHƯNG XANH', hint: 'Món bánh truyền thống hình vuông ngày Tết Việt Nam', originX: 48, originY: 48,
-      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#fef3c7"/><rect x="130" y="130" width="340" height="340" rx="28" fill="#15803d" stroke="#14532d" stroke-width="10"/><rect x="150" y="150" width="300" height="300" rx="20" fill="#16a34a"/><rect x="235" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="343" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="235" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="343" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><circle cx="300" cy="300" r="24" fill="#eab308" stroke="#854d0e" stroke-width="4"/></svg>`)
-    },
-    {
-      id: 'zm-2', answer: 'NÓN LÁ VIỆT NAM', hint: 'Vật dụng che nắng duyên dáng gắn liền với tà áo dài', originX: 50, originY: 32,
-      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#e0f2fe"/><polygon points="300,90 70,440 530,440" fill="#fde047" stroke="#ca8a04" stroke-width="8" stroke-linejoin="round"/><path d="M210 385 Q300 560 390 385" fill="none" stroke="#9333ea" stroke-width="12" stroke-linecap="round"/></svg>`)
-    },
-    {
-      id: 'zm-3', answer: 'CẦU VÀNG (BÀ NÀ HILLS)', hint: 'Cây cầu đi bộ ở Đà Nẵng được nâng đỡ bởi đôi bàn tay khổng lồ', originX: 46, originY: 54,
-      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#bae6fd"/><path d="M40 310 Q300 220 560 310 L560 345 Q300 255 40 345 Z" fill="#facc15" stroke="#ca8a04" stroke-width="6"/><path d="M210 540 Q205 370 245 315 Q265 290 280 325 L270 540 Z" fill="#78716c"/><path d="M390 540 Q395 370 355 315 Q335 290 320 325 L330 540 Z" fill="#78716c"/></svg>`)
-    },
-    {
-      id: 'zm-4', answer: 'ĐÈN LỒNG HỘI AN', hint: 'Biểu tượng lung linh treo khắp phố cổ Quảng Nam mỗi đêm', originX: 50, originY: 48,
-      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#1e1b4b"/><ellipse cx="300" cy="285" rx="145" ry="155" fill="#dc2626" stroke="#facc15" stroke-width="6"/><circle cx="300" cy="285" r="32" fill="#facc15"/></svg>`)
+        });
+      } catch (e) {}
     }
-  ];
 
-  const DEFAULT_DB_DATA = {
-    team1Name: 'Đội Dãy Trái',
-    team2Name: 'Đội Dãy Phải',
-    crosswordSets: [
+    function playSoundByKey(fx) {
+      if (fx === 'correct') playCorrectSound();
+      else if (fx === 'wrong') playWrongBuzzer();
+      else if (fx === 'victory') {
+        playVictoryFanfare();
+        launchConfetti();
+      }
+    }
+
+    function triggerSoundEffect(fx) {
+      playSoundByKey(fx);
+      if (bcChannel) {
+        bcChannel.postMessage({ type: 'SOUND_FX', fx });
+      }
+      if (isFirebaseReady && fbRoomRef && navigator.onLine) {
+        fbRoomRef.child('soundFx').set({
+          id: `${Date.now()}-${Math.random()}`,
+          fx
+        }).catch(() => {});
+      }
+    }
+
+    /* =====================================================================
+       4. DỮ LIỆU MẶC ĐỊNH CHUẨN DU LỊCH VIỆT NAM
+    ====================================================================== */
+    function svgToDataUrl(svgString) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+    }
+
+    const DEFAULT_ZOOM_ITEMS = [
       {
-        id: 'cw-halong', title: 'Di Sản Vịnh Hạ Long', keyword: 'HALONG',
-        rows: [
-          { answer: 'HONTRONGMAI', clue: 'Hai hòn đá nổi tiếng chụm đầu vào nhau, biểu tượng du lịch Vịnh Hạ Long?' },
-          { answer: 'DAUTUAN', clue: 'Hòn đảo nổi tiếng với khu vui chơi giải trí nối liền đất liền bằng con đường 2km?' },
-          { answer: 'CHALUCMUC', clue: 'Đặc sản giã tay trứ danh ăn kèm bánh cuốn nóng ở Quảng Ninh?' },
-          { answer: 'HANGSUNGSOT', clue: 'Hang động rộng và đẹp bậc nhất trên đảo Bồ Hòn?' },
-          { answer: 'BAICHAY', clue: 'Bãi biển sầm uất nằm đối diện Hòn Gai qua cầu Bãi Cháy?' },
-          { answer: 'YENGTU', clue: 'Ngọn núi thiêng gắn liền với Phật hoàng Trần Nhân Tông ở Uông Bí?' }
-        ]
+        id: 'zm-1', answer: 'BÁNH CHƯNG XANH', hint: 'Món bánh truyền thống hình vuông ngày Tết Việt Nam', originX: 48, originY: 48,
+        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#fef3c7"/><rect x="130" y="130" width="340" height="340" rx="28" fill="#15803d" stroke="#14532d" stroke-width="10"/><rect x="150" y="150" width="300" height="300" rx="20" fill="#16a34a"/><rect x="235" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="343" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="235" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="343" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><circle cx="300" cy="300" r="24" fill="#eab308" stroke="#854d0e" stroke-width="4"/></svg>`)
       },
       {
-        id: 'cw-hoian', title: 'Phố Cổ Hội An & Đà Nẵng', keyword: 'HOIAN',
-        rows: [
-          { answer: 'CHUACAU', clue: 'Công trình kiến trúc cổ mang dấu ấn Nhật Bản in trên tờ tiền 20.000đ?' },
-          { answer: 'CAOLAU', clue: 'Món mì sợi vàng ươm ăn với thịt xá xíu và tóp mỡ giòn chỉ có ở Hội An?' },
-          { answer: 'MYSON', clue: 'Thánh địa đền tháp Chăm Pa cổ kính cách Hội An khoảng 40km?' },
-          { answer: 'CAURONG', clue: 'Cây cầu ở Đà Nẵng phun lửa và phun nước vào cuối tuần?' },
-          { answer: 'HOADANG', clue: 'Hoạt động thả đèn giấy phát sáng trên sông Hoài vào buổi tối?' }
-        ]
+        id: 'zm-2', answer: 'NÓN LÁ VIỆT NAM', hint: 'Vật dụng che nắng duyên dáng gắn liền với tà áo dài', originX: 50, originY: 32,
+        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#e0f2fe"/><polygon points="300,90 70,440 530,440" fill="#fde047" stroke="#ca8a04" stroke-width="8" stroke-linejoin="round"/><path d="M210 385 Q300 560 390 385" fill="none" stroke="#9333ea" stroke-width="12" stroke-linecap="round"/></svg>`)
       },
       {
-        id: 'cw-sapa', title: 'Tây Bắc - Sa Pa', keyword: 'SAPA',
-        rows: [
-          { answer: 'FANSIPAN', clue: 'Đỉnh núi cao 3.143m được mệnh danh là Nóc nhà Đông Dương?' },
-          { answer: 'CATCAT', clue: 'Bản làng du lịch của người H’Mông nằm ngay dưới chân dãy Hoàng Liên Sơn?' },
-          { answer: 'THANGCO', clue: 'Món đặc sản truyền thống của đồng bào vùng cao ăn kèm rượu ngô?' },
-          { answer: 'RUONGBACTHANG', clue: 'Kỳ quan nông nghiệp uốn lượn trên các sườn đồi mùa lúa chín?' }
-        ]
-      }
-    ],
-    headsUpWords: [
-      { word: 'Bánh Xèo', category: 'Ẩm Thực Việt' },
-      { word: 'Bún Đậu Mắm Tôm', category: 'Ẩm Thực Việt' },
-      { word: 'Phở Bò Hà Nội', category: 'Ẩm Thực Việt' },
-      { word: 'Cơm Tấm Sườn Bì', category: 'Ẩm Thực Việt' },
-      { word: 'Bánh Mì Sài Gòn', category: 'Ẩm Thực Việt' },
-      { word: 'Sầu Riêng', category: 'Ẩm Thực Việt' },
-      { word: 'Đèo Hải Vân', category: 'Địa Danh Du Lịch' },
-      { word: 'Chợ Bến Thành', category: 'Địa Danh Du Lịch' },
-      { word: 'Đảo Phú Quốc', category: 'Địa Danh Du Lịch' },
-      { word: 'Cố Đô Huế', category: 'Địa Danh Du Lịch' },
-      { word: 'Chợ Nổi Cái Răng', category: 'Địa Danh Du Lịch' },
-      { word: 'Say Xe', category: 'Hoạt Động Trên Xe' },
-      { word: 'Chụp Ảnh Sống Ảo', category: 'Hoạt Động Trên Xe' },
-      { word: 'Hướng Dẫn Viên', category: 'Hoạt Động Trên Xe' },
-      { word: 'Trạm Dừng Chân', category: 'Hoạt Động Trên Xe' },
-      { word: 'Đi Bão', category: 'Từ Lóng Gen Z' },
-      { word: 'Chốt Đơn', category: 'Từ Lóng Gen Z' },
-      { word: 'Hết Nước Chấm', category: 'Từ Lóng Gen Z' }
-    ],
-    zoomItems: DEFAULT_ZOOM_ITEMS,
-    customGames: [
+        id: 'zm-3', answer: 'CẦU VÀNG (BÀ NÀ HILLS)', hint: 'Cây cầu đi bộ ở Đà Nẵng được nâng đỡ bởi đôi bàn tay khổng lồ', originX: 46, originY: 54,
+        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#bae6fd"/><path d="M40 310 Q300 220 560 310 L560 345 Q300 255 40 345 Z" fill="#facc15" stroke="#ca8a04" stroke-width="6"/><path d="M210 540 Q205 370 245 315 Q265 290 280 325 L270 540 Z" fill="#78716c"/><path d="M390 540 Q395 370 355 315 Q335 290 320 325 L330 540 Z" fill="#78716c"/></svg>`)
+      },
       {
-        id: 'cg-demo-1',
-        icon: '🍜',
-        title: 'Đố Vui Ẩm Thực Ba Miền',
-        template: 'quiz',
-        timer: 20,
-        rule: 'Giơ tay nhanh nhất giành quyền trả lời (+10 điểm)',
-        questions: [
-          {
-            text: 'Món "Bánh Căn" nổi tiếng nhất ở thành phố du lịch nào?',
-            options: ['A. Đà Lạt & Nha Trang', 'B. Hải Phòng', 'C. Cần Thơ', 'D. Sa Pa'],
-            answer: 'A. Đà Lạt & Nha Trang',
-            img: ''
-          },
-          {
-            text: 'Món "Mì Quảng" có nguồn gốc từ tỉnh nào của Việt Nam?',
-            options: ['A. Quảng Bình', 'B. Quảng Nam', 'C. Quảng Ninh', 'D. Quảng Trị'],
-            answer: 'B. Quảng Nam',
-            img: ''
-          }
-        ]
+        id: 'zm-4', answer: 'ĐÈN LỒNG HỘI AN', hint: 'Biểu tượng lung linh treo khắp phố cổ Quảng Nam mỗi đêm', originX: 50, originY: 48,
+        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#1e1b4b"/><ellipse cx="300" cy="285" rx="145" ry="155" fill="#dc2626" stroke="#facc15" stroke-width="6"/><circle cx="300" cy="285" r="32" fill="#facc15"/></svg>`)
       }
-    ]
-  };
+    ];
 
-  let dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
+    const DEFAULT_DB_DATA = {
+      team1Name: 'Đội Dãy Trái',
+      team2Name: 'Đội Dãy Phải',
+      crosswordSets: [
+        {
+          id: 'cw-halong', title: 'Di Sản Vịnh Hạ Long', keyword: 'HALONG',
+          rows: [
+            { answer: 'HONTRONGMAI', clue: 'Hai hòn đá nổi tiếng chụm đầu vào nhau, biểu tượng du lịch Vịnh Hạ Long?' },
+            { answer: 'DAUTUAN', clue: 'Hòn đảo nổi tiếng với khu vui chơi giải trí nối liền đất liền bằng con đường 2km?' },
+            { answer: 'CHALUCMUC', clue: 'Đặc sản giã tay trứ danh ăn kèm bánh cuốn nóng ở Quảng Ninh?' },
+            { answer: 'HANGSUNGSOT', clue: 'Hang động rộng và đẹp bậc nhất trên đảo Bồ Hòn?' },
+            { answer: 'BAICHAY', clue: 'Bãi biển sầm uất nằm đối diện Hòn Gai qua cầu Bãi Cháy?' },
+            { answer: 'YENGTU', clue: 'Ngọn núi thiêng gắn liền với Phật hoàng Trần Nhân Tông ở Uông Bí?' }
+          ]
+        },
+        {
+          id: 'cw-hoian', title: 'Phố Cổ Hội An & Đà Nẵng', keyword: 'HOIAN',
+          rows: [
+            { answer: 'CHUACAU', clue: 'Công trình kiến trúc cổ mang dấu ấn Nhật Bản in trên tờ tiền 20.000đ?' },
+            { answer: 'CAOLAU', clue: 'Món mì sợi vàng ươm ăn với thịt xá xíu và tóp mỡ giòn chỉ có ở Hội An?' },
+            { answer: 'MYSON', clue: 'Thánh địa đền tháp Chăm Pa cổ kính cách Hội An khoảng 40km?' },
+            { answer: 'CAURONG', clue: 'Cây cầu ở Đà Nẵng phun lửa và phun nước vào cuối tuần?' },
+            { answer: 'HOADANG', clue: 'Hoạt động thả đèn giấy phát sáng trên sông Hoài vào buổi tối?' }
+          ]
+        },
+        {
+          id: 'cw-sapa', title: 'Tây Bắc - Sa Pa', keyword: 'SAPA',
+          rows: [
+            { answer: 'FANSIPAN', clue: 'Đỉnh núi cao 3.143m được mệnh danh là Nóc nhà Đông Dương?' },
+            { answer: 'CATCAT', clue: 'Bản làng du lịch của người H’Mông nằm ngay dưới chân dãy Hoàng Liên Sơn?' },
+            { answer: 'THANGCO', clue: 'Món đặc sản truyền thống của đồng bào vùng cao ăn kèm rượu ngô?' },
+            { answer: 'RUONGBACTHANG', clue: 'Kỳ quan nông nghiệp uốn lượn trên các sườn đồi mùa lúa chín?' }
+          ]
+        }
+      ],
+      headsUpWords: [
+        { word: 'Bánh Xèo', category: 'Ẩm Thực Việt' },
+        { word: 'Bún Đậu Mắm Tôm', category: 'Ẩm Thực Việt' },
+        { word: 'Phở Bò Hà Nội', category: 'Ẩm Thực Việt' },
+        { word: 'Cơm Tấm Sườn Bì', category: 'Ẩm Thực Việt' },
+        { word: 'Bánh Mì Sài Gòn', category: 'Ẩm Thực Việt' },
+        { word: 'Sầu Riêng', category: 'Ẩm Thực Việt' },
+        { word: 'Đèo Hải Vân', category: 'Địa Danh Du Lịch' },
+        { word: 'Chợ Bến Thành', category: 'Địa Danh Du Lịch' },
+        { word: 'Đảo Phú Quốc', category: 'Địa Danh Du Lịch' },
+        { word: 'Cố Đô Huế', category: 'Địa Danh Du Lịch' },
+        { word: 'Chợ Nổi Cái Răng', category: 'Địa Danh Du Lịch' },
+        { word: 'Say Xe', category: 'Hoạt Động Trên Xe' },
+        { word: 'Chụp Ảnh Sống Ảo', category: 'Hoạt Động Trên Xe' },
+        { word: 'Hướng Dẫn Viên', category: 'Hoạt Động Trên Xe' },
+        { word: 'Trạm Dừng Chân', category: 'Hoạt Động Trên Xe' },
+        { word: 'Đi Bão', category: 'Từ Lóng Gen Z' },
+        { word: 'Chốt Đơn', category: 'Từ Lóng Gen Z' },
+        { word: 'Hết Nước Chấm', category: 'Từ Lóng Gen Z' }
+      ],
+      zoomItems: DEFAULT_ZOOM_ITEMS,
+      customGames: [
+        {
+          id: 'cg-demo-1',
+          icon: '🍜',
+          title: 'Đố Vui Ẩm Thực Ba Miền',
+          template: 'quiz',
+          timer: 20,
+          rule: 'Giơ tay nhanh nhất giành quyền trả lời (+10 điểm)',
+          questions: [
+            {
+              text: 'Món "Bánh Căn" nổi tiếng nhất ở thành phố du lịch nào?',
+              options: ['A. Đà Lạt & Nha Trang', 'B. Hải Phòng', 'C. Cần Thơ', 'D. Sa Pa'],
+              answer: 'A. Đà Lạt & Nha Trang',
+              img: ''
+            },
+            {
+              text: 'Món "Mì Quảng" có nguồn gốc từ tỉnh nào của Việt Nam?',
+              options: ['A. Quảng Bình', 'B. Quảng Nam', 'C. Quảng Ninh', 'D. Quảng Trị'],
+              answer: 'B. Quảng Nam',
+              img: ''
+            }
+          ]
+        }
+      ]
+    };
 
-  async function loadAllDataFromIDB() {
-    try {
-      const saved = await idbGet(STORE_STATE, 'main_data');
-      if (saved) {
-        dbData = {
-          ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)),
-          ...saved
-        };
+    let dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
+
+    async function loadAllDataFromIDB() {
+      try {
+        const saved = await idbGet(STORE_STATE, 'main_data');
+        if (saved) {
+          dbData = {
+            ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)),
+            ...saved
+          };
+        }
+      } catch (e) {
+        console.warn('Dùng dữ liệu mặc định:', e);
       }
-    } catch (e) {
-      console.warn('Dùng dữ liệu mặc định:', e);
+      syncTeamNamesUI();
+      updateStorageQuotaDisplay();
     }
-    syncTeamNamesUI();
-    updateStorageQuotaDisplay();
-  }
 
-  async function saveAllDataToIDB(shouldSyncCloud = false) {
-    await idbSet(STORE_STATE, 'main_data', dbData);
-    updateStorageQuotaDisplay();
-    if (shouldSyncCloud) {
+    async function saveAllDataToIDB(shouldSyncCloud = false) {
+      await idbSet(STORE_STATE, 'main_data', dbData);
+      updateStorageQuotaDisplay();
+      if (shouldSyncCloud) {
+        syncDeckToFirebase();
+      }
+      broadcastStateUpdate();
+    }
+
+    function syncDeckToFirebase() {
+      if (bcChannel) {
+        bcChannel.postMessage({ type: 'DB_SYNC', dbData });
+      }
+      if (isFirebaseReady && fbRoomRef && navigator.onLine) {
+        fbRoomRef.child('deck').set({
+          data: dbData,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      }
+    }
+
+    function pushFullDataAndStateToCloud() {
       syncDeckToFirebase();
+      broadcastStateUpdate();
+      showToast(`☁️ Đã đẩy toàn bộ dữ liệu & trạng thái lên Phòng #${currentRoomPin}!`);
     }
-    broadcastStateUpdate();
-  }
 
-  /* =====================================================================
-     5. ĐỒNG BỘ THỜI GIAN THỰC SIÊU NHẸ (rooms/{pin}/live TÁCH RỜI deck) + ACK
-  ====================================================================== */
+    function generateRandomPin() {
+      const pin = Math.floor(1000 + Math.random() * 9000).toString();
+      const inp = document.getElementById('syncRoomPinInput');
+      if (inp) inp.value = pin;
+    }
+
+    function saveSyncPinAndConnect() {
+      const inp = document.getElementById('syncRoomPinInput');
+      const val = inp ? inp.value.trim().toUpperCase() : '';
+      if (val.length < 4 || val.length > 12) {
+        return showToast('⚠️ Mã PIN phải từ 4 đến 12 ký tự!');
+      }
+      currentRoomPin = val;
+      localStorage.setItem('TG_ROOM_PIN', currentRoomPin);
+      lastAppliedCmdSeq = 0;
+      initRealtimeRoomSync();
+      toggleSyncModal(false);
+      showToast(`🔗 Đã tham gia Phòng Cloud #${currentRoomPin}`);
+    }
+
+    /* =====================================================================
+       5. ĐỒNG BỘ THỜI GIAN THỰC SIÊU NHẸ (rooms/{pin}/live TÁCH RỜI deck) + ACK
+    ====================================================================== */
+    let currentRoomPin = localStorage.getItem('TG_ROOM_PIN') || '8888';
+    const DEVICE_ID = 'dev-' + Math.random().toString(36).slice(2, 9);
+    let localCmdSeq = 0;
+    let lastAppliedCmdSeq = 0;
+    let lastAckedSeq = 0;
+    let bcChannel = null;
+
     let liveState = {
       cmdSeq: 0,
+      senderId: DEVICE_ID,
       scores: { 1: 0, 2: 0 },
       team1Name: 'Đội Dãy Trái',
       team2Name: 'Đội Dãy Phải',
@@ -1191,6 +1337,7 @@
       cwRevealedRows: [],
       cwKeywordSolved: false,
       cwTimer: 20,
+      cwTickTs: 0,
       huCategory: 'ALL',
       huDuration: 60,
       huTimeLeft: 60,
@@ -1207,193 +1354,165 @@
       cgTimer: 20
     };
 
-    let currentRoomPin = localStorage.getItem('TG_ROOM_PIN') || '8888';
-    let bcChannel = null;
-    let fbRoomRef = null;
-    let lastAppliedCmdSeq = 0;
-    let prevTvTimerSnapshot = { cwTimer: 20, huTimeLeft: 60, cgTimer: 20 };
+    function updateRemoteAckUI(status, text, latencyText = '') {
+      const dot = document.getElementById('remoteAckDot');
+      const txt = document.getElementById('remoteAckText');
+      const lat = document.getElementById('remoteAckLatency');
+      if (!dot || !txt) return;
 
-    function setCommandAckStatus(status) {
-      const badge = document.getElementById('cmdAckBadge');
-      if (!badge || currentAppMode !== 'remote') return;
-      badge.classList.remove('hidden');
       if (status === 'sending') {
-        badge.textContent = '⏳ Đang gửi lệnh...';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-amber-500/25 text-amber-300 border border-amber-400/60 animate-pulse';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
+        txt.className = 'text-amber-300 truncate';
+        txt.textContent = text;
       } else if (status === 'acked') {
-        badge.textContent = '✓ TV đã nhận lệnh';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-emerald-500/25 text-emerald-300 border border-emerald-400/60';
-      }
-    }
-
-    function updateConnectionBadge(online) {
-      const dot = document.getElementById('cloudStatusDot');
-      const label = document.getElementById('cloudStatusLabel');
-      const modalStatus = document.getElementById('syncModalStatusText');
-      if (online && isFirebaseReady) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = 'Cloud Online';
-        label.className = 'text-emerald-300';
-        if (modalStatus) modalStatus.textContent = `Trạng thái: Đã kết nối Firebase Realtime DB (Phòng #${currentRoomPin})`;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        txt.className = 'text-emerald-300 truncate';
+        txt.textContent = text;
       } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        label.textContent = 'Offline Cache';
-        label.className = 'text-amber-300';
-        if (modalStatus) modalStatus.textContent = `Trạng thái: Mất sóng mạng - Đang dùng bộ nhớ đệm Offline (Phòng #${currentRoomPin})`;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        txt.className = 'text-sky-300 truncate';
+        txt.textContent = text;
       }
+      if (lat && latencyText) lat.textContent = latencyText;
     }
 
     function initRealtimeRoomSync() {
       document.querySelectorAll('.room-pin-badge').forEach(el => el.textContent = currentRoomPin);
-      const pinInput = document.getElementById('syncRoomPinInput');
-      if (pinInput) pinInput.value = currentRoomPin;
+      const pinInp = document.getElementById('syncRoomPinInput');
+      if (pinInp) pinInp.value = currentRoomPin;
 
-      // 1. BroadcastChannel cho 2 tab trên cùng máy
       if (bcChannel) bcChannel.close();
-      bcChannel = new BroadcastChannel(`TOURGAME_PRO_PIN_${currentRoomPin}`);
-      bcChannel.onmessage = (e) => {
-        const msg = e.data;
+      bcChannel = new BroadcastChannel(`TOURGAME_PRO_V2_${currentRoomPin}`);
+      bcChannel.onmessage = (event) => {
+        const msg = event.data;
         if (!msg) return;
-        if (msg.type === 'STATE_UPDATE') {
+        if (msg.type === 'LIVE_UPDATE') {
           applyIncomingLiveState(msg.state);
-          if (currentAppMode === 'tv') {
-            bcChannel.postMessage({ type: 'TV_ACK', cmdSeq: msg.state.cmdSeq });
+          if (currentAppMode === 'tv' && msg.state && msg.state.cmdSeq) {
+            bcChannel.postMessage({ type: 'TV_ACK', ackSeq: msg.state.cmdSeq });
           }
         } else if (msg.type === 'TV_ACK') {
-          if (msg.cmdSeq >= liveState.cmdSeq) setCommandAckStatus('acked');
+          handleTvAckReceived(msg.ackSeq);
         } else if (msg.type === 'SOUND_FX') {
           playSoundByKey(msg.fx);
         } else if (msg.type === 'DB_SYNC') {
           dbData = msg.dbData;
-          idbSet(STORE_STATE, 'main_data', dbData);
           renderCurrentModeUI();
         }
       };
 
-      // 2. Firebase Realtime Database Listener tại rooms/{pin}/live (siêu nhẹ, không chứa ảnh)
       if (fbRoomRef) fbRoomRef.off();
       if (isFirebaseReady && fbDb) {
         fbRoomRef = fbDb.ref(`rooms/${currentRoomPin}`);
 
         fbRoomRef.child('live').on('value', (snap) => {
           const val = snap.val();
-          if (!val || !val.state) return;
-          const incomingSeq = val.state.cmdSeq || 0;
-          if (incomingSeq > lastAppliedCmdSeq) {
-            lastAppliedCmdSeq = incomingSeq;
-            applyIncomingLiveState(val.state);
-            // Nếu thiết bị này là TV -> gửi phản hồi xác nhận đã nhận lệnh về cho Remote
-            if (currentAppMode === 'tv') {
-              fbRoomRef.child('ack').set({ cmdSeq: incomingSeq, at: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-            }
+          if (!val) return;
+          if (val.senderId === DEVICE_ID && val.cmdSeq <= localCmdSeq) return;
+          applyIncomingLiveState(val);
+
+          if (currentAppMode === 'tv' && val.cmdSeq) {
+            fbRoomRef.child('ack').set({
+              ackSeq: val.cmdSeq,
+              tvTime: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
           }
         });
 
-        // Remote lắng nghe xác nhận từ TV
         fbRoomRef.child('ack').on('value', (snap) => {
-          const ack = snap.val();
-          if (ack && ack.cmdSeq >= liveState.cmdSeq && currentAppMode === 'remote') {
-            setCommandAckStatus('acked');
+          const val = snap.val();
+          if (val && val.ackSeq) {
+            handleTvAckReceived(val.ackSeq);
           }
         });
 
-        // Lắng nghe thay đổi kho câu hỏi / game tùy chỉnh
         fbRoomRef.child('deck').on('value', async (snap) => {
           const val = snap.val();
-          if (!val || !val.data) return;
-          dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...val.data };
-          await idbSet(STORE_STATE, 'main_data', dbData);
-          renderCurrentModeUI();
+          if (val && val.data) {
+            dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...val.data };
+            await idbSet(STORE_STATE, 'main_data', dbData);
+            renderCurrentModeUI();
+          }
         });
 
-        // Lắng nghe hiệu ứng âm thanh từ Remote phát trên TV
+        let initialSoundSkipped = false;
         fbRoomRef.child('soundFx').on('value', (snap) => {
+          if (!initialSoundSkipped) { initialSoundSkipped = true; return; }
           const val = snap.val();
-          if (!val || !val.id || val.id === lastSoundEventId) return;
-          lastSoundEventId = val.id;
-          if (currentAppMode === 'tv') {
+          if (val && val.fx && currentAppMode === 'tv') {
             playSoundByKey(val.fx);
           }
         });
 
-        fbDb.ref('.info/connected').on('value', (snap) => {
-          updateConnectionBadge(snap.val() === true);
-        });
-      } else {
-        updateConnectionBadge(false);
+        const st = document.getElementById('syncStatusText');
+        if (st) st.textContent = `Trạng thái: Đã kết nối Firebase Cloud Realtime (Phòng #${currentRoomPin})`;
+      }
+    }
+
+    let lastCommandSentAt = 0;
+    function handleTvAckReceived(ackSeq) {
+      if (ackSeq >= localCmdSeq && ackSeq > lastAckedSeq) {
+        lastAckedSeq = ackSeq;
+        const ms = lastCommandSentAt ? Math.max(12, Date.now() - lastCommandSentAt) : 45;
+        updateRemoteAckUI('acked', `✓ TV đã nhận lệnh! (Phòng #${currentRoomPin})`, `${ms}ms`);
       }
     }
 
     function broadcastStateUpdate() {
-      liveState.cmdSeq = (liveState.cmdSeq || 0) + 1;
-      lastAppliedCmdSeq = liveState.cmdSeq;
+      localCmdSeq++;
+      lastCommandSentAt = Date.now();
+      liveState.cmdSeq = localCmdSeq;
+      liveState.senderId = DEVICE_ID;
 
       if (currentAppMode === 'remote') {
-        setCommandAckStatus('sending');
-        if (navigator.vibrate) navigator.vibrate(25);
+        updateRemoteAckUI('sending', '⏳ Đang gửi lệnh sang TV...', 'Đang đồng bộ');
+      }
+
+      if (currentAppMode === 'solo' || currentAppMode === 'tv') {
+        renderTvView();
       }
 
       if (bcChannel) {
-        bcChannel.postMessage({ type: 'STATE_UPDATE', state: liveState });
+        bcChannel.postMessage({ type: 'LIVE_UPDATE', state: liveState });
       }
       if (isFirebaseReady && fbRoomRef && navigator.onLine) {
-        fbRoomRef.child('live').set({
-          state: liveState,
-          updatedAt: firebase.database.ServerValue.TIMESTAMP
-        }).catch(() => {});
+        fbRoomRef.child('live').set(liveState).catch(() => {});
       }
     }
 
-    function syncDeckToFirebase() {
-      if (!isFirebaseReady || !fbRoomRef || !navigator.onLine) return;
-      const cleanDeck = JSON.parse(JSON.stringify(dbData));
-      fbRoomRef.child('deck').set({
-        data: cleanDeck,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      }).catch(() => {});
-    }
-
-    function pushFullDataAndStateToCloud() {
-      syncDeckToFirebase();
-      broadcastStateUpdate();
-      showToast(`☁️ Đã đồng bộ toàn bộ dữ liệu lên Phòng #${currentRoomPin}!`);
-    }
-
-    function generateRandomPin() {
-      const pin = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById('syncRoomPinInput').value = pin;
-    }
-
-    function saveSyncPinAndConnect() {
-      const raw = document.getElementById('syncRoomPinInput').value.trim().toUpperCase();
-      if (raw.length < 4 || raw.length > 12) {
-        return showToast('⚠️ Mã PIN phòng phải từ 4 đến 12 ký tự!');
+    function applyIncomingLiveState(incoming) {
+      if (!incoming) return;
+      if (incoming.cmdSeq && incoming.cmdSeq < lastAppliedCmdSeq && incoming.senderId !== DEVICE_ID) {
+        return;
       }
-      currentRoomPin = raw;
-      localStorage.setItem('TG_ROOM_PIN', currentRoomPin);
-      initRealtimeRoomSync();
-      toggleSyncModal(false);
-      showToast(`🔗 Đã kết nối Phòng Cloud #${currentRoomPin}`);
-    }
+      if (incoming.cmdSeq) lastAppliedCmdSeq = incoming.cmdSeq;
 
-    function playSoundByKey(fx) {
-      if (fx === 'correct') playCorrectSound();
-      if (fx === 'wrong') playWrongBuzzer();
-      if (fx === 'victory') { playVictoryFanfare(); launchConfetti(); }
-    }
+      const prevCwTimer = liveState.cwTimer;
+      const prevHuTime = liveState.huTimeLeft;
+      const prevCgTimer = liveState.cgTimer;
 
-    function triggerSoundEffect(fx) {
-      const eventId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      lastSoundEventId = eventId;
-      playSoundByKey(fx);
-      if (bcChannel) bcChannel.postMessage({ type: 'SOUND_FX', fx, id: eventId });
-      if (isFirebaseReady && fbRoomRef && navigator.onLine) {
-        fbRoomRef.child('soundFx').set({ fx, id: eventId }).catch(() => {});
+      liveState = { ...liveState, ...incoming };
+      syncTeamNamesUI();
+
+      if (currentAppMode === 'tv' || currentAppMode === 'solo') {
+        if (liveState.cwTimer !== prevCwTimer && liveState.cwTimer > 0) {
+          playTickSound(liveState.cwTimer <= 5);
+        }
+        if (liveState.huTimeLeft !== prevHuTime && liveState.huStatus === 'playing' && liveState.huTimeLeft <= 10 && liveState.huTimeLeft > 0) {
+          playTickSound(true);
+        }
+        if (liveState.cgTimer !== prevCgTimer && liveState.cgTimer > 0) {
+          playTickSound(liveState.cgTimer <= 5);
+        }
+        renderTvView();
+      }
+      if (currentAppMode === 'remote') {
+        renderRemoteView();
       }
     }
 
     /* =====================================================================
-       6. ĐIỀU HƯỚNG 4 CHẾ ĐỘ (SOLO / TV / REMOTE / ADMIN) & PHÍM TẮT
+       6. ĐIỀU HƯỚNG 4 CHẾ ĐỘ: SOLO (1 MÁY) / TV / REMOTE / ADMIN
     ====================================================================== */
     let currentAppMode = 'launcher';
 
@@ -1409,36 +1528,41 @@
         el.classList.remove('flex');
       });
 
-      // Chế độ 'solo' và 'tv' dùng chung khung hiển thị màn hình lớn view-tv
-      const viewKey = (mode === 'solo' || mode === 'tv') ? 'tv' : mode;
-      const target = document.getElementById(`view-${viewKey}`);
-      if (target) {
-        target.classList.remove('hidden');
-        target.classList.add('flex');
-      }
-
-      document.body.classList.toggle('mode-tv', mode === 'tv' || mode === 'solo');
-      document.getElementById('soloControlDock').classList.toggle('hidden', mode !== 'solo');
-      document.getElementById('cmdAckBadge').classList.toggle('hidden', mode !== 'remote');
-
-      const unlockBanner = document.getElementById('tvAudioUnlockBanner');
-      if (unlockBanner) {
-        unlockBanner.classList.toggle('hidden', isAudioUnlocked || (mode !== 'tv' && mode !== 'solo'));
-      }
+      document.body.classList.remove('mode-tv', 'mode-solo');
 
       const badge = document.getElementById('activeModeBadge');
-      if (mode === 'solo') {
-        badge.textContent = '🎮 CHƠI TRỰC TIẾP (1 MÁY)';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-indigo-500/25 text-indigo-300 border border-indigo-400/50';
-      } else if (mode === 'tv') {
-        badge.textContent = '📺 TV DISPLAY';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-sky-500/20 text-sky-300 border border-sky-400/40';
+      const soloDock = document.getElementById('soloControlDock');
+      const audioBanner = document.getElementById('tvAudioUnlockBanner');
+
+      if (mode === 'solo' || mode === 'tv') {
+        const tvEl = document.getElementById('view-tv');
+        tvEl.classList.remove('hidden');
+        tvEl.classList.add('flex');
+        document.body.classList.add(mode === 'solo' ? 'mode-solo' : 'mode-tv');
+
+        if (mode === 'solo') {
+          badge.textContent = '🎮 1 MÁY';
+          badge.className = 'px-2 py-1 rounded-lg font-black text-[11px] md:text-xs bg-indigo-500/25 text-indigo-300 border border-indigo-400/50';
+          soloDock.classList.remove('hidden');
+          unlockAndToggleTvAudio(true);
+        } else {
+          badge.textContent = '📺 TV';
+          badge.className = 'px-2 py-1 rounded-lg font-black text-[11px] md:text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40';
+          soloDock.classList.add('hidden');
+          if (!isAudioUnlocked && audioBanner) audioBanner.classList.remove('hidden');
+        }
       } else if (mode === 'remote') {
-        badge.textContent = '🎛️ REMOTE IPAD';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-amber-500/20 text-amber-300 border border-amber-400/40';
-      } else {
-        badge.textContent = '🛠️ ADMIN STUDIO';
-        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        const rmEl = document.getElementById('view-remote');
+        rmEl.classList.remove('hidden');
+        rmEl.classList.add('flex');
+        badge.textContent = '🎛️ REMOTE';
+        badge.className = 'px-2 py-1 rounded-lg font-black text-[11px] md:text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      } else if (mode === 'admin') {
+        const admEl = document.getElementById('view-admin');
+        admEl.classList.remove('hidden');
+        admEl.classList.add('flex');
+        badge.textContent = '🛠️ ADMIN';
+        badge.className = 'px-2 py-1 rounded-lg font-black text-[11px] md:text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
       }
 
       renderCurrentModeUI();
@@ -1451,47 +1575,28 @@
       if (currentAppMode === 'admin') renderAdminStudio();
     }
 
-    function applyIncomingLiveState(newState) {
-      // Phát tiếng tích tắc trên TV khi đồng hồ giảm từ Remote gửi sang
-      if (currentAppMode === 'tv') {
-        if (newState.activeGame === 'game1' && newState.cwTimer < prevTvTimerSnapshot.cwTimer && newState.cwTimer > 0) {
-          playTickSound(newState.cwTimer <= 5);
-        }
-        if (newState.activeGame === 'game2' && newState.huStatus === 'playing' && newState.huTimeLeft < prevTvTimerSnapshot.huTimeLeft && newState.huTimeLeft > 0) {
-          playTickSound(newState.huTimeLeft <= 10);
-        }
-        if (newState.activeGame && newState.activeGame.startsWith('custom:') && newState.cgTimer < prevTvTimerSnapshot.cgTimer && newState.cgTimer > 0) {
-          playTickSound(newState.cgTimer <= 5);
-        }
-      }
-      prevTvTimerSnapshot = {
-        cwTimer: newState.cwTimer ?? 20,
-        huTimeLeft: newState.huTimeLeft ?? 60,
-        cgTimer: newState.cgTimer ?? 20
-      };
-
-      liveState = { ...liveState, ...newState };
-      syncTeamNamesUI();
-      if (currentAppMode === 'tv' || currentAppMode === 'solo') renderTvView();
-      if (currentAppMode === 'remote') renderRemoteView();
-    }
-
     function syncTeamNamesUI() {
-      document.getElementById('hdrTeam1Name').textContent = liveState.team1Name;
-      document.getElementById('hdrTeam2Name').textContent = liveState.team2Name;
-      document.getElementById('hdrTeam1Score').textContent = liveState.scores[1];
-      document.getElementById('hdrTeam2Score').textContent = liveState.scores[2];
+      const t1 = document.getElementById('hdrTeam1Name');
+      const t2 = document.getElementById('hdrTeam2Name');
+      const s1 = document.getElementById('hdrTeam1Score');
+      const s2 = document.getElementById('hdrTeam2Score');
+      if (t1) t1.textContent = liveState.team1Name;
+      if (t2) t2.textContent = liveState.team2Name;
+      if (s1) s1.textContent = liveState.scores[1];
+      if (s2) s2.textContent = liveState.scores[2];
 
       const r1 = document.getElementById('rmTeam1Name');
       const r2 = document.getElementById('rmTeam2Name');
+      const rs1 = document.getElementById('rmTeam1Score');
+      const rs2 = document.getElementById('rmTeam2Score');
       if (r1 && document.activeElement !== r1) r1.value = liveState.team1Name;
       if (r2 && document.activeElement !== r2) r2.value = liveState.team2Name;
-      document.getElementById('rmTeam1Score').textContent = liveState.scores[1];
-      document.getElementById('rmTeam2Score').textContent = liveState.scores[2];
+      if (rs1) rs1.textContent = liveState.scores[1];
+      if (rs2) rs2.textContent = liveState.scores[2];
     }
 
     /* =====================================================================
-       7. LOGIC ĐIỀU KHIỂN TỪ REMOTE IPAD -> ĐỒNG BỘ LÊN TV
+       7. LOGIC ĐIỀU KHIỂN CHUNG (DÙNG CHO CẢ REMOTE IPAD VÀ CHƠI TRỰC TIẾP 1 MÁY)
     ====================================================================== */
     let rmCwTimerInterval = null;
     let rmHuTimerInterval = null;
@@ -1516,14 +1621,21 @@
       if (team === 1) { liveState.team1Name = name; dbData.team1Name = name; }
       else { liveState.team2Name = name; dbData.team2Name = name; }
       saveAllDataToIDB(true);
-      broadcastStateUpdate();
       syncTeamNamesUI();
     }
 
+    function handleLobbyCardClick(gameKey) {
+      if (currentAppMode === 'solo') {
+        remoteSelectGame(gameKey);
+      } else {
+        showToast('💡 Mở Chế độ 1 Máy hoặc bấm chọn trên Remote iPad để bắt đầu!');
+      }
+    }
+
     function remoteSelectGame(gameKey) {
-      clearInterval(rmCwTimerInterval);
-      clearInterval(rmHuTimerInterval);
-      clearInterval(rmCustomTimerInterval);
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
+      clearInterval(rmHuTimerInterval); rmHuTimerInterval = null;
+      clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
 
       liveState.activeGame = gameKey;
       if (gameKey === 'game1') {
@@ -1542,12 +1654,12 @@
       }
 
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     // --- GAME 1: LẬT Ô CHỮ ---
     function remoteLoadCwSet(idx) {
-      clearInterval(rmCwTimerInterval);
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
       const setIdx = parseInt(idx, 10) || 0;
       const cwSet = dbData.crosswordSets[setIdx] || dbData.crosswordSets[0];
       liveState.cwSetIdx = setIdx;
@@ -1556,23 +1668,23 @@
       liveState.cwKeywordSolved = false;
       liveState.cwTimer = 20;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteSelectCwRow(rIdx) {
-      clearInterval(rmCwTimerInterval);
-      liveState.cwActiveRow = rIdx;
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
+      liveState.cwActiveRow = parseInt(rIdx, 10) || 0;
       liveState.cwTimer = 20;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteRevealCwRow() {
-      clearInterval(rmCwTimerInterval);
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
       liveState.cwRevealedRows[liveState.cwActiveRow] = true;
       triggerSoundEffect('correct');
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteNextCwRow() {
@@ -1585,30 +1697,34 @@
       liveState.cwRevealedRows = new Array(cwSet.rows.length).fill(false);
       liveState.cwKeywordSolved = false;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteSolveCwKeyword() {
-      clearInterval(rmCwTimerInterval);
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
       liveState.cwKeywordSolved = true;
       liveState.cwRevealedRows = liveState.cwRevealedRows.map(() => true);
       triggerSoundEffect('victory');
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteToggleCwTimer() {
       if (rmCwTimerInterval) {
         clearInterval(rmCwTimerInterval);
         rmCwTimerInterval = null;
+        renderCurrentModeUI();
         return;
       }
       if (liveState.cwTimer <= 0) liveState.cwTimer = 20;
+      playTickSound(false);
       rmCwTimerInterval = setInterval(() => {
         liveState.cwTimer--;
-        playTickSound(liveState.cwTimer <= 5);
+        if (currentAppMode === 'solo' || currentAppMode === 'tv') {
+          playTickSound(liveState.cwTimer <= 5);
+        }
         broadcastStateUpdate();
-        renderRemoteView();
+        renderCurrentModeUI();
         if (liveState.cwTimer <= 0) {
           clearInterval(rmCwTimerInterval);
           rmCwTimerInterval = null;
@@ -1623,8 +1739,8 @@
       rmHuTimerInterval = null;
       const catEl = document.getElementById('rmHuCatSelect');
       const timeEl = document.getElementById('rmHuTimeSelect');
-      const cat = catEl ? catEl.value : 'ALL';
-      const dur = timeEl ? (parseInt(timeEl.value, 10) || 60) : 60;
+      const cat = catEl ? catEl.value : (liveState.huCategory || 'ALL');
+      const dur = timeEl ? (parseInt(timeEl.value, 10) || 60) : (liveState.huDuration || 60);
 
       const pool = cat === 'ALL' ? [...dbData.headsUpWords] : dbData.headsUpWords.filter(w => w.category === cat);
       for (let i = pool.length - 1; i > 0; i--) {
@@ -1642,17 +1758,18 @@
       liveState.huActiveCat = cat === 'ALL' ? 'Tổng hợp' : cat;
       liveState.huHistory = [];
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteStartOrPauseHu() {
       if (liveState.huStatus === 'ready') {
+        if (!rmHuDeck.length) remotePrepareHu();
         if (!rmHuDeck.length) return;
         liveState.huStatus = 'playing';
         liveState.huCurrentWord = rmHuDeck[0].word;
         liveState.huActiveCat = rmHuDeck[0].category;
         broadcastStateUpdate();
-        renderRemoteView();
+        renderCurrentModeUI();
         startRmHuClock();
       } else if (liveState.huStatus === 'playing') {
         if (rmHuTimerInterval) {
@@ -1661,7 +1778,7 @@
         } else {
           startRmHuClock();
         }
-        renderRemoteView();
+        renderCurrentModeUI();
       }
     }
 
@@ -1669,7 +1786,9 @@
       clearInterval(rmHuTimerInterval);
       rmHuTimerInterval = setInterval(() => {
         liveState.huTimeLeft--;
-        if (liveState.huTimeLeft <= 10) playTickSound(true);
+        if ((currentAppMode === 'solo' || currentAppMode === 'tv') && liveState.huTimeLeft <= 10 && liveState.huTimeLeft > 0) {
+          playTickSound(true);
+        }
         if (liveState.huTimeLeft <= 0) {
           clearInterval(rmHuTimerInterval);
           rmHuTimerInterval = null;
@@ -1677,7 +1796,7 @@
           triggerSoundEffect('victory');
         }
         broadcastStateUpdate();
-        renderRemoteView();
+        renderCurrentModeUI();
       }, 1000);
     }
 
@@ -1689,7 +1808,7 @@
       liveState.huCurrentWord = rmHuDeck[rmHuIdx].word;
       liveState.huActiveCat = rmHuDeck[rmHuIdx].category;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteHuSkip() {
@@ -1700,32 +1819,33 @@
       liveState.huCurrentWord = rmHuDeck[rmHuIdx].word;
       liveState.huActiveCat = rmHuDeck[rmHuIdx].category;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     // --- GAME 3: ZOOM ẢNH ---
     const ZOOM_STEPS = [
-      { scale: 5.0, label: '500%', points: 50 },
-      { scale: 3.4, label: '340%', points: 40 },
+      { scale: 5.5, label: '550%', points: 50 },
+      { scale: 3.5, label: '350%', points: 40 },
       { scale: 2.2, label: '220%', points: 30 },
       { scale: 1.4, label: '140%', points: 20 },
       { scale: 1.0, label: '100% (Toàn cảnh)', points: 10 }
     ];
 
     function remoteLoadZoom(idx) {
-      liveState.zmIndex = (idx + dbData.zoomItems.length) % dbData.zoomItems.length;
+      const total = dbData.zoomItems.length;
+      liveState.zmIndex = ((parseInt(idx, 10) || 0) % total + total) % total;
       liveState.zmStepIdx = 0;
       liveState.zmRevealed = false;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteZoomOut() {
       if (liveState.zmStepIdx < ZOOM_STEPS.length - 1) {
         liveState.zmStepIdx++;
-        playTickSound(false);
+        if (currentAppMode === 'solo' || currentAppMode === 'tv') playTickSound(false);
         broadcastStateUpdate();
-        renderRemoteView();
+        renderCurrentModeUI();
       }
     }
 
@@ -1734,7 +1854,7 @@
       liveState.zmRevealed = true;
       triggerSoundEffect('victory');
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
     }
 
     function remoteNextZoom() {
@@ -1742,35 +1862,47 @@
     }
 
     // --- CUSTOM GAME ---
-    function remoteRevealCustomAnswer() {
-      clearInterval(rmCustomTimerInterval);
-      liveState.cgAnswerRevealed = true;
-      triggerSoundEffect('victory');
-      broadcastStateUpdate();
-      renderRemoteView();
-    }
-
-    function remoteNextCustomQuestion() {
-      clearInterval(rmCustomTimerInterval);
+    function remoteSelectCustomQuestion(qIdx) {
+      clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
       const cg = dbData.customGames.find(g => g.id === liveState.cgGameId);
       if (!cg || !cg.questions.length) return;
-      liveState.cgQIndex = (liveState.cgQIndex + 1) % cg.questions.length;
+      const total = cg.questions.length;
+      liveState.cgQIndex = ((parseInt(qIdx, 10) || 0) % total + total) % total;
       liveState.cgAnswerRevealed = false;
       liveState.cgTimer = cg.timer || 20;
       broadcastStateUpdate();
-      renderRemoteView();
+      renderCurrentModeUI();
+    }
+
+    function remoteRevealCustomAnswer() {
+      clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
+      liveState.cgAnswerRevealed = true;
+      triggerSoundEffect('victory');
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteNextCustomQuestion() {
+      remoteSelectCustomQuestion((liveState.cgQIndex || 0) + 1);
     }
 
     function remoteToggleCustomTimer() {
       if (rmCustomTimerInterval) {
         clearInterval(rmCustomTimerInterval);
         rmCustomTimerInterval = null;
+        renderCurrentModeUI();
         return;
       }
+      const cg = dbData.customGames.find(g => g.id === liveState.cgGameId);
+      if (liveState.cgTimer <= 0) liveState.cgTimer = cg ? (cg.timer || 20) : 20;
+      playTickSound(false);
       rmCustomTimerInterval = setInterval(() => {
         liveState.cgTimer--;
-        playTickSound(liveState.cgTimer <= 5);
+        if (currentAppMode === 'solo' || currentAppMode === 'tv') {
+          playTickSound(liveState.cgTimer <= 5);
+        }
         broadcastStateUpdate();
+        renderCurrentModeUI();
         if (liveState.cgTimer <= 0) {
           clearInterval(rmCustomTimerInterval);
           rmCustomTimerInterval = null;
@@ -1780,13 +1912,16 @@
     }
 
     /* =====================================================================
-       8. RENDER GIAO DIỆN TV DISPLAY MODE
+       8. RENDER GIAO DIỆN TV & CHƠI TRỰC TIẾP (1 MÁY)
     ====================================================================== */
     async function renderTvView() {
-      ['tv-lobby', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-custom'].forEach(id => {
+      const subViews = ['tv-lobby', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-custom'];
+      subViews.forEach(id => {
         const el = document.getElementById(id);
-        el.classList.add('hidden');
-        el.classList.remove('grid', 'flex');
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('grid', 'flex');
+        }
       });
 
       const g = liveState.activeGame;
@@ -1795,85 +1930,134 @@
         const lobby = document.getElementById('tv-lobby');
         lobby.classList.remove('hidden');
         lobby.classList.add('flex');
+
         const cards = [
-          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/50 hover:border-sky-300', titleCls: 'text-sky-300', badgeCls: 'bg-sky-500/20 text-sky-300' },
-          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/50 hover:border-amber-300', titleCls: 'text-amber-300', badgeCls: 'bg-amber-500/20 text-amber-300' },
-          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 500% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/50 hover:border-emerald-300', titleCls: 'text-emerald-300', badgeCls: 'bg-emerald-500/20 text-emerald-300' },
-          ...dbData.customGames.map(cg => ({ key: `custom:${cg.id}`, icon: cg.icon, title: cg.title, desc: cg.rule || 'Trò chơi đặc biệt trên xe', borderCls: 'border-purple-400/50 hover:border-purple-300', titleCls: 'text-purple-300', badgeCls: 'bg-purple-500/20 text-purple-300' }))
+          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/50 hover:border-sky-300', titleCls: 'text-sky-300' },
+          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/50 hover:border-amber-300', titleCls: 'text-amber-300' },
+          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 550% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/50 hover:border-emerald-300', titleCls: 'text-emerald-300' },
+          ...dbData.customGames.map(cg => ({
+            key: `custom:${cg.id}`,
+            icon: cg.icon || '🎯',
+            title: cg.title,
+            desc: cg.rule || 'Trò chơi đặc biệt trên xe',
+            borderCls: 'border-purple-400/50 hover:border-purple-300',
+            titleCls: 'text-purple-300'
+          }))
         ];
+
         document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-          <div role="button" tabindex="0" onclick="handleLobbyCardClick('${c.key}')"
-            class="tv-panel rounded-2xl p-4 md:p-5 border-2 ${c.borderCls} flex flex-col justify-between ${currentAppMode === 'solo' ? 'cursor-pointer hover:-translate-y-1 transition shadow-lg' : ''}">
-            <div>
-              <div class="text-4xl mb-2">${c.icon}</div>
-              <h3 class="text-xl md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
-              <p class="text-slate-200 text-sm md:text-base">${c.desc}</p>
-            </div>
-            ${currentAppMode === 'solo' ? `<div class="mt-3 self-start ${c.badgeCls} font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">▶ Bấm để chơi ngay</div>` : ''}
+          <div onclick="handleLobbyCardClick('${c.key}')" class="tv-panel rounded-2xl p-4 md:p-5 border-2 ${c.borderCls} ${currentAppMode === 'solo' ? 'cursor-pointer hover:-translate-y-1 transition active:scale-95' : ''}">
+            <div class="text-3xl md:text-4xl mb-2">${c.icon}</div>
+            <h3 class="text-lg md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
+            <p class="text-slate-200 text-xs md:text-sm">${c.desc}</p>
           </div>
         `).join('');
       } else if (g === 'game1') {
         const el = document.getElementById('tv-game1');
-        el.classList.remove('hidden'); el.classList.add('grid');
+        el.classList.remove('hidden');
+        el.classList.add('grid');
         renderTvCrossword();
       } else if (g === 'game2') {
         const el = document.getElementById('tv-game2');
-        el.classList.remove('hidden'); el.classList.add('flex');
+        el.classList.remove('hidden');
+        el.classList.add('flex');
         renderTvHeadsUp();
       } else if (g === 'game3') {
         const el = document.getElementById('tv-game3');
-        el.classList.remove('hidden'); el.classList.add('grid');
+        el.classList.remove('hidden');
+        el.classList.add('flex');
         await renderTvZoom();
       } else if (g.startsWith('custom:')) {
         const el = document.getElementById('tv-custom');
-        el.classList.remove('hidden'); el.classList.add('flex');
+        el.classList.remove('hidden');
+        el.classList.add('flex');
         await renderTvCustomGame();
       }
 
-      if (currentAppMode === 'solo') renderSoloControlButtons();
-    }
-
-    function handleLobbyCardClick(gameKey) {
       if (currentAppMode === 'solo') {
-        remoteSelectGame(gameKey);
-      } else {
-        showToast('💡 Đang ở chế độ TV Display. Hãy dùng Remote iPad để chọn game hoặc chuyển sang Chơi Trực Tiếp (1 Máy).');
+        renderSoloControlDock();
       }
     }
 
-    function renderSoloControlButtons() {
-      const box = document.getElementById('soloGameActionButtons');
-      if (!box) return;
+    function renderSoloControlDock() {
+      const dock = document.getElementById('soloDynamicControls');
+      if (!dock) return;
       const g = liveState.activeGame;
-      if (g === 'game1') {
-        box.innerHTML = `
-          <button onclick="remoteToggleCwTimer()" class="remote-btn bg-sky-600 text-white font-black px-3 py-1.5 rounded-lg text-xs">⏱️ Giờ (${liveState.cwTimer}s)</button>
-          <button onclick="remoteRevealCwRow()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Mở Hàng (Enter)</button>
-          <button onclick="remoteNextCwRow()" class="remote-btn bg-slate-800 text-sky-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Hàng Sau</button>
-          <button onclick="remoteSolveCwKeyword()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🏆 Từ Khóa</button>
+
+      const scoreBtns = `
+        <div class="flex items-center gap-1">
+          <span class="text-[11px] font-black text-sky-300">Trái:</span>
+          <button onclick="remoteAdjustScore(1, 10)" class="bg-sky-500 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(1, -10)" class="bg-slate-800 text-rose-300 font-bold px-2 py-1 rounded-lg text-xs">-10</button>
+          <span class="text-[11px] font-black text-amber-300 ml-1">Phải:</span>
+          <button onclick="remoteAdjustScore(2, 10)" class="bg-amber-400 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(2, -10)" class="bg-slate-800 text-rose-300 font-bold px-2 py-1 rounded-lg text-xs">-10</button>
+        </div>
+      `;
+
+      const fxBtns = `
+        <div class="flex items-center gap-1">
+          <button onclick="triggerSoundEffect('correct')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold px-2 py-1 rounded-lg text-xs">🔔</button>
+          <button onclick="triggerSoundEffect('wrong')" class="bg-rose-500/20 border border-rose-400/50 text-rose-300 font-bold px-2 py-1 rounded-lg text-xs">🚨</button>
+          <button onclick="remoteSelectGame('lobby')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-1 rounded-lg text-xs">🏠 Chọn Game</button>
+        </div>
+      `;
+
+      let gameActions = '';
+      if (g === 'lobby') {
+        gameActions = `<span class="text-xs font-bold text-slate-300">👆 Chạm vào thẻ trò chơi phía trên để bắt đầu!</span>`;
+      } else if (g === 'game1') {
+        const cwSet = dbData.crosswordSets[liveState.cwSetIdx] || dbData.crosswordSets[0];
+        const setOptions = dbData.crosswordSets.map((s, i) => `<option value="${i}" ${i === liveState.cwSetIdx ? 'selected' : ''}>${s.title}</option>`).join('');
+        const rowOptions = cwSet.rows.map((r, i) => `<option value="${i}" ${i === liveState.cwActiveRow ? 'selected' : ''}>Hàng ${i + 1}</option>`).join('');
+        gameActions = `
+          <div class="flex flex-wrap items-center gap-1">
+            <select onchange="remoteLoadCwSet(this.value)" class="bg-slate-800 border border-sky-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs max-w-[130px]">${setOptions}</select>
+            <select onchange="remoteSelectCwRow(this.value)" class="bg-slate-800 border border-slate-600 text-sky-300 font-bold px-2 py-1 rounded-lg text-xs">${rowOptions}</select>
+            <button onclick="remoteToggleCwTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.cwTimer}s)</button>
+            <button onclick="remoteRevealCwRow()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Mở Hàng</button>
+            <button onclick="remoteNextCwRow()" class="bg-slate-800 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Tiếp</button>
+            <button onclick="remoteSolveCwKeyword()" class="bg-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🏆 Từ Khóa</button>
+          </div>
         `;
       } else if (g === 'game2') {
-        box.innerHTML = `
-          <button onclick="remoteStartOrPauseHu()" class="remote-btn bg-sky-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">▶️ Chạy/Dừng (Space)</button>
-          <button onclick="remoteHuSkip()" class="remote-btn bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">⏭️ Bỏ Qua (←)</button>
-          <button onclick="remoteHuCorrect()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Đúng (→)</button>
-          <button onclick="remotePrepareHu()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3 py-1.5 rounded-lg text-xs">🔄 Lượt Mới</button>
+        const cats = [...new Set(dbData.headsUpWords.map(w => w.category))];
+        const catOptions = `<option value="ALL">🎲 Tất cả từ</option>` + cats.map(c => `<option value="${c}" ${c === liveState.huCategory ? 'selected' : ''}>${c}</option>`).join('');
+        gameActions = `
+          <div class="flex flex-wrap items-center gap-1">
+            <select id="rmHuCatSelect" onchange="remotePrepareHu()" class="bg-slate-800 border border-amber-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs max-w-[120px]">${catOptions}</select>
+            <button onclick="remoteStartOrPauseHu()" class="bg-sky-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">▶️ Bắt Đầu / Dừng</button>
+            <button onclick="remoteHuSkip()" class="bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">⏭️ Qua</button>
+            <button onclick="remoteHuCorrect()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Đúng</button>
+            <button onclick="remotePrepareHu()" class="bg-slate-800 text-slate-200 font-bold px-2 py-1 rounded-lg text-xs border border-slate-600">🔄 Mới</button>
+          </div>
         `;
       } else if (g === 'game3') {
-        box.innerHTML = `
-          <button onclick="remoteZoomOut()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🔭 Thu Nhỏ (Space)</button>
-          <button onclick="remoteRevealZoom()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🎉 Đáp Án (Enter)</button>
-          <button onclick="remoteNextZoom()" class="remote-btn bg-slate-800 text-sky-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Ảnh Sau (→)</button>
+        const zmOptions = dbData.zoomItems.map((z, i) => `<option value="${i}" ${i === liveState.zmIndex ? 'selected' : ''}>Ảnh ${i + 1}: ${z.hint.slice(0, 22)}...</option>`).join('');
+        gameActions = `
+          <div class="flex flex-wrap items-center gap-1">
+            <select onchange="remoteLoadZoom(this.value)" class="bg-slate-800 border border-emerald-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs max-w-[150px]">${zmOptions}</select>
+            <button onclick="remoteZoomOut()" class="bg-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🔭 Thu Nhỏ</button>
+            <button onclick="remoteRevealZoom()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🎉 Đáp Án</button>
+            <button onclick="remoteNextZoom()" class="bg-slate-800 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Ảnh Sau</button>
+          </div>
         `;
       } else if (g.startsWith('custom:')) {
-        box.innerHTML = `
-          <button onclick="remoteToggleCustomTimer()" class="remote-btn bg-sky-600 text-white font-black px-3 py-1.5 rounded-lg text-xs">⏱️ Giờ (${liveState.cgTimer}s)</button>
-          <button onclick="remoteRevealCustomAnswer()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Đáp Án (Enter)</button>
-          <button onclick="remoteNextCustomQuestion()" class="remote-btn bg-slate-800 text-purple-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Câu Sau (→)</button>
+        const cg = dbData.customGames.find(x => x.id === liveState.cgGameId) || dbData.customGames[0];
+        const qOptions = cg && cg.questions.length
+          ? cg.questions.map((q, i) => `<option value="${i}" ${i === liveState.cgQIndex ? 'selected' : ''}>Câu ${i + 1}: ${q.text.slice(0, 24)}...</option>`).join('')
+          : `<option value="0">Chưa có câu hỏi</option>`;
+        gameActions = `
+          <div class="flex flex-wrap items-center gap-1">
+            <select onchange="remoteSelectCustomQuestion(this.value)" class="bg-slate-800 border border-purple-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs max-w-[160px]">${qOptions}</select>
+            <button onclick="remoteToggleCustomTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.cgTimer}s)</button>
+            <button onclick="remoteRevealCustomAnswer()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Đáp Án (Enter)</button>
+            <button onclick="remoteNextCustomQuestion()" class="bg-slate-800 text-purple-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Câu Sau (→)</button>
+          </div>
         `;
-      } else {
-        box.innerHTML = `<span class="text-xs font-bold text-slate-300">👆 Chọn trò chơi trên màn hình để bắt đầu</span>`;
       }
+
+      dock.innerHTML = `${scoreBtns} ${gameActions} ${fxBtns}`;
     }
 
     function renderTvCrossword() {
@@ -1896,7 +2080,7 @@
         const isSelected = rIdx === liveState.cwActiveRow;
         const isRevealed = liveState.cwRevealedRows[rIdx];
         const offsetLeft = maxLeft - row.pivotIdx;
-        let cells = `<div class="cw-responsive-cell rounded-lg flex items-center justify-center font-black mr-0.5 shrink-0 ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${rIdx + 1}</div>`;
+        let cells = `<div onclick="remoteSelectCwRow(${rIdx})" class="cw-cell cursor-pointer rounded-lg flex items-center justify-center font-black mr-1 shrink-0 ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${rIdx + 1}</div>`;
         for (let c = 0; c < totalCols; c++) {
           const charIdx = c - offsetLeft;
           const isKeywordCol = c === maxLeft;
@@ -1906,9 +2090,9 @@
             if (isKeywordCol && !showChar) cls = 'bg-amber-500/25 border-amber-400 text-transparent';
             else if (showChar && isKeywordCol) cls = 'bg-amber-400 border-yellow-200 text-slate-950 revealed shadow-lg';
             else if (showChar) cls = 'bg-sky-100 border-sky-400 text-slate-950 revealed';
-            cells += `<div class="cw-cell cw-responsive-cell rounded-lg border-2 flex items-center justify-center font-black shrink-0 ${cls}">${showChar ? row.cleanAns[charIdx] : ''}</div>`;
+            cells += `<div class="cw-cell rounded-lg border flex items-center justify-center font-black shrink-0 ${cls}">${showChar ? row.cleanAns[charIdx] : ''}</div>`;
           } else {
-            cells += `<div class="cw-responsive-cell shrink-0"></div>`;
+            cells += `<div class="cw-cell shrink-0"></div>`;
           }
         }
         return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
@@ -1916,7 +2100,7 @@
 
       const activeRowObj = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
       document.getElementById('tvCwRowLabel').textContent = `HÀNG NGANG SỐ ${liveState.cwActiveRow + 1}`;
-      document.getElementById('tvCwTimer').textContent = `⏱️ ${liveState.cwTimer}s`;
+      document.getElementById('tvCwTimer').textContent = `${liveState.cwTimer}s`;
       document.getElementById('tvCwClue').textContent = activeRowObj.clue;
 
       const kwBanner = document.getElementById('tvCwKeywordBanner');
@@ -1941,11 +2125,11 @@
 
       if (liveState.huTimeLeft <= 10 && liveState.huStatus === 'playing') {
         bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
-        timerTxt.className = 'text-3xl md:text-5xl text-rose-400 font-black';
+        timerTxt.className = 'text-2xl md:text-4xl text-rose-400 font-black cursor-pointer';
         card.classList.add('urgent-pulse');
       } else {
         bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
-        timerTxt.className = 'text-3xl md:text-5xl text-emerald-400 font-black';
+        timerTxt.className = 'text-2xl md:text-4xl text-emerald-400 font-black cursor-pointer';
         card.classList.remove('urgent-pulse');
       }
 
@@ -1957,7 +2141,7 @@
         document.getElementById('tvHuWordDisplay').textContent = liveState.huCurrentWord;
       } else if (liveState.huStatus === 'summary') {
         document.getElementById('tvHuSummaryGrid').innerHTML = liveState.huHistory.map(h => `
-          <div class="px-3 py-2 rounded-xl font-extrabold text-lg flex items-center gap-2 ${h.status === 'correct' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">
+          <div class="px-2.5 py-1.5 rounded-xl font-extrabold text-sm flex items-center gap-1.5 ${h.status === 'correct' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">
             <span>${h.status === 'correct' ? '✅' : '⏭️'}</span>
             <span class="truncate">${h.word}</span>
           </div>
@@ -1975,45 +2159,48 @@
 
       document.getElementById('tvZoomLevelBadge').textContent = `🔍 Phóng đại: ${step.label}`;
       document.getElementById('tvZoomPointsBadge').textContent = `💎 +${step.points} Điểm`;
-      document.getElementById('tvZoomCounter').textContent = `Ảnh ${liveState.zmIndex + 1} / ${dbData.zoomItems.length}`;
-      document.getElementById('tvZoomHint').textContent = item.hint;
+      document.getElementById('tvZoomCounter').textContent = `Ảnh ${liveState.zmIndex + 1}/${dbData.zoomItems.length}`;
+      document.getElementById('tvZoomHint').textContent = `💡 ${item.hint}`;
 
       const ansEl = document.getElementById('tvZoomAnswer');
       if (liveState.zmRevealed) {
-        ansEl.textContent = item.answer;
-        ansEl.className = 'text-3xl md:text-4xl font-black text-amber-300';
+        ansEl.textContent = `🎉 ${item.answer}`;
+        ansEl.className = 'bg-amber-400 text-slate-950 rounded-xl px-4 py-1 text-base md:text-2xl font-black shrink-0';
       } else {
-        ansEl.textContent = '? ? ? ? ? ?';
-        ansEl.className = 'text-3xl md:text-4xl font-black text-slate-600';
+        ansEl.textContent = '🎯 ? ? ? ? ? ?';
+        ansEl.className = 'bg-slate-950/90 hover:bg-slate-900 border border-amber-400/40 rounded-xl px-4 py-1 text-base md:text-2xl font-black text-slate-400 shrink-0 cursor-pointer';
       }
     }
 
     async function renderTvCustomGame() {
       const cg = dbData.customGames.find(g => g.id === liveState.cgGameId) || dbData.customGames[0];
       if (!cg) return;
-      const q = cg.questions[liveState.cgQIndex] || { text: 'Chưa có câu hỏi trong game này', options: [], answer: '' };
+      const q = cg.questions[liveState.cgQIndex] || { text: 'Chưa có câu hỏi trong game này', options: [], answer: '', img: '' };
 
-      document.getElementById('tvCustomIcon').textContent = cg.icon;
+      document.getElementById('tvCustomIcon').textContent = cg.icon || '🎯';
       document.getElementById('tvCustomTitle').textContent = cg.title;
-      document.getElementById('tvCustomRule').textContent = cg.rule;
-      document.getElementById('tvCustomCounter').textContent = `Câu ${liveState.cgQIndex + 1} / ${Math.max(1, cg.questions.length)}`;
-      document.getElementById('tvCustomTimer').textContent = `⏱️ ${liveState.cgTimer}s`;
+      document.getElementById('tvCustomCounter').textContent = `Câu ${liveState.cgQIndex + 1}/${Math.max(1, cg.questions.length)}`;
+      document.getElementById('tvCustomTimer').textContent = `${liveState.cgTimer}s`;
       document.getElementById('tvCustomQuestion').textContent = q.text;
 
       const imgWrap = document.getElementById('tvCustomImgWrap');
-      const textWrap = document.getElementById('tvCustomTextWrap');
       if (q.img) {
         imgWrap.classList.remove('hidden');
-        textWrap.className = 'md:col-span-7 bg-slate-950/80 border border-slate-700 rounded-2xl p-6';
         document.getElementById('tvCustomImg').src = await resolveImageSrc(q.img);
       } else {
         imgWrap.classList.add('hidden');
-        textWrap.className = 'md:col-span-12 bg-slate-950/80 border border-slate-700 rounded-2xl p-6';
       }
 
-      document.getElementById('tvCustomOptions').innerHTML = (q.options || []).map(opt => `
-        <div class="bg-slate-800/90 border border-slate-600 px-4 py-3 rounded-xl font-extrabold text-xl text-sky-200">${opt}</div>
-      `).join('');
+      const optsEl = document.getElementById('tvCustomOptions');
+      if (q.options && q.options.length > 0) {
+        optsEl.classList.remove('hidden');
+        optsEl.innerHTML = q.options.map(opt => `
+          <div class="bg-slate-800/90 border border-slate-600 px-3 py-1.5 rounded-xl font-extrabold text-sm md:text-base text-sky-200">${opt}</div>
+        `).join('');
+      } else {
+        optsEl.classList.add('hidden');
+        optsEl.innerHTML = '';
+      }
 
       const ansBox = document.getElementById('tvCustomAnswerBox');
       if (liveState.cgAnswerRevealed) {
@@ -2025,7 +2212,7 @@
     }
 
     /* =====================================================================
-       9. RENDER GIAO DIỆN REMOTE CONTROLLER (IPAD)
+       9. RENDER GIAO DIỆN REMOTE CONTROLLER (IPAD / ĐIỆN THOẠI)
     ====================================================================== */
     async function renderRemoteView() {
       const gameBtns = [
@@ -2035,7 +2222,7 @@
         ...dbData.customGames.map(cg => ({ key: `custom:${cg.id}`, label: `${cg.icon} ${cg.title}` }))
       ];
       document.getElementById('remoteGameSelectorList').innerHTML = gameBtns.map(b => `
-        <button onclick="remoteSelectGame('${b.key}')" class="remote-btn shrink-0 px-4 py-2.5 rounded-xl font-black text-sm ${liveState.activeGame === b.key ? 'bg-amber-400 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
+        <button onclick="remoteSelectGame('${b.key}')" class="remote-btn px-3.5 py-2 rounded-xl font-black text-xs md:text-sm ${liveState.activeGame === b.key ? 'bg-amber-400 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
           ${b.label}
         </button>
       `).join('');
@@ -2058,7 +2245,7 @@
         document.getElementById('rmCwSecretClue').textContent = row.clue;
         document.getElementById('rmCwTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.cwTimer}s)`;
         document.getElementById('rmCwRowButtons').innerHTML = cwSet.rows.map((r, i) => `
-          <button onclick="remoteSelectCwRow(${i})" class="remote-btn py-2.5 rounded-xl font-black text-base ${i === liveState.cwActiveRow ? 'bg-sky-400 text-slate-950' : (liveState.cwRevealedRows[i] ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300')}">
+          <button onclick="remoteSelectCwRow(${i})" class="remote-btn py-2 rounded-xl font-black text-sm ${i === liveState.cwActiveRow ? 'bg-sky-400 text-slate-950' : (liveState.cwRevealedRows[i] ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300')}">
             Hàng ${i + 1}
           </button>
         `).join('');
@@ -2073,6 +2260,10 @@
         document.getElementById('rmHuCorrectText').textContent = liveState.huHistory.filter(h => h.status === 'correct').length;
       } else if (g === 'game3') {
         document.getElementById('rm-panel-game3').classList.remove('hidden');
+        const zmSel = document.getElementById('rmZoomSelect');
+        if (zmSel) {
+          zmSel.innerHTML = dbData.zoomItems.map((z, i) => `<option value="${i}" ${i === liveState.zmIndex ? 'selected' : ''}>Ảnh ${i + 1}: ${z.answer}</option>`).join('');
+        }
         const item = dbData.zoomItems[liveState.zmIndex] || dbData.zoomItems[0];
         const step = ZOOM_STEPS[liveState.zmStepIdx] || ZOOM_STEPS[0];
         document.getElementById('rmZoomThumb').src = await resolveImageSrc(item.img);
@@ -2082,17 +2273,23 @@
         document.getElementById('rm-panel-custom').classList.remove('hidden');
         const cg = dbData.customGames.find(x => x.id === liveState.cgGameId) || dbData.customGames[0];
         if (cg) {
+          const qSel = document.getElementById('rmCustomQSelect');
+          if (qSel) {
+            qSel.innerHTML = cg.questions.length
+              ? cg.questions.map((item, i) => `<option value="${i}" ${i === liveState.cgQIndex ? 'selected' : ''}>Câu ${i + 1}: ${item.text.slice(0, 32)}...</option>`).join('')
+              : `<option value="0">Chưa có câu hỏi</option>`;
+          }
           const q = cg.questions[liveState.cgQIndex] || { text: 'Chưa có câu hỏi', answer: '' };
           document.getElementById('rmCustomGameName').textContent = `${cg.icon} ${cg.title}`;
           document.getElementById('rmCustomQCounter').textContent = `Câu ${liveState.cgQIndex + 1}/${Math.max(1, cg.questions.length)}`;
           document.getElementById('rmCustomQuestionText').textContent = q.text;
-          document.getElementById('rmCustomSecretAnswer').textContent = `👁️ Đáp án bí mật: ${q.answer}`;
+          document.getElementById('rmCustomSecretAnswer').textContent = `👁️ Đáp án: ${q.answer}`;
         }
       }
     }
 
     /* =====================================================================
-       10. ADMIN STUDIO: CUSTOM GAME BUILDER + FIREBASE STORAGE + EXPORT JSON
+       10. ADMIN STUDIO: QUẢN LÝ GAME & UPLOAD ẢNH KHÔNG GIỚI HẠN
     ====================================================================== */
     function switchAdminTab(tab) {
       document.querySelectorAll('.adm-tab').forEach(b => {
@@ -2114,15 +2311,15 @@
       cgSel.innerHTML = dbData.customGames.map(g => `<option value="${g.id}">${g.icon} ${g.title} (${g.questions.length} câu)</option>`).join('');
 
       document.getElementById('admCustomGamesList').innerHTML = dbData.customGames.map((g, gIdx) => `
-        <div class="bg-slate-800/90 border border-purple-500/30 rounded-2xl p-4">
+        <div class="bg-slate-800/90 border border-purple-500/30 rounded-2xl p-3.5">
           <div class="flex items-center justify-between mb-2">
-            <div class="font-black text-lg text-purple-300">${g.icon} ${g.title} <span class="text-xs text-slate-400">(${g.questions.length} câu • ${g.timer}s)</span></div>
-            <button onclick="deleteCustomGame(${gIdx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-3 py-1 rounded-lg text-xs">Xóa Game</button>
+            <div class="font-black text-base text-purple-300">${g.icon} ${g.title} <span class="text-xs text-slate-400">(${g.questions.length} câu • ${g.timer}s)</span></div>
+            <button onclick="deleteCustomGame(${gIdx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa Game</button>
           </div>
           <div class="space-y-1.5 max-h-40 overflow-y-auto">
             ${g.questions.map((q, qIdx) => `
-              <div class="bg-slate-900/80 px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2">
-                <span class="text-slate-200 truncate"><strong>Q${qIdx + 1}:</strong> ${q.text} → <span class="text-emerald-400 font-bold">${q.answer}</span></span>
+              <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2">
+                <span class="text-slate-200 truncate"><strong>Q${qIdx + 1}:</strong> ${q.text} → <span class="text-emerald-400 font-bold">${q.answer}</span> ${q.img ? '🖼️' : ''}</span>
                 <button onclick="deleteCustomQuestion(${gIdx}, ${qIdx})" class="text-rose-400 font-black">×</button>
               </div>
             `).join('')}
@@ -2133,7 +2330,7 @@
       document.getElementById('admCwList').innerHTML = dbData.crosswordSets.map((s, idx) => `
         <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex items-center justify-between">
           <div>
-            <div class="font-black text-white">${s.title} <span class="text-amber-400">[${s.keyword}]</span></div>
+            <div class="font-black text-white text-sm">${s.title} <span class="text-amber-400">[${s.keyword}]</span></div>
             <div class="text-xs text-slate-400">${s.rows.length} hàng ngang</div>
           </div>
           <button onclick="admDeleteCw(${idx})" class="bg-rose-600/80 text-white font-bold px-3 py-1 rounded-lg text-xs">Xóa</button>
@@ -2142,7 +2339,7 @@
 
       document.getElementById('admHuCount').textContent = dbData.headsUpWords.length;
       document.getElementById('admHuList').innerHTML = dbData.headsUpWords.map((w, idx) => `
-        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+        <div class="bg-slate-800 border border-slate-700 px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1.5">
           <span class="text-amber-300">${w.word}</span>
           <span class="text-slate-400">(${w.category})</span>
           <button onclick="admDeleteHu(${idx})" class="text-rose-400 font-black ml-1">×</button>
@@ -2154,10 +2351,10 @@
         const src = await resolveImageSrc(z.img);
         return `
           <div class="bg-slate-800 border border-slate-700 p-2.5 rounded-xl flex items-center gap-3">
-            <img src="${src}" class="w-16 h-16 rounded-lg object-cover bg-slate-950 shrink-0">
+            <img src="${src}" class="w-14 h-14 rounded-lg object-cover bg-slate-950 shrink-0">
             <div class="flex-1 min-w-0">
-              <div class="font-black text-amber-300 text-sm truncate">${z.answer}</div>
-              <div class="text-xs text-slate-400 truncate">${z.hint}</div>
+              <div class="font-black text-amber-300 text-xs truncate">${z.answer}</div>
+              <div class="text-[11px] text-slate-400 truncate">${z.hint}</div>
             </div>
             <button onclick="admDeleteZm(${idx})" class="bg-rose-600/80 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
           </div>
@@ -2173,7 +2370,7 @@
       const timer = parseInt(document.getElementById('cgTimer').value, 10) || 20;
       const rule = document.getElementById('cgRule').value.trim() || 'Trả lời đúng ghi điểm';
 
-      if (!title) return showToast('⚠️ Nhập tên mini-game mới!');
+      if (!title) return showToast('⚠️ Nhập tên game mới!');
       dbData.customGames.push({ id: 'cg-' + Date.now(), icon, title, template, timer, rule, questions: [] });
       await saveAllDataToIDB(true);
       document.getElementById('cgTitle').value = '';
@@ -2190,9 +2387,10 @@
 
       if (!cgId || !text || !answer) return showToast('⚠️ Nhập đủ câu hỏi và đáp án!');
 
-      let imgData = '';
+      let imgRef = '';
       if (fileInput.files && fileInput.files[0]) {
-        imgData = await saveMediaHybrid(fileInput.files[0], 'cg');
+        showToast('⏳ Đang lưu & tải ảnh lên Cloud...');
+        imgRef = await uploadMediaToCloudAndIDB(fileInput.files[0], 'cg-img');
       }
 
       const cg = dbData.customGames.find(g => g.id === cgId);
@@ -2201,7 +2399,7 @@
           text,
           options: optRaw ? optRaw.split('|').map(s => s.trim()).filter(Boolean) : [],
           answer,
-          img: imgData
+          img: imgRef
         });
         await saveAllDataToIDB(true);
         document.getElementById('cgQText').value = '';
@@ -2240,7 +2438,7 @@
       document.getElementById('admCwKeyword').value = '';
       document.getElementById('admCwRows').value = '';
       renderAdminStudio();
-      showToast('✅ Đã lưu bộ ô chữ & đẩy lên Cloud!');
+      showToast('✅ Đã lưu bộ ô chữ & đồng bộ Cloud!');
     }
 
     async function admDeleteCw(idx) {
@@ -2275,50 +2473,42 @@
       const originY = parseInt(document.getElementById('admZmOriginY').value, 10) || 50;
 
       if (!answer || !hint || !fileInput.files.length) return showToast('⚠️ Nhập đáp án, gợi ý và chọn file ảnh!');
-      const btn = document.getElementById('admZmSaveBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ Đang lưu IndexedDB & Upload Firebase...';
-
       const file = fileInput.files[0];
-      const imgObj = await saveMediaHybrid(file, 'zm');
+      showToast('⏳ Đang lưu & tải ảnh lên Cloud...');
+      const imgRef = await uploadMediaToCloudAndIDB(file, 'zm-blob');
 
-      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, img: imgObj });
+      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, img: imgRef });
       await saveAllDataToIDB(true);
-
       document.getElementById('admZmAnswer').value = '';
       document.getElementById('admZmHint').value = '';
       fileInput.value = '';
-      btn.disabled = false;
-      btn.textContent = '💾 Lưu & Tải Lên Cloud';
       renderAdminStudio();
-      showToast(`✅ Đã lưu ảnh (${(file.size / (1024 * 1024)).toFixed(2)} MB) & đồng bộ TV!`);
+      showToast(`✅ Đã lưu ảnh (${(file.size / (1024 * 1024)).toFixed(2)} MB) & đồng bộ Cloud!`);
     }
 
     async function admDeleteZm(idx) {
       if (dbData.zoomItems.length <= 1) return;
       const item = dbData.zoomItems[idx];
-      if (item.img && item.img.localKey) await idbDelete(STORE_IMAGES, item.img.localKey);
+      if (item.img && item.img.startsWith('zm-blob-')) await idbDelete(STORE_IMAGES, item.img);
       dbData.zoomItems.splice(idx, 1);
       await saveAllDataToIDB(true);
       renderAdminStudio();
     }
 
     async function exportFullBackupJson() {
-      showToast('⏳ Đang đóng gói dữ liệu tuyến tour...');
+      showToast('⏳ Đang đóng gói dữ liệu & hình ảnh...');
       const exportClone = JSON.parse(JSON.stringify(dbData));
       for (const z of exportClone.zoomItems) {
-        if (z.img && z.img.localKey) {
-          const blob = await idbGet(STORE_IMAGES, z.img.localKey);
+        if (z.img && !z.img.startsWith('data:') && !z.img.startsWith('http')) {
+          const blob = await idbGet(STORE_IMAGES, z.img);
           if (blob instanceof Blob) z.img = await blobToDataURL(blob);
-          else if (z.img.cloudUrl) z.img = z.img.cloudUrl;
         }
       }
       for (const cg of exportClone.customGames) {
         for (const q of cg.questions) {
-          if (q.img && q.img.localKey) {
-            const blob = await idbGet(STORE_IMAGES, q.img.localKey);
+          if (q.img && !q.img.startsWith('data:') && !q.img.startsWith('http')) {
+            const blob = await idbGet(STORE_IMAGES, q.img);
             if (blob instanceof Blob) q.img = await blobToDataURL(blob);
-            else if (q.img.cloudUrl) q.img = q.img.cloudUrl;
           }
         }
       }
@@ -2326,10 +2516,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `TourGamePro_Tour_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `TourGamePro_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('📥 Đã xuất file JSON tuyến tour!');
+      showToast('📥 Đã xuất gói dữ liệu hoàn chỉnh!');
     }
 
     function blobToDataURL(blob) {
@@ -2350,7 +2540,7 @@
           dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...imported };
           await saveAllDataToIDB(true);
           renderAdminStudio();
-          showToast('🎉 Đã nạp gói dữ liệu tour & đồng bộ Cloud!');
+          showToast('🎉 Đã nạp gói dữ liệu & đồng bộ Cloud!');
         } catch (err) {
           showToast('⚠️ File JSON không hợp lệ!');
         }
@@ -2362,12 +2552,37 @@
       dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
       await saveAllDataToIDB(true);
       renderAdminStudio();
-      showToast('♻️ Đã khôi phục dữ liệu mặc định!');
+      showToast('♻️ Đã khôi phục dữ liệu gốc!');
     }
 
     /* =====================================================================
-       11. TIỆN ÍCH UI, MODAL & PHÁO HOA
+       11. PHÍM TẮT ĐIỀU KHIỂN (CHO CHẾ ĐỘ 1 MÁY / SOLO) & TIỆN ÍCH UI
     ====================================================================== */
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (currentAppMode !== 'solo' && currentAppMode !== 'remote') return;
+
+      const g = liveState.activeGame;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (g === 'game1') remoteToggleCwTimer();
+        else if (g === 'game2') remoteStartOrPauseHu();
+        else if (g.startsWith('custom:')) remoteToggleCustomTimer();
+      } else if (e.code === 'Enter') {
+        e.preventDefault();
+        if (g === 'game1') remoteRevealCwRow();
+        else if (g === 'game2') remoteHuCorrect();
+        else if (g === 'game3') remoteRevealZoom();
+        else if (g.startsWith('custom:')) remoteRevealCustomAnswer();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (g === 'game1') remoteNextCwRow();
+        else if (g === 'game2') remoteHuSkip();
+        else if (g === 'game3') remoteNextZoom();
+        else if (g.startsWith('custom:')) remoteNextCustomQuestion();
+      }
+    });
+
     function toggleSyncModal(show) {
       const m = document.getElementById('syncModal');
       m.classList.toggle('hidden', !show);
@@ -2379,10 +2594,34 @@
       else document.exitFullscreen().catch(() => {});
     }
 
+    let currentTheme = localStorage.getItem('TG_APP_THEME') || 'dark';
+
+    function applyAppTheme(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      document.body.classList.toggle('theme-light', currentTheme === 'light');
+      localStorage.setItem('TG_APP_THEME', currentTheme);
+
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        if (btn.textContent.includes('Giao Diện')) {
+          btn.textContent = currentTheme === 'light' ? '🌙 Giao Diện Tối' : '☀️ Giao Diện Sáng';
+        } else {
+          btn.textContent = currentTheme === 'light' ? '🌙 Tối' : '☀️ Sáng';
+        }
+      });
+    }
+
+    function toggleAppTheme() {
+      const next = currentTheme === 'light' ? 'dark' : 'light';
+      applyAppTheme(next);
+      showToast(next === 'light' ? '☀️ Đã chuyển sang Giao Diện Sáng (Ban ngày)' : '🌙 Đã chuyển sang Giao Diện Tối (Ban đêm)');
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const box = document.getElementById('toastBox');
-      document.getElementById('toastInner').textContent = msg;
+      const inner = document.getElementById('toastInner');
+      if (!box || !inner) return;
+      inner.textContent = msg;
       box.classList.remove('opacity-0', '-translate-y-4');
       box.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimer);
@@ -2398,7 +2637,7 @@
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       const colors = ['#facc15', '#38bdf8', '#34d399', '#fb7185', '#a78bfa'];
-      const particles = Array.from({ length: 90 }, () => ({
+      const particles = Array.from({ length: 85 }, () => ({
         x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
         w: Math.random() * 12 + 6, h: Math.random() * 8 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -2413,60 +2652,23 @@
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
           ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
         });
-        if (++frame < 120) requestAnimationFrame(step);
+        if (++frame < 110) requestAnimationFrame(step);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       step();
     }
 
-    window.addEventListener('online', () => updateConnectionBadge(true));
-    window.addEventListener('offline', () => updateConnectionBadge(false));
-
-    // Phím tắt cho chế độ Chơi Trực Tiếp (Solo) hoặc Remote trên Laptop
-    document.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (currentAppMode !== 'solo' && currentAppMode !== 'remote') return;
-      const g = liveState.activeGame;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (g === 'game1') remoteToggleCwTimer();
-        else if (g === 'game2') remoteStartOrPauseHu();
-        else if (g === 'game3') remoteZoomOut();
-        else if (g.startsWith('custom:')) remoteToggleCustomTimer();
-      } else if (e.code === 'Enter') {
-        e.preventDefault();
-        if (g === 'game1') remoteRevealCwRow();
-        else if (g === 'game3') remoteRevealZoom();
-        else if (g.startsWith('custom:')) remoteRevealCustomAnswer();
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault();
-        if (g === 'game1') remoteNextCwRow();
-        else if (g === 'game2') remoteHuCorrect();
-        else if (g === 'game3') remoteNextZoom();
-        else if (g.startsWith('custom:')) remoteNextCustomQuestion();
-      } else if (e.code === 'ArrowLeft') {
-        e.preventDefault();
-        if (g === 'game2') remoteHuSkip();
-      }
-    });
-
     window.onload = async function () {
+      applyAppTheme(currentTheme);
       await loadAllDataFromIDB();
       liveState.team1Name = dbData.team1Name;
       liveState.team2Name = dbData.team2Name;
       initRealtimeRoomSync();
       syncTeamNamesUI();
 
-      // Hỗ trợ mở thẳng chế độ qua URL query (?mode=solo, ?mode=tv, ?mode=remote, ?mode=admin) & ?pin=8888
       const params = new URLSearchParams(window.location.search);
-      const urlPin = params.get('pin');
-      if (urlPin && urlPin.length >= 4 && urlPin.length <= 12) {
-        currentRoomPin = urlPin.toUpperCase();
-        localStorage.setItem('TG_ROOM_PIN', currentRoomPin);
-        initRealtimeRoomSync();
-      }
       const urlMode = params.get('mode');
-      if (['solo', 'tv', 'remote', 'admin'].includes(urlMode)) {
+      if (urlMode === 'tv' || urlMode === 'remote' || urlMode === 'admin' || urlMode === 'solo') {
         enterAppMode(urlMode);
       }
     };
