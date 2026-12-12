@@ -55,16 +55,16 @@
     }
 
     @keyframes urgentPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-      50% { transform: scale(1.012); box-shadow: 0 0 36px 8px rgba(239, 68, 68, 0.55); }
-    }
-    .urgent-pulse {
-      animation: urgentPulse 0.8s infinite;
-    }
-
-    /* Chế độ TV thuần túy: ẩn thanh cuộn & tối ưu vùng hiển thị 2/3 phía trên màn hình */
+    /* Chế độ TV thuần túy: ẩn thanh cuộn & tối ưu vùng hiển thị 2/3 trên */
     body.mode-tv {
       overflow: hidden;
+      height: 100vh;
+    }
+
+    .cw-responsive-cell {
+      width: clamp(24px, 3.1vw, 44px);
+      height: clamp(24px, 3.1vw, 44px);
+      font-size: clamp(0.85rem, 1.5vw, 1.35rem);
     }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -142,49 +142,63 @@
           CHỌN CHẾ ĐỘ CHO THIẾT BỊ NÀY
         </h1>
         <p class="text-slate-300 text-sm md:text-lg mt-2">
-          Phòng Cloud hiện tại: <strong class="text-amber-300 text-xl">#<span class="room-pin-badge">8888</span></strong> • Hỗ trợ mở nhanh qua <code>?mode=tv</code>, <code>?mode=remote</code>, <code>?mode=admin</code>
+          Phòng Cloud: <strong class="text-amber-300 text-xl">#<span class="room-pin-badge">8888</span></strong> • Hỗ trợ chơi 1 máy trực tiếp hoặc tách đôi TV &amp; iPad
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- CHẾ ĐỘ 1: TV DISPLAY -->
-        <button onclick="enterAppMode('tv')" class="text-left group tv-panel rounded-3xl p-6 border-2 border-sky-400/40 hover:border-sky-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- CHẾ ĐỘ 1: CHƠI TRỰC TIẾP (SOLO / 1 MÀN HÌNH) -->
+        <button onclick="enterAppMode('solo')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-indigo-400/50 hover:border-indigo-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="text-5xl mb-4 bg-sky-500/20 w-16 h-16 rounded-2xl flex items-center justify-center border border-sky-400/30 group-hover:scale-110 transition">📺</div>
-            <h2 class="text-2xl font-black text-sky-300 mb-2">1. Trình Chiếu (TV)</h2>
-            <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-              Dành cho TV xe ô tô (16:9). Chữ siêu lớn dồn 2/3 phía trên màn hình, ẩn đáp án bí mật và các nút điều khiển của HDV.
+            <div class="text-4xl mb-3 bg-indigo-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-indigo-400/30 group-hover:scale-110 transition">🎮</div>
+            <h2 class="text-xl font-black text-indigo-300 mb-2">1. Chơi Trực Tiếp (1 Máy)</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Cắm thẳng Laptop/iPad lên TV xe và điều khiển ngay trên 1 màn hình (hỗ trợ phím tắt Space, Enter, mũi tên). Không cần 2 thiết bị.
             </p>
           </div>
-          <div class="mt-6 bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-black py-3 px-4 rounded-xl text-center text-base">
+          <div class="mt-5 bg-indigo-500 group-hover:bg-indigo-400 text-white font-black py-2.5 px-3 rounded-xl text-center text-sm">
+            Vào Chơi Trực Tiếp →
+          </div>
+        </button>
+
+        <!-- CHẾ ĐỘ 2: TV DISPLAY -->
+        <button onclick="enterAppMode('tv')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-sky-400/40 hover:border-sky-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+          <div>
+            <div class="text-4xl mb-3 bg-sky-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-sky-400/30 group-hover:scale-110 transition">📺</div>
+            <h2 class="text-xl font-black text-sky-300 mb-2">2. Trình Chiếu (TV)</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Màn hình sạch 16:9 cho khách xem (2/3 phía trên), ẩn đáp án bí mật và phát toàn bộ âm thanh đếm ngược + hiệu ứng ra loa xe.
+            </p>
+          </div>
+          <div class="mt-5 bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Màn Hình TV →
           </div>
         </button>
 
-        <!-- CHẾ ĐỘ 2: REMOTE CONTROLLER -->
-        <button onclick="enterAppMode('remote')" class="text-left group tv-panel rounded-3xl p-6 border-2 border-amber-400/40 hover:border-amber-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <!-- CHẾ ĐỘ 3: REMOTE CONTROLLER -->
+        <button onclick="enterAppMode('remote')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-amber-400/40 hover:border-amber-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="text-5xl mb-4 bg-amber-500/20 w-16 h-16 rounded-2xl flex items-center justify-center border border-amber-400/30 group-hover:scale-110 transition">🎛️</div>
-            <h2 class="text-2xl font-black text-amber-300 mb-2">2. Điều Khiển (iPad)</h2>
-            <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-              Nút bấm lớn cho HDV cầm tay trên xe. Xem trước <strong>Đáp án bí mật</strong>, bấm giờ, cộng điểm & phát hiệu ứng âm thanh tức thì lên TV.
+            <div class="text-4xl mb-3 bg-amber-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-400/30 group-hover:scale-110 transition">🎛️</div>
+            <h2 class="text-xl font-black text-amber-300 mb-2">3. Điều Khiển (Remote)</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Dành cho iPad/điện thoại HDV. Hiện trước <strong>Đáp án bí mật</strong>, báo nhận lệnh tức thì từ TV, tự tắt tiếng tích tắc tránh vọng âm.
             </p>
           </div>
-          <div class="mt-6 bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-black py-3 px-4 rounded-xl text-center text-base">
+          <div class="mt-5 bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Bảng Điều Khiển →
           </div>
         </button>
 
-        <!-- CHẾ ĐỘ 3: ADMIN STUDIO -->
-        <button onclick="enterAppMode('admin')" class="text-left group tv-panel rounded-3xl p-6 border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
+        <!-- CHẾ ĐỘ 4: ADMIN STUDIO -->
+        <button onclick="enterAppMode('admin')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:-translate-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="text-5xl mb-4 bg-emerald-500/20 w-16 h-16 rounded-2xl flex items-center justify-center border border-emerald-400/30 group-hover:scale-110 transition">🛠️</div>
-            <h2 class="text-2xl font-black text-emerald-300 mb-2">3. Admin Studio</h2>
-            <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-              Thêm/sửa câu hỏi, <strong>tạo thêm mini-game mới</strong>, upload ảnh gốc không giới hạn (IndexedDB + Firebase Storage) & xuất/nhập JSON.
+            <div class="text-4xl mb-3 bg-emerald-500/20 w-14 h-14 rounded-2xl flex items-center justify-center border border-emerald-400/30 group-hover:scale-110 transition">🛠️</div>
+            <h2 class="text-xl font-black text-emerald-300 mb-2">4. Admin Studio</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Thêm/sửa câu hỏi, <strong>tạo thêm mini-game mới</strong>, upload ảnh gốc không giới hạn (IndexedDB + Firebase Storage) &amp; xuất/nhập JSON.
             </p>
           </div>
-          <div class="mt-6 bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-black py-3 px-4 rounded-xl text-center text-base">
+          <div class="mt-5 bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm">
             Mở Admin Studio →
           </div>
         </button>
@@ -201,89 +215,100 @@
   <!-- =====================================================================
        HEADER CHUNG: BẢNG ĐIỂM 2 ĐỘI CỐ ĐỊNH + CHUYỂN CHẾ ĐỘ NHANH
   ====================================================================== -->
-  <header class="w-full px-3 md:px-6 pt-2.5 pb-1.5 z-30">
-    <div class="tv-panel rounded-2xl px-3 md:px-5 py-2 flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-400/40">
+  <header class="w-full px-3 md:px-5 pt-2 pb-1 z-30 shrink-0">
+    <div class="tv-panel rounded-2xl px-3 md:px-4 py-1.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/40">
       
       <!-- ĐỘI 1 (TRÁI) -->
-      <div class="flex items-center gap-2.5 bg-sky-950/90 border-2 border-sky-400/60 rounded-2xl px-3.5 py-1.5">
-        <span id="hdrTeam1Name" class="font-black text-sky-300 text-lg md:text-2xl truncate max-w-[140px] md:max-w-[230px]">Đội Dãy Trái</span>
-        <div id="hdrTeam1Score" class="bg-sky-400 text-slate-950 font-black text-2xl md:text-4xl px-3.5 py-0.5 rounded-xl min-w-[64px] text-center shadow-inner">
+      <div class="flex items-center gap-2 bg-sky-950/90 border-2 border-sky-400/60 rounded-xl px-2.5 py-1">
+        <span id="hdrTeam1Name" class="font-black text-sky-300 text-sm sm:text-base md:text-xl truncate max-w-[100px] sm:max-w-[160px] md:max-w-[220px]">Đội Dãy Trái</span>
+        <div id="hdrTeam1Score" class="bg-sky-400 text-slate-950 font-black text-lg sm:text-xl md:text-3xl px-2.5 py-0.5 rounded-lg min-w-[46px] text-center shadow-inner">
           0
         </div>
       </div>
 
       <!-- THANH TRẠNG THÁI CLOUD & CHUYỂN CHẾ ĐỘ -->
-      <div class="flex items-center gap-1.5 md:gap-2 flex-wrap justify-center">
-        <span id="activeModeBadge" class="px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-sky-500/20 text-sky-300 border border-sky-400/40">
+      <div class="flex items-center gap-1 md:gap-1.5 flex-wrap justify-center">
+        <span id="activeModeBadge" class="px-2.5 py-1 rounded-lg font-black text-[11px] md:text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40">
           📺 TV DISPLAY
         </span>
-        <button onclick="toggleSyncModal(true)" title="Kết nối đồng bộ Cloud" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-extrabold px-2.5 py-1.5 rounded-xl text-xs md:text-sm border border-slate-600 flex items-center gap-1.5">
-          <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="cloudStatusLabel">Cloud</span>
+        <!-- CHỈ BÁO NHẬN LỆNH TỨC THÌ (REMOTE ACK) -->
+        <span id="cmdAckBadge" class="hidden px-2.5 py-1 rounded-lg font-black text-[11px] md:text-xs bg-slate-800 text-slate-300 border border-slate-600 transition-all">
+          ⚡ Sẵn sàng gửi lệnh
+        </span>
+        <button onclick="toggleSyncModal(true)" title="Kết nối đồng bộ Cloud" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-extrabold px-2 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 flex items-center gap-1">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="cloudStatusLabel" class="hidden sm:inline">Cloud</span>
           <span class="text-amber-300">#<span class="room-pin-badge">8888</span></span>
         </button>
-        <button onclick="openLauncher()" class="bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-200 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-slate-600 transition">
-          ⇄ Đổi Chế Độ
+        <button onclick="openLauncher()" class="bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-200 font-extrabold px-2.5 py-1 rounded-lg text-[11px] md:text-xs border border-slate-600 transition">
+          ⇄ Chế Độ
         </button>
-        <button onclick="toggleMute()" id="muteBtn" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-xl text-sm border border-slate-600">🔊</button>
-        <button onclick="toggleFullscreen()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-xl text-sm border border-slate-600">⛶</button>
+        <button onclick="unlockAndToggleTvAudio()" id="muteBtn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold px-2.5 py-1 rounded-lg text-[11px] md:text-xs border border-amber-400/50">🔊 Tiếng</button>
+        <button onclick="toggleFullscreen()" class="bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded-lg text-xs border border-slate-600">⛶</button>
       </div>
 
       <!-- ĐỘI 2 (PHẢI) -->
-      <div class="flex items-center gap-2.5 bg-amber-950/75 border-2 border-amber-400/60 rounded-2xl px-3.5 py-1.5">
-        <div id="hdrTeam2Score" class="bg-amber-400 text-slate-950 font-black text-2xl md:text-4xl px-3.5 py-0.5 rounded-xl min-w-[64px] text-center shadow-inner">
+      <div class="flex items-center gap-2 bg-amber-950/75 border-2 border-amber-400/60 rounded-xl px-2.5 py-1">
+        <div id="hdrTeam2Score" class="bg-amber-400 text-slate-950 font-black text-lg sm:text-xl md:text-3xl px-2.5 py-0.5 rounded-lg min-w-[46px] text-center shadow-inner">
           0
         </div>
-        <span id="hdrTeam2Name" class="font-black text-amber-300 text-lg md:text-2xl truncate max-w-[140px] md:max-w-[230px]">Đội Dãy Phải</span>
+        <span id="hdrTeam2Name" class="font-black text-amber-300 text-sm sm:text-base md:text-xl truncate max-w-[100px] sm:max-w-[160px] md:max-w-[220px]">Đội Dãy Phải</span>
       </div>
 
     </div>
   </header>
 
   <!-- =====================================================================
-       VIEW 1: CHẾ ĐỘ TRÌNH CHIẾU (TV DISPLAY MODE)
-       Tối ưu 16:9 ngang, dồn nội dung trọng tâm lên 2/3 phía trên màn hình
+       VIEW 1: CHẾ ĐỘ TRÌNH CHIẾU (TV DISPLAY MODE) & CHƠI TRỰC TIẾP (SOLO)
+       Tối ưu 16:9 ngang, luôn nằm gọn 100% trong 1 khung hình không tràn dưới
   ====================================================================== -->
-  <main id="view-tv" class="mode-container hidden flex-1 w-full px-4 md:px-8 pt-2 pb-24 flex-col justify-start">
+  <main id="view-tv" class="mode-container hidden flex-1 w-full px-3 md:px-6 pt-1 pb-4 flex-col justify-start overflow-hidden">
+
+    <!-- BANNER MỞ KHÓA ÂM THANH TRÊN TV (HIỆN KHI CHƯA CHẠM VÀO TRANG TV) -->
+    <div id="tvAudioUnlockBanner" class="max-w-3xl mx-auto w-full mb-1.5 shrink-0">
+      <button onclick="unlockAndToggleTvAudio(true)" class="w-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black py-1.5 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs md:text-sm animate-pulse">
+        <span>🔊</span> BẤM VÀO ĐÂY 1 LẦN ĐỂ BẬT ÂM THANH ĐẾM NGƯỢC &amp; HIỆU ỨNG TRÊN TV
+      </button>
+    </div>
     
     <!-- TV LOBBY -->
-    <div id="tv-lobby" class="max-w-6xl mx-auto w-full pt-3">
-      <div class="text-center mb-5">
+    <div id="tv-lobby" class="max-w-6xl mx-auto w-full pt-1">
+      <div class="text-center mb-4">
         <h2 class="text-3xl md:text-5xl font-black text-white drop-shadow">
           CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI <span class="text-amber-400">TOURGAME HUB</span>
         </h2>
-        <p class="text-sky-300 text-xl md:text-2xl font-bold mt-1.5">
+        <p class="text-sky-300 text-lg md:text-2xl font-bold mt-1">
           Sẵn sàng bùng nổ tiếng cười trên hành trình! • Mã Phòng: <span class="text-amber-300">#<span class="room-pin-badge">8888</span></span>
         </p>
       </div>
       <div id="tvLobbyGameCards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
     </div>
 
-    <!-- TV GAME 1: LẬT Ô CHỮ DU LỊCH -->
-    <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-1">
-      <div class="lg:col-span-7 tv-panel rounded-3xl p-4 md:p-5 flex flex-col items-center justify-center">
-        <div id="tvCwTitle" class="text-sky-300 font-black text-xl md:text-2xl mb-2 uppercase tracking-wide">DI SẢN VỊNH HẠ LONG</div>
-        <div id="tvCwGrid" class="flex flex-col gap-2 w-full items-center overflow-x-auto py-1"></div>
+    <!-- TV GAME 1: LẬT Ô CHỮ DU LỊCH (LUÔN CHIA 2 CỘT NGANG TỪ MÀN HÌNH VỪA TRỞ LÊN) -->
+    <div id="tv-game1" class="hidden max-w-7xl mx-auto w-full grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch pt-0.5">
+      <div class="md:col-span-7 tv-panel rounded-2xl p-3 md:p-4 flex flex-col items-center justify-center overflow-hidden">
+        <div id="tvCwTitle" class="text-sky-300 font-black text-base md:text-xl mb-1.5 uppercase tracking-wide text-center">DI SẢN VỊNH HẠ LONG</div>
+        <div id="tvCwGrid" class="flex flex-col gap-1.5 w-full items-center justify-center py-0.5"></div>
       </div>
-      <div class="lg:col-span-5 tv-panel rounded-3xl p-5 md:p-6 border-2 border-sky-400/40 flex flex-col justify-between">
+      <div class="md:col-span-5 tv-panel rounded-2xl p-3.5 md:p-5 border-2 border-sky-400/40 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xl">HÀNG SỐ 1</span>
-            <span id="tvCwTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-4 py-1.5 rounded-xl text-2xl">⏱️ 20s</span>
+          <div class="flex items-center justify-between mb-2">
+            <span id="tvCwRowLabel" class="bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-xl text-sm md:text-lg">HÀNG SỐ 1</span>
+            <span id="tvCwTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-3 py-1 rounded-xl text-base md:text-xl">⏱️ 20s</span>
           </div>
-          <div class="bg-slate-950/85 border border-slate-700 rounded-2xl p-6 min-h-[190px] flex items-center">
-            <p id="tvCwClue" class="text-2xl md:text-3xl font-extrabold text-white leading-snug">Đang chờ câu hỏi...</p>
+          <div class="bg-slate-950/85 border border-slate-700 rounded-xl p-3.5 md:p-5 min-h-[120px] md:min-h-[160px] flex items-center">
+            <p id="tvCwClue" class="text-lg md:text-2xl font-extrabold text-white leading-snug">Đang chờ câu hỏi...</p>
           </div>
         </div>
-        <div id="tvCwKeywordBanner" class="hidden mt-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-2xl md:text-3xl p-4 rounded-2xl text-center shadow-xl">
+        <div id="tvCwKeywordBanner" class="hidden mt-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-lg md:text-2xl p-3 rounded-xl text-center shadow-xl">
           🏆 TỪ KHÓA: HALONG
         </div>
       </div>
     </div>
 
     <!-- TV GAME 2: ĐOÁN TỪ HEADS UP! -->
-    <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full pt-1">
-      <div id="tvHuCard" class="tv-panel rounded-3xl p-6 md:p-10 border-4 border-amber-400/40 flex flex-col justify-between items-center text-center min-h-[360px]">
+    <div id="tv-game2" class="hidden max-w-6xl mx-auto w-full pt-0.5">
+      <div id="tvHuCard" class="tv-panel rounded-2xl p-4 md:p-7 border-4 border-amber-400/40 flex flex-col justify-between items-center text-center min-h-[280px] md:min-h-[340px]">
         <div class="w-full">
           <div class="flex justify-between items-center mb-2 font-black text-xl md:text-2xl">
             <span id="tvHuCatBadge" class="bg-amber-400/20 text-amber-300 px-4 py-1 rounded-xl border border-amber-400/40">Chủ đề</span>
@@ -311,10 +336,10 @@
       </div>
     </div>
 
-    <!-- TV GAME 3: ZOOM ẢNH ĐOÁN VẬT -->
-    <div id="tv-game3" class="hidden max-w-6xl mx-auto w-full grid-cols-1 lg:grid-cols-12 gap-5 items-stretch pt-1">
-      <div class="lg:col-span-7 tv-panel rounded-3xl p-4 flex items-center justify-center border-2 border-emerald-400/40">
-        <div class="w-full h-[330px] md:h-[380px] rounded-2xl overflow-hidden bg-slate-950 relative border-2 border-slate-700 flex items-center justify-center">
+    <!-- TV GAME 3: ZOOM ẢNH ĐOÁN VẬT (CHIA 2 CỘT NGANG GỌN GÀNG) -->
+    <div id="tv-game3" class="hidden max-w-6xl mx-auto w-full grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch pt-0.5">
+      <div class="md:col-span-7 tv-panel rounded-2xl p-3 flex items-center justify-center border-2 border-emerald-400/40">
+        <div class="w-full h-[240px] md:h-[340px] rounded-xl overflow-hidden bg-slate-950 relative border-2 border-slate-700 flex items-center justify-center">
           <img id="tvZoomImg" src="" alt="Zoom" class="zoom-stage-img w-full h-full object-contain" />
           <div id="tvZoomLevelBadge" class="absolute top-3 left-3 bg-slate-950/90 border border-amber-400/60 text-amber-300 font-black px-4 py-1.5 rounded-xl text-lg">
             🔍 Phóng đại: 500%
@@ -368,6 +393,33 @@
 
         <div id="tvCustomAnswerBox" class="hidden mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-2xl md:text-3xl p-4 rounded-2xl text-center">
           ✅ ĐÁP ÁN: ...
+        </div>
+      </div>
+    </div>
+
+    <!-- THANH ĐIỀU KHIỂN TRỰC TIẾP GỌN GÀNG Ở DƯỚI CÙNG (CHỈ HIỆN KHI Ở CHẾ ĐỘ SOLO 1 MÀN HÌNH) -->
+    <div id="soloControlDock" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-6xl">
+      <div class="tv-panel rounded-2xl px-3 py-2 border-2 border-indigo-400/50 flex flex-wrap items-center justify-between gap-2 shadow-2xl">
+        <!-- Cộng điểm nhanh 2 đội -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-black text-sky-300">Trái:</span>
+          <button onclick="remoteAdjustScore(1, 10)" class="remote-btn bg-sky-500 text-slate-950 font-black px-2.5 py-1.5 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(1, -10)" class="remote-btn bg-slate-800 text-rose-300 font-bold px-2 py-1.5 rounded-lg text-xs">-10</button>
+          <span class="text-xs font-black text-amber-300 ml-2">Phải:</span>
+          <button onclick="remoteAdjustScore(2, 10)" class="remote-btn bg-amber-400 text-slate-950 font-black px-2.5 py-1.5 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(2, -10)" class="remote-btn bg-slate-800 text-rose-300 font-bold px-2 py-1.5 rounded-lg text-xs">-10</button>
+        </div>
+
+        <!-- Nút điều khiển theo từng game đang mở -->
+        <div id="soloGameActionButtons" class="flex items-center gap-1.5 flex-wrap justify-center">
+          <!-- Render động theo game -->
+        </div>
+
+        <!-- Về sảnh & âm thanh -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="triggerSoundEffect('correct')" class="remote-btn bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">🔔</button>
+          <button onclick="triggerSoundEffect('wrong')" class="remote-btn bg-rose-500/20 border border-rose-400/40 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">🚨</button>
+          <button onclick="remoteSelectGame('lobby')" class="remote-btn bg-indigo-500 hover:bg-indigo-400 text-white font-black px-3 py-1.5 rounded-lg text-xs">🏠 Chọn Game</button>
         </div>
       </div>
     </div>
@@ -868,24 +920,51 @@
     }
 
     /* =====================================================================
-       3. HỆ THỐNG ÂM THANH WEB AUDIO API (100% OFFLINE)
+       3. HỆ THỐNG ÂM THANH WEB AUDIO API (PHÁT TRÊN TV & SOLO, TẮT TÍCH TẮC TRÊN REMOTE)
     ====================================================================== */
     let audioCtx = null;
     let isMuted = false;
+    let isAudioUnlocked = false;
+    let lastSoundEventId = '';
 
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      isAudioUnlocked = true;
+      const banner = document.getElementById('tvAudioUnlockBanner');
+      if (banner) banner.classList.add('hidden');
+      const muteBtn = document.getElementById('muteBtn');
+      if (muteBtn && !isMuted) {
+        muteBtn.textContent = '🔊 TV Đang Bật Tiếng';
+        muteBtn.className = 'bg-emerald-500/20 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-emerald-400/40';
+      }
     }
 
-    function toggleMute() {
+    function unlockAndToggleTvAudio(forceEnable = false) {
+      if (forceEnable || !isAudioUnlocked) {
+        isMuted = false;
+        initAudio();
+        playTickSound(false);
+        showToast('🔊 Đã bật hệ thống âm thanh trên màn hình TV!');
+        return;
+      }
       isMuted = !isMuted;
-      document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+      const btn = document.getElementById('muteBtn');
+      btn.textContent = isMuted ? '🔇 Đã Tắt Tiếng' : '🔊 TV Đang Bật Tiếng';
+      btn.className = isMuted
+        ? 'bg-slate-800 text-slate-400 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-slate-600'
+        : 'bg-emerald-500/20 text-emerald-300 font-extrabold px-3 py-1.5 rounded-xl text-xs md:text-sm border border-emerald-400/40';
       showToast(isMuted ? '🔇 Đã tắt âm thanh' : '🔊 Đã bật âm thanh');
     }
 
+    // Chỉ phát âm thanh đếm ngược & hiệu ứng trên TV Display hoặc Solo (không phát trên Remote để tránh vọng âm)
+    function shouldPlayAudioOnThisDevice() {
+      if (isMuted) return false;
+      return currentAppMode === 'tv' || currentAppMode === 'solo';
+    }
+
     function playCorrectSound() {
-      if (isMuted) return;
+      if (!shouldPlayAudioOnThisDevice()) return;
       try {
         initAudio();
         const now = audioCtx.currentTime;
@@ -896,7 +975,7 @@
         osc1.frequency.setValueAtTime(587.33, now);
         osc1.frequency.setValueAtTime(880, now + 0.11);
         osc2.frequency.setValueAtTime(1174.66, now + 0.11);
-        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.setValueAtTime(0.32, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
         osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
         osc1.start(now); osc2.start(now + 0.11);
@@ -905,7 +984,7 @@
     }
 
     function playWrongBuzzer() {
-      if (isMuted) return;
+      if (!shouldPlayAudioOnThisDevice()) return;
       try {
         initAudio();
         const now = audioCtx.currentTime;
@@ -914,7 +993,7 @@
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(155, now);
         osc.frequency.linearRampToValueAtTime(110, now + 0.38);
-        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.4);
@@ -922,23 +1001,23 @@
     }
 
     function playTickSound(urgent = false) {
-      if (isMuted) return;
+      if (!shouldPlayAudioOnThisDevice()) return;
       try {
         initAudio();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(urgent ? 980 : 660, now);
-        gain.gain.setValueAtTime(urgent ? 0.16 : 0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.frequency.setValueAtTime(urgent ? 1040 : 720, now);
+        gain.gain.setValueAtTime(urgent ? 0.22 : 0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.07);
+        osc.start(now); osc.stop(now + 0.08);
       } catch (e) {}
     }
 
     function playVictoryFanfare() {
-      if (isMuted) return;
+      if (!shouldPlayAudioOnThisDevice()) return;
       try {
         initAudio();
         [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
@@ -947,146 +1026,154 @@
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.setValueAtTime(0.28, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + 0.45);
-        });
-      } catch (e) {}
-    }
+      });
+    } catch (e) {}
+  }
 
-    /* =====================================================================
-       4. DỮ LIỆU MẶC ĐỊNH CHỦ ĐỀ DU LỊCH & VĂN HÓA VIỆT NAM
-    ====================================================================== */
-    function svgToDataUrl(svgString) {
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
-    }
+  /* =====================================================================
+     4. DỮ LIỆU MẶC ĐỊNH CHUẨN DU LỊCH VIỆT NAM & LƯU TRỮ INDEXEDDB
+  ====================================================================== */
+  function svgToDataUrl(svgString) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+  }
 
-    const DEFAULT_ZOOM_ITEMS = [
+  const DEFAULT_ZOOM_ITEMS = [
+    {
+      id: 'zm-1', answer: 'BÁNH CHƯNG XANH', hint: 'Món bánh truyền thống hình vuông ngày Tết Việt Nam', originX: 48, originY: 48,
+      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#fef3c7"/><rect x="130" y="130" width="340" height="340" rx="28" fill="#15803d" stroke="#14532d" stroke-width="10"/><rect x="150" y="150" width="300" height="300" rx="20" fill="#16a34a"/><rect x="235" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="343" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="235" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="343" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><circle cx="300" cy="300" r="24" fill="#eab308" stroke="#854d0e" stroke-width="4"/></svg>`)
+    },
+    {
+      id: 'zm-2', answer: 'NÓN LÁ VIỆT NAM', hint: 'Vật dụng che nắng duyên dáng gắn liền với tà áo dài', originX: 50, originY: 32,
+      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#e0f2fe"/><polygon points="300,90 70,440 530,440" fill="#fde047" stroke="#ca8a04" stroke-width="8" stroke-linejoin="round"/><path d="M210 385 Q300 560 390 385" fill="none" stroke="#9333ea" stroke-width="12" stroke-linecap="round"/></svg>`)
+    },
+    {
+      id: 'zm-3', answer: 'CẦU VÀNG (BÀ NÀ HILLS)', hint: 'Cây cầu đi bộ ở Đà Nẵng được nâng đỡ bởi đôi bàn tay khổng lồ', originX: 46, originY: 54,
+      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#bae6fd"/><path d="M40 310 Q300 220 560 310 L560 345 Q300 255 40 345 Z" fill="#facc15" stroke="#ca8a04" stroke-width="6"/><path d="M210 540 Q205 370 245 315 Q265 290 280 325 L270 540 Z" fill="#78716c"/><path d="M390 540 Q395 370 355 315 Q335 290 320 325 L330 540 Z" fill="#78716c"/></svg>`)
+    },
+    {
+      id: 'zm-4', answer: 'ĐÈN LỒNG HỘI AN', hint: 'Biểu tượng lung linh treo khắp phố cổ Quảng Nam mỗi đêm', originX: 50, originY: 48,
+      img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#1e1b4b"/><ellipse cx="300" cy="285" rx="145" ry="155" fill="#dc2626" stroke="#facc15" stroke-width="6"/><circle cx="300" cy="285" r="32" fill="#facc15"/></svg>`)
+    }
+  ];
+
+  const DEFAULT_DB_DATA = {
+    team1Name: 'Đội Dãy Trái',
+    team2Name: 'Đội Dãy Phải',
+    crosswordSets: [
       {
-        id: 'zm-1', answer: 'BÁNH CHƯNG XANH', hint: 'Món bánh truyền thống hình vuông ngày Tết Việt Nam', originX: 48, originY: 48,
-        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#fef3c7"/><rect x="130" y="130" width="340" height="340" rx="28" fill="#15803d" stroke="#14532d" stroke-width="10"/><rect x="150" y="150" width="300" height="300" rx="20" fill="#16a34a"/><rect x="235" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="343" y="125" width="22" height="350" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="235" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><rect x="125" y="343" width="350" height="22" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><circle cx="300" cy="300" r="24" fill="#eab308" stroke="#854d0e" stroke-width="4"/></svg>`)
+        id: 'cw-halong', title: 'Di Sản Vịnh Hạ Long', keyword: 'HALONG',
+        rows: [
+          { answer: 'HONTRONGMAI', clue: 'Hai hòn đá nổi tiếng chụm đầu vào nhau, biểu tượng du lịch Vịnh Hạ Long?' },
+          { answer: 'DAUTUAN', clue: 'Hòn đảo nổi tiếng với khu vui chơi giải trí nối liền đất liền bằng con đường 2km?' },
+          { answer: 'CHALUCMUC', clue: 'Đặc sản giã tay trứ danh ăn kèm bánh cuốn nóng ở Quảng Ninh?' },
+          { answer: 'HANGSUNGSOT', clue: 'Hang động rộng và đẹp bậc nhất trên đảo Bồ Hòn?' },
+          { answer: 'BAICHAY', clue: 'Bãi biển sầm uất nằm đối diện Hòn Gai qua cầu Bãi Cháy?' },
+          { answer: 'YENGTU', clue: 'Ngọn núi thiêng gắn liền với Phật hoàng Trần Nhân Tông ở Uông Bí?' }
+        ]
       },
       {
-        id: 'zm-2', answer: 'NÓN LÁ VIỆT NAM', hint: 'Vật dụng che nắng duyên dáng gắn liền với tà áo dài', originX: 50, originY: 32,
-        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#e0f2fe"/><polygon points="300,90 70,440 530,440" fill="#fde047" stroke="#ca8a04" stroke-width="8" stroke-linejoin="round"/><path d="M210 385 Q300 560 390 385" fill="none" stroke="#9333ea" stroke-width="12" stroke-linecap="round"/></svg>`)
+        id: 'cw-hoian', title: 'Phố Cổ Hội An & Đà Nẵng', keyword: 'HOIAN',
+        rows: [
+          { answer: 'CHUACAU', clue: 'Công trình kiến trúc cổ mang dấu ấn Nhật Bản in trên tờ tiền 20.000đ?' },
+          { answer: 'CAOLAU', clue: 'Món mì sợi vàng ươm ăn với thịt xá xíu và tóp mỡ giòn chỉ có ở Hội An?' },
+          { answer: 'MYSON', clue: 'Thánh địa đền tháp Chăm Pa cổ kính cách Hội An khoảng 40km?' },
+          { answer: 'CAURONG', clue: 'Cây cầu ở Đà Nẵng phun lửa và phun nước vào cuối tuần?' },
+          { answer: 'HOADANG', clue: 'Hoạt động thả đèn giấy phát sáng trên sông Hoài vào buổi tối?' }
+        ]
       },
       {
-        id: 'zm-3', answer: 'CẦU VÀNG (BÀ NÀ HILLS)', hint: 'Cây cầu đi bộ ở Đà Nẵng được nâng đỡ bởi đôi bàn tay khổng lồ', originX: 46, originY: 54,
-        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#bae6fd"/><path d="M40 310 Q300 220 560 310 L560 345 Q300 255 40 345 Z" fill="#facc15" stroke="#ca8a04" stroke-width="6"/><path d="M210 540 Q205 370 245 315 Q265 290 280 325 L270 540 Z" fill="#78716c"/><path d="M390 540 Q395 370 355 315 Q335 290 320 325 L330 540 Z" fill="#78716c"/></svg>`)
-      },
-      {
-        id: 'zm-4', answer: 'ĐÈN LỒNG HỘI AN', hint: 'Biểu tượng lung linh treo khắp phố cổ Quảng Nam mỗi đêm', originX: 50, originY: 48,
-        img: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#1e1b4b"/><ellipse cx="300" cy="285" rx="145" ry="155" fill="#dc2626" stroke="#facc15" stroke-width="6"/><circle cx="300" cy="285" r="32" fill="#facc15"/></svg>`)
+        id: 'cw-sapa', title: 'Tây Bắc - Sa Pa', keyword: 'SAPA',
+        rows: [
+          { answer: 'FANSIPAN', clue: 'Đỉnh núi cao 3.143m được mệnh danh là Nóc nhà Đông Dương?' },
+          { answer: 'CATCAT', clue: 'Bản làng du lịch của người H’Mông nằm ngay dưới chân dãy Hoàng Liên Sơn?' },
+          { answer: 'THANGCO', clue: 'Món đặc sản truyền thống của đồng bào vùng cao ăn kèm rượu ngô?' },
+          { answer: 'RUONGBACTHANG', clue: 'Kỳ quan nông nghiệp uốn lượn trên các sườn đồi mùa lúa chín?' }
+        ]
       }
-    ];
+    ],
+    headsUpWords: [
+      { word: 'Bánh Xèo', category: 'Ẩm Thực Việt' },
+      { word: 'Bún Đậu Mắm Tôm', category: 'Ẩm Thực Việt' },
+      { word: 'Phở Bò Hà Nội', category: 'Ẩm Thực Việt' },
+      { word: 'Cơm Tấm Sườn Bì', category: 'Ẩm Thực Việt' },
+      { word: 'Bánh Mì Sài Gòn', category: 'Ẩm Thực Việt' },
+      { word: 'Sầu Riêng', category: 'Ẩm Thực Việt' },
+      { word: 'Đèo Hải Vân', category: 'Địa Danh Du Lịch' },
+      { word: 'Chợ Bến Thành', category: 'Địa Danh Du Lịch' },
+      { word: 'Đảo Phú Quốc', category: 'Địa Danh Du Lịch' },
+      { word: 'Cố Đô Huế', category: 'Địa Danh Du Lịch' },
+      { word: 'Chợ Nổi Cái Răng', category: 'Địa Danh Du Lịch' },
+      { word: 'Say Xe', category: 'Hoạt Động Trên Xe' },
+      { word: 'Chụp Ảnh Sống Ảo', category: 'Hoạt Động Trên Xe' },
+      { word: 'Hướng Dẫn Viên', category: 'Hoạt Động Trên Xe' },
+      { word: 'Trạm Dừng Chân', category: 'Hoạt Động Trên Xe' },
+      { word: 'Đi Bão', category: 'Từ Lóng Gen Z' },
+      { word: 'Chốt Đơn', category: 'Từ Lóng Gen Z' },
+      { word: 'Hết Nước Chấm', category: 'Từ Lóng Gen Z' }
+    ],
+    zoomItems: DEFAULT_ZOOM_ITEMS,
+    customGames: [
+      {
+        id: 'cg-demo-1',
+        icon: '🍜',
+        title: 'Đố Vui Ẩm Thực Ba Miền',
+        template: 'quiz',
+        timer: 20,
+        rule: 'Giơ tay nhanh nhất giành quyền trả lời (+10 điểm)',
+        questions: [
+          {
+            text: 'Món "Bánh Căn" nổi tiếng nhất ở thành phố du lịch nào?',
+            options: ['A. Đà Lạt & Nha Trang', 'B. Hải Phòng', 'C. Cần Thơ', 'D. Sa Pa'],
+            answer: 'A. Đà Lạt & Nha Trang',
+            img: ''
+          },
+          {
+            text: 'Món "Mì Quảng" có nguồn gốc từ tỉnh nào của Việt Nam?',
+            options: ['A. Quảng Bình', 'B. Quảng Nam', 'C. Quảng Ninh', 'D. Quảng Trị'],
+            answer: 'B. Quảng Nam',
+            img: ''
+          }
+        ]
+      }
+    ]
+  };
 
-    const DEFAULT_DB_DATA = {
-      team1Name: 'Đội Dãy Trái',
-      team2Name: 'Đội Dãy Phải',
-      crosswordSets: [
-        {
-          id: 'cw-halong', title: 'Di Sản Vịnh Hạ Long', keyword: 'HALONG',
-          rows: [
-            { answer: 'HONTRONGMAI', clue: 'Hai hòn đá nổi tiếng chụm đầu vào nhau, biểu tượng du lịch Vịnh Hạ Long?' },
-            { answer: 'DAUTUAN', clue: 'Hòn đảo nổi tiếng với khu vui chơi giải trí nối liền đất liền bằng con đường 2km?' },
-            { answer: 'CHALUCMUC', clue: 'Đặc sản giã tay trứ danh ăn kèm bánh cuốn nóng ở Quảng Ninh?' },
-            { answer: 'HANGSUNGSOT', clue: 'Hang động rộng và đẹp bậc nhất trên đảo Bồ Hòn?' },
-            { answer: 'BAICHAY', clue: 'Bãi biển sầm uất nằm đối diện Hòn Gai qua cầu Bãi Cháy?' },
-            { answer: 'YENGTU', clue: 'Ngọn núi thiêng gắn liền với Phật hoàng Trần Nhân Tông ở Uông Bí?' }
-          ]
-        },
-        {
-          id: 'cw-hoian', title: 'Phố Cổ Hội An & Đà Nẵng', keyword: 'HOIAN',
-          rows: [
-            { answer: 'CHUACAU', clue: 'Công trình kiến trúc cổ mang dấu ấn Nhật Bản in trên tờ tiền 20.000đ?' },
-            { answer: 'CAOLAU', clue: 'Món mì sợi vàng ươm ăn với thịt xá xíu và tóp mỡ giòn chỉ có ở Hội An?' },
-            { answer: 'MYSON', clue: 'Thánh địa đền tháp Chăm Pa cổ kính cách Hội An khoảng 40km?' },
-            { answer: 'CAURONG', clue: 'Cây cầu ở Đà Nẵng phun lửa và phun nước vào cuối tuần?' },
-            { answer: 'HOADANG', clue: 'Hoạt động thả đèn giấy phát sáng trên sông Hoài vào buổi tối?' }
-          ]
-        },
-        {
-          id: 'cw-sapa', title: 'Tây Bắc - Sa Pa', keyword: 'SAPA',
-          rows: [
-            { answer: 'FANSIPAN', clue: 'Đỉnh núi cao 3.143m được mệnh danh là Nóc nhà Đông Dương?' },
-            { answer: 'CATCAT', clue: 'Bản làng du lịch của người H’Mông nằm ngay dưới chân dãy Hoàng Liên Sơn?' },
-            { answer: 'THANGCO', clue: 'Món đặc sản truyền thống của đồng bào vùng cao ăn kèm rượu ngô?' },
-            { answer: 'RUONGBACTHANG', clue: 'Kỳ quan nông nghiệp uốn lượn trên các sườn đồi mùa lúa chín?' }
-          ]
-        }
-      ],
-      headsUpWords: [
-        { word: 'Bánh Xèo', category: 'Ẩm Thực Việt' },
-        { word: 'Bún Đậu Mắm Tôm', category: 'Ẩm Thực Việt' },
-        { word: 'Phở Bò Hà Nội', category: 'Ẩm Thực Việt' },
-        { word: 'Cơm Tấm Sườn Bì', category: 'Ẩm Thực Việt' },
-        { word: 'Bánh Mì Sài Gòn', category: 'Ẩm Thực Việt' },
-        { word: 'Sầu Riêng', category: 'Ẩm Thực Việt' },
-        { word: 'Đèo Hải Vân', category: 'Địa Danh Du Lịch' },
-        { word: 'Chợ Bến Thành', category: 'Địa Danh Du Lịch' },
-        { word: 'Đảo Phú Quốc', category: 'Địa Danh Du Lịch' },
-        { word: 'Cố Đô Huế', category: 'Địa Danh Du Lịch' },
-        { word: 'Chợ Nổi Cái Răng', category: 'Địa Danh Du Lịch' },
-        { word: 'Say Xe', category: 'Hoạt Động Trên Xe' },
-        { word: 'Chụp Ảnh Sống Ảo', category: 'Hoạt Động Trên Xe' },
-        { word: 'Hướng Dẫn Viên', category: 'Hoạt Động Trên Xe' },
-        { word: 'Trạm Dừng Chân', category: 'Hoạt Động Trên Xe' },
-        { word: 'Đi Bão', category: 'Từ Lóng Gen Z' },
-        { word: 'Chốt Đơn', category: 'Từ Lóng Gen Z' },
-        { word: 'Hết Nước Chấm', category: 'Từ Lóng Gen Z' }
-      ],
-      zoomItems: DEFAULT_ZOOM_ITEMS,
-      customGames: [
-        {
-          id: 'cg-demo-1',
-          icon: '🍜',
-          title: 'Đố Vui Ẩm Thực Ba Miền',
-          template: 'quiz',
-          timer: 20,
-          rule: 'Giơ tay nhanh nhất giành quyền trả lời (+10 điểm)',
-          questions: [
-            {
-              text: 'Món "Bánh Căn" nổi tiếng nhất ở thành phố du lịch nào?',
-              options: ['A. Đà Lạt & Nha Trang', 'B. Hải Phòng', 'C. Cần Thơ', 'D. Sa Pa'],
-              answer: 'A. Đà Lạt & Nha Trang',
-              img: ''
-            },
-            {
-              text: 'Món "Mì Quảng" có nguồn gốc từ tỉnh nào của Việt Nam?',
-              options: ['A. Quảng Bình', 'B. Quảng Nam', 'C. Quảng Ninh', 'D. Quảng Trị'],
-              answer: 'B. Quảng Nam',
-              img: ''
-            }
-          ]
-        }
-      ]
-    };
+  let dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
 
-    let dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
-
-    async function loadAllDataFromIDB() {
-      try {
-        const saved = await idbGet(STORE_STATE, 'main_data');
-        if (saved) {
-          dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...saved };
-        }
-      } catch (e) {}
-      syncTeamNamesUI();
-      updateStorageQuotaDisplay();
+  async function loadAllDataFromIDB() {
+    try {
+      const saved = await idbGet(STORE_STATE, 'main_data');
+      if (saved) {
+        dbData = {
+          ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)),
+          ...saved
+        };
+      }
+    } catch (e) {
+      console.warn('Dùng dữ liệu mặc định:', e);
     }
+    syncTeamNamesUI();
+    updateStorageQuotaDisplay();
+  }
 
-    async function saveAllDataToIDB(syncCloud = true) {
-      await idbSet(STORE_STATE, 'main_data', dbData);
-      updateStorageQuotaDisplay();
-      if (bcChannel) bcChannel.postMessage({ type: 'DB_SYNC', dbData });
-      if (syncCloud) syncDeckToFirebase();
+  async function saveAllDataToIDB(shouldSyncCloud = false) {
+    await idbSet(STORE_STATE, 'main_data', dbData);
+    updateStorageQuotaDisplay();
+    if (shouldSyncCloud) {
+      syncDeckToFirebase();
     }
+    broadcastStateUpdate();
+  }
 
-    /* =====================================================================
-       5. ĐỒNG BỘ THỜI GIAN THỰC FIREBASE REALTIME DATABASE + BROADCASTCHANNEL
-    ====================================================================== */
+  /* =====================================================================
+     5. ĐỒNG BỘ THỜI GIAN THỰC SIÊU NHẸ (rooms/{pin}/live TÁCH RỜI deck) + ACK
+  ====================================================================== */
     let liveState = {
+      cmdSeq: 0,
       scores: { 1: 0, 2: 0 },
       team1Name: 'Đội Dãy Trái',
       team2Name: 'Đội Dãy Phải',
@@ -1115,7 +1202,21 @@
     let currentRoomPin = localStorage.getItem('TG_ROOM_PIN') || '8888';
     let bcChannel = null;
     let fbRoomRef = null;
-    let lastPushTimestamp = 0;
+    let lastAppliedCmdSeq = 0;
+    let prevTvTimerSnapshot = { cwTimer: 20, huTimeLeft: 60, cgTimer: 20 };
+
+    function setCommandAckStatus(status) {
+      const badge = document.getElementById('cmdAckBadge');
+      if (!badge || currentAppMode !== 'remote') return;
+      badge.classList.remove('hidden');
+      if (status === 'sending') {
+        badge.textContent = '⏳ Đang gửi lệnh...';
+        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-amber-500/25 text-amber-300 border border-amber-400/60 animate-pulse';
+      } else if (status === 'acked') {
+        badge.textContent = '✓ TV đã nhận lệnh';
+        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-emerald-500/25 text-emerald-300 border border-emerald-400/60';
+      }
+    }
 
     function updateConnectionBadge(online) {
       const dot = document.getElementById('cloudStatusDot');
@@ -1139,57 +1240,74 @@
       const pinInput = document.getElementById('syncRoomPinInput');
       if (pinInput) pinInput.value = currentRoomPin;
 
-      // 1. BroadcastChannel cho 2 tab/màn hình mở rộng trên cùng máy tính
+      // 1. BroadcastChannel cho 2 tab trên cùng máy
       if (bcChannel) bcChannel.close();
       bcChannel = new BroadcastChannel(`TOURGAME_PRO_PIN_${currentRoomPin}`);
       bcChannel.onmessage = (e) => {
         const msg = e.data;
         if (!msg) return;
-        if (msg.type === 'STATE_UPDATE') applyIncomingLiveState(msg.state);
-        if (msg.type === 'SOUND_FX') playSoundByKey(msg.fx);
-        if (msg.type === 'DB_SYNC') {
+        if (msg.type === 'STATE_UPDATE') {
+          applyIncomingLiveState(msg.state);
+          if (currentAppMode === 'tv') {
+            bcChannel.postMessage({ type: 'TV_ACK', cmdSeq: msg.state.cmdSeq });
+          }
+        } else if (msg.type === 'TV_ACK') {
+          if (msg.cmdSeq >= liveState.cmdSeq) setCommandAckStatus('acked');
+        } else if (msg.type === 'SOUND_FX') {
+          playSoundByKey(msg.fx);
+        } else if (msg.type === 'DB_SYNC') {
           dbData = msg.dbData;
           idbSet(STORE_STATE, 'main_data', dbData);
           renderCurrentModeUI();
         }
       };
 
-      // 2. Firebase Realtime Database Listener tại rooms/{pin}
+      // 2. Firebase Realtime Database Listener tại rooms/{pin}/live (siêu nhẹ, không chứa ảnh)
       if (fbRoomRef) fbRoomRef.off();
       if (isFirebaseReady && fbDb) {
         fbRoomRef = fbDb.ref(`rooms/${currentRoomPin}`);
 
-        // Lắng nghe thay đổi trạng thái live trận đấu
-        fbRoomRef.child('state').on('value', (snap) => {
+        fbRoomRef.child('live').on('value', (snap) => {
           const val = snap.val();
-          if (!val || !val.data) return;
-          if (val.updatedAt && val.updatedAt > lastPushTimestamp) {
-            lastPushTimestamp = val.updatedAt;
-            applyIncomingLiveState(val.data);
+          if (!val || !val.state) return;
+          const incomingSeq = val.state.cmdSeq || 0;
+          if (incomingSeq > lastAppliedCmdSeq) {
+            lastAppliedCmdSeq = incomingSeq;
+            applyIncomingLiveState(val.state);
+            // Nếu thiết bị này là TV -> gửi phản hồi xác nhận đã nhận lệnh về cho Remote
+            if (currentAppMode === 'tv') {
+              fbRoomRef.child('ack').set({ cmdSeq: incomingSeq, at: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+            }
           }
         });
 
-        // Lắng nghe thay đổi kho câu hỏi / game tùy chỉnh từ Admin
+        // Remote lắng nghe xác nhận từ TV
+        fbRoomRef.child('ack').on('value', (snap) => {
+          const ack = snap.val();
+          if (ack && ack.cmdSeq >= liveState.cmdSeq && currentAppMode === 'remote') {
+            setCommandAckStatus('acked');
+          }
+        });
+
+        // Lắng nghe thay đổi kho câu hỏi / game tùy chỉnh
         fbRoomRef.child('deck').on('value', async (snap) => {
           const val = snap.val();
           if (!val || !val.data) return;
-          if (val.updatedAt && val.updatedAt > lastPushTimestamp) {
-            lastPushTimestamp = val.updatedAt;
-            dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...val.data };
-            await idbSet(STORE_STATE, 'main_data', dbData);
-            renderCurrentModeUI();
-          }
+          dbData = { ...JSON.parse(JSON.stringify(DEFAULT_DB_DATA)), ...val.data };
+          await idbSet(STORE_STATE, 'main_data', dbData);
+          renderCurrentModeUI();
         });
 
-        // Lắng nghe hiệu ứng âm thanh từ Remote
+        // Lắng nghe hiệu ứng âm thanh từ Remote phát trên TV
         fbRoomRef.child('soundFx').on('value', (snap) => {
           const val = snap.val();
-          if (val && val.at && val.at > lastPushTimestamp - 500 && currentAppMode === 'tv') {
+          if (!val || !val.id || val.id === lastSoundEventId) return;
+          lastSoundEventId = val.id;
+          if (currentAppMode === 'tv') {
             playSoundByKey(val.fx);
           }
         });
 
-        // Theo dõi kết nối mạng thực của Firebase
         fbDb.ref('.info/connected').on('value', (snap) => {
           updateConnectionBadge(snap.val() === true);
         });
@@ -1199,28 +1317,31 @@
     }
 
     function broadcastStateUpdate() {
-      const now = Date.now();
-      lastPushTimestamp = now;
+      liveState.cmdSeq = (liveState.cmdSeq || 0) + 1;
+      lastAppliedCmdSeq = liveState.cmdSeq;
+
+      if (currentAppMode === 'remote') {
+        setCommandAckStatus('sending');
+        if (navigator.vibrate) navigator.vibrate(25);
+      }
+
       if (bcChannel) {
-        bcChannel.postMessage({ type: 'STATE_UPDATE', state: liveState, timestamp: now });
+        bcChannel.postMessage({ type: 'STATE_UPDATE', state: liveState });
       }
       if (isFirebaseReady && fbRoomRef && navigator.onLine) {
-        fbRoomRef.child('state').set({
-          data: liveState,
-          updatedAt: now
+        fbRoomRef.child('live').set({
+          state: liveState,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
         }).catch(() => {});
       }
     }
 
     function syncDeckToFirebase() {
       if (!isFirebaseReady || !fbRoomRef || !navigator.onLine) return;
-      const now = Date.now();
-      lastPushTimestamp = now;
-      // Loại bỏ dữ liệu nhị phân quá lớn nếu có, giữ nguyên URL Firebase Storage & SVG mặc định
       const cleanDeck = JSON.parse(JSON.stringify(dbData));
       fbRoomRef.child('deck').set({
         data: cleanDeck,
-        updatedAt: now
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
       }).catch(() => {});
     }
 
@@ -1254,15 +1375,17 @@
     }
 
     function triggerSoundEffect(fx) {
+      const eventId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      lastSoundEventId = eventId;
       playSoundByKey(fx);
-      if (bcChannel) bcChannel.postMessage({ type: 'SOUND_FX', fx });
+      if (bcChannel) bcChannel.postMessage({ type: 'SOUND_FX', fx, id: eventId });
       if (isFirebaseReady && fbRoomRef && navigator.onLine) {
-        fbRoomRef.child('soundFx').set({ fx, at: Date.now() }).catch(() => {});
+        fbRoomRef.child('soundFx').set({ fx, id: eventId }).catch(() => {});
       }
     }
 
     /* =====================================================================
-       6. ĐIỀU HƯỚNG 3 CHẾ ĐỘ (TV / REMOTE / ADMIN) & URL QUERY ?mode=
+       6. ĐIỀU HƯỚNG 4 CHẾ ĐỘ (SOLO / TV / REMOTE / ADMIN) & PHÍM TẮT
     ====================================================================== */
     let currentAppMode = 'launcher';
 
@@ -1278,16 +1401,28 @@
         el.classList.remove('flex');
       });
 
-      const target = document.getElementById(`view-${mode}`);
+      // Chế độ 'solo' và 'tv' dùng chung khung hiển thị màn hình lớn view-tv
+      const viewKey = (mode === 'solo' || mode === 'tv') ? 'tv' : mode;
+      const target = document.getElementById(`view-${viewKey}`);
       if (target) {
         target.classList.remove('hidden');
         target.classList.add('flex');
       }
 
-      document.body.classList.toggle('mode-tv', mode === 'tv');
+      document.body.classList.toggle('mode-tv', mode === 'tv' || mode === 'solo');
+      document.getElementById('soloControlDock').classList.toggle('hidden', mode !== 'solo');
+      document.getElementById('cmdAckBadge').classList.toggle('hidden', mode !== 'remote');
+
+      const unlockBanner = document.getElementById('tvAudioUnlockBanner');
+      if (unlockBanner) {
+        unlockBanner.classList.toggle('hidden', isAudioUnlocked || (mode !== 'tv' && mode !== 'solo'));
+      }
 
       const badge = document.getElementById('activeModeBadge');
-      if (mode === 'tv') {
+      if (mode === 'solo') {
+        badge.textContent = '🎮 CHƠI TRỰC TIẾP (1 MÁY)';
+        badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-indigo-500/25 text-indigo-300 border border-indigo-400/50';
+      } else if (mode === 'tv') {
         badge.textContent = '📺 TV DISPLAY';
         badge.className = 'px-3 py-1.5 rounded-xl font-black text-xs md:text-sm bg-sky-500/20 text-sky-300 border border-sky-400/40';
       } else if (mode === 'remote') {
@@ -1303,15 +1438,33 @@
 
     function renderCurrentModeUI() {
       syncTeamNamesUI();
-      if (currentAppMode === 'tv') renderTvView();
+      if (currentAppMode === 'tv' || currentAppMode === 'solo') renderTvView();
       if (currentAppMode === 'remote') renderRemoteView();
       if (currentAppMode === 'admin') renderAdminStudio();
     }
 
     function applyIncomingLiveState(newState) {
+      // Phát tiếng tích tắc trên TV khi đồng hồ giảm từ Remote gửi sang
+      if (currentAppMode === 'tv') {
+        if (newState.activeGame === 'game1' && newState.cwTimer < prevTvTimerSnapshot.cwTimer && newState.cwTimer > 0) {
+          playTickSound(newState.cwTimer <= 5);
+        }
+        if (newState.activeGame === 'game2' && newState.huStatus === 'playing' && newState.huTimeLeft < prevTvTimerSnapshot.huTimeLeft && newState.huTimeLeft > 0) {
+          playTickSound(newState.huTimeLeft <= 10);
+        }
+        if (newState.activeGame && newState.activeGame.startsWith('custom:') && newState.cgTimer < prevTvTimerSnapshot.cgTimer && newState.cgTimer > 0) {
+          playTickSound(newState.cgTimer <= 5);
+        }
+      }
+      prevTvTimerSnapshot = {
+        cwTimer: newState.cwTimer ?? 20,
+        huTimeLeft: newState.huTimeLeft ?? 60,
+        cgTimer: newState.cgTimer ?? 20
+      };
+
       liveState = { ...liveState, ...newState };
       syncTeamNamesUI();
-      if (currentAppMode === 'tv') renderTvView();
+      if (currentAppMode === 'tv' || currentAppMode === 'solo') renderTvView();
       if (currentAppMode === 'remote') renderRemoteView();
     }
 
@@ -1633,16 +1786,18 @@
       if (g === 'lobby') {
         document.getElementById('tv-lobby').classList.remove('hidden');
         const cards = [
-          { icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', color: 'sky' },
-          { icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', color: 'amber' },
-          { icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 500% đoán vật thể đặc trưng', color: 'emerald' },
-          ...dbData.customGames.map(cg => ({ icon: cg.icon, title: cg.title, desc: cg.rule || 'Trò chơi đặc biệt trên xe', color: 'purple' }))
+          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', color: 'sky' },
+          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', color: 'amber' },
+          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 500% đoán vật thể đặc trưng', color: 'emerald' },
+          ...dbData.customGames.map(cg => ({ key: `custom:${cg.id}`, icon: cg.icon, title: cg.title, desc: cg.rule || 'Trò chơi đặc biệt trên xe', color: 'purple' }))
         ];
         document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-          <div class="tv-panel rounded-3xl p-6 border-2 border-${c.color}-400/40">
+          <div onclick="${currentAppMode === 'solo' ? `remoteSelectGame('${c.key}')` : ''}"
+            class="tv-panel rounded-3xl p-6 border-2 border-${c.color}-400/40 ${currentAppMode === 'solo' ? 'cursor-pointer hover:border-white hover:-translate-y-1 transition' : ''}">
             <div class="text-5xl mb-3">${c.icon}</div>
             <h3 class="text-2xl md:text-3xl font-black text-${c.color}-300 mb-2">${c.title}</h3>
             <p class="text-slate-200 text-lg">${c.desc}</p>
+            ${currentAppMode === 'solo' ? `<div class="mt-4 inline-block bg-${c.color}-500/20 text-${c.color}-300 font-extrabold px-3 py-1 rounded-xl text-sm">▶ Bấm để chơi ngay</div>` : ''}
           </div>
         `).join('');
       } else if (g === 'game1') {
@@ -1659,6 +1814,43 @@
       } else if (g.startsWith('custom:')) {
         document.getElementById('tv-custom').classList.remove('hidden');
         await renderTvCustomGame();
+      }
+
+      if (currentAppMode === 'solo') renderSoloControlButtons();
+    }
+
+    function renderSoloControlButtons() {
+      const box = document.getElementById('soloGameActionButtons');
+      if (!box) return;
+      const g = liveState.activeGame;
+      if (g === 'game1') {
+        box.innerHTML = `
+          <button onclick="remoteToggleCwTimer()" class="remote-btn bg-sky-600 text-white font-black px-3 py-1.5 rounded-lg text-xs">⏱️ Giờ (${liveState.cwTimer}s)</button>
+          <button onclick="remoteRevealCwRow()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Mở Hàng (Enter)</button>
+          <button onclick="remoteNextCwRow()" class="remote-btn bg-slate-800 text-sky-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Hàng Sau</button>
+          <button onclick="remoteSolveCwKeyword()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🏆 Từ Khóa</button>
+        `;
+      } else if (g === 'game2') {
+        box.innerHTML = `
+          <button onclick="remoteStartOrPauseHu()" class="remote-btn bg-sky-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">▶️ Chạy/Dừng (Space)</button>
+          <button onclick="remoteHuSkip()" class="remote-btn bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">⏭️ Bỏ Qua (←)</button>
+          <button onclick="remoteHuCorrect()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Đúng (→)</button>
+          <button onclick="remotePrepareHu()" class="remote-btn bg-slate-800 text-slate-200 font-bold px-3 py-1.5 rounded-lg text-xs">🔄 Lượt Mới</button>
+        `;
+      } else if (g === 'game3') {
+        box.innerHTML = `
+          <button onclick="remoteZoomOut()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🔭 Thu Nhỏ (Space)</button>
+          <button onclick="remoteRevealZoom()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">🎉 Đáp Án (Enter)</button>
+          <button onclick="remoteNextZoom()" class="remote-btn bg-slate-800 text-sky-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Ảnh Sau (→)</button>
+        `;
+      } else if (g.startsWith('custom:')) {
+        box.innerHTML = `
+          <button onclick="remoteToggleCustomTimer()" class="remote-btn bg-sky-600 text-white font-black px-3 py-1.5 rounded-lg text-xs">⏱️ Giờ (${liveState.cgTimer}s)</button>
+          <button onclick="remoteRevealCustomAnswer()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">✅ Đáp Án (Enter)</button>
+          <button onclick="remoteNextCustomQuestion()" class="remote-btn bg-slate-800 text-purple-300 font-bold px-3 py-1.5 rounded-lg text-xs">⏭️ Câu Sau (→)</button>
+        `;
+      } else {
+        box.innerHTML = `<span class="text-xs font-bold text-slate-300">👆 Chọn trò chơi trên màn hình để bắt đầu</span>`;
       }
     }
 
@@ -1682,7 +1874,7 @@
         const isSelected = rIdx === liveState.cwActiveRow;
         const isRevealed = liveState.cwRevealedRows[rIdx];
         const offsetLeft = maxLeft - row.pivotIdx;
-        let cells = `<div class="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center font-black text-xl mr-1 ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${rIdx + 1}</div>`;
+        let cells = `<div class="cw-responsive-cell rounded-lg flex items-center justify-center font-black mr-0.5 shrink-0 ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${rIdx + 1}</div>`;
         for (let c = 0; c < totalCols; c++) {
           const charIdx = c - offsetLeft;
           const isKeywordCol = c === maxLeft;
@@ -1692,12 +1884,12 @@
             if (isKeywordCol && !showChar) cls = 'bg-amber-500/25 border-amber-400 text-transparent';
             else if (showChar && isKeywordCol) cls = 'bg-amber-400 border-yellow-200 text-slate-950 revealed shadow-lg';
             else if (showChar) cls = 'bg-sky-100 border-sky-400 text-slate-950 revealed';
-            cells += `<div class="cw-cell w-10 h-10 md:w-12 md:h-12 rounded-xl border-2 flex items-center justify-center font-black text-2xl ${cls}">${showChar ? row.cleanAns[charIdx] : ''}</div>`;
+            cells += `<div class="cw-cell cw-responsive-cell rounded-lg border-2 flex items-center justify-center font-black shrink-0 ${cls}">${showChar ? row.cleanAns[charIdx] : ''}</div>`;
           } else {
-            cells += `<div class="w-10 h-10 md:w-12 md:h-12"></div>`;
+            cells += `<div class="cw-responsive-cell shrink-0"></div>`;
           }
         }
-        return `<div class="flex items-center gap-1.5 px-2 py-1 rounded-xl ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
+        return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
       }).join('');
 
       const activeRowObj = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
@@ -2208,6 +2400,34 @@
     window.addEventListener('online', () => updateConnectionBadge(true));
     window.addEventListener('offline', () => updateConnectionBadge(false));
 
+    // Phím tắt cho chế độ Chơi Trực Tiếp (Solo) hoặc Remote trên Laptop
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (currentAppMode !== 'solo' && currentAppMode !== 'remote') return;
+      const g = liveState.activeGame;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (g === 'game1') remoteToggleCwTimer();
+        else if (g === 'game2') remoteStartOrPauseHu();
+        else if (g === 'game3') remoteZoomOut();
+        else if (g.startsWith('custom:')) remoteToggleCustomTimer();
+      } else if (e.code === 'Enter') {
+        e.preventDefault();
+        if (g === 'game1') remoteRevealCwRow();
+        else if (g === 'game3') remoteRevealZoom();
+        else if (g.startsWith('custom:')) remoteRevealCustomAnswer();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (g === 'game1') remoteNextCwRow();
+        else if (g === 'game2') remoteHuCorrect();
+        else if (g === 'game3') remoteNextZoom();
+        else if (g.startsWith('custom:')) remoteNextCustomQuestion();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        if (g === 'game2') remoteHuSkip();
+      }
+    });
+
     window.onload = async function () {
       await loadAllDataFromIDB();
       liveState.team1Name = dbData.team1Name;
@@ -2215,7 +2435,7 @@
       initRealtimeRoomSync();
       syncTeamNamesUI();
 
-      // Hỗ trợ mở thẳng chế độ qua URL query (?mode=tv, ?mode=remote, ?mode=admin) & ?pin=8888
+      // Hỗ trợ mở thẳng chế độ qua URL query (?mode=solo, ?mode=tv, ?mode=remote, ?mode=admin) & ?pin=8888
       const params = new URLSearchParams(window.location.search);
       const urlPin = params.get('pin');
       if (urlPin && urlPin.length >= 4 && urlPin.length <= 12) {
@@ -2224,7 +2444,7 @@
         initRealtimeRoomSync();
       }
       const urlMode = params.get('mode');
-      if (urlMode === 'tv' || urlMode === 'remote' || urlMode === 'admin') {
+      if (['solo', 'tv', 'remote', 'admin'].includes(urlMode)) {
         enterAppMode(urlMode);
       }
     };
