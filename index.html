@@ -369,15 +369,15 @@
     </div>
   </header>
 
-  <!-- =====================================================================
-       VIEW 1 & SOLO: MÀN HÌNH HIỂN THỊ CHÍNH (TV DISPLAY & CHƠI TRỰC TIẾP)
-  ====================================================================== -->
-  <main id="view-tv" class="mode-container hidden flex-1 min-h-0 w-full px-2 md:px-5 pt-1 pb-2 flex-col justify-between overflow-hidden">
-    
-    <!-- BANNER BẬT ÂM THANH TV -->
-    <div id="tvAudioUnlockBanner" onclick="unlockAndToggleTvAudio(true)" class="cursor-pointer bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-200 text-center py-1 px-3 rounded-xl text-xs font-extrabold mb-1 shrink-0">
-      🔊 Bấm vào đây 1 lần để bật âm thanh đếm ngược & hiệu ứng trên loa TV
-    </div>
+      <!-- BANNER BẬT ÂM THANH TV & NÚT VỀ SẢNH CHỌN GAME LUÔN HIỂN THỊ -->
+      <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+        <div id="tvAudioUnlockBanner" onclick="unlockAndToggleTvAudio(true)" class="flex-1 cursor-pointer bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-200 text-center py-1 px-3 rounded-xl text-xs font-extrabold truncate">
+          🔊 Bấm vào đây 1 lần để bật âm thanh đếm ngược & hiệu ứng trên loa TV
+        </div>
+        <button id="tvBackLobbyBtn" onclick="remoteSelectGame('lobby')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3 py-1 rounded-xl text-xs border border-indigo-400/50 shrink-0 shadow">
+          🏠 Về Sảnh Game
+        </button>
+      </div>
 
     <!-- VÙNG HIỂN THỊ NỘI DUNG CHÍNH -->
     <div class="flex-1 min-h-0 w-full flex flex-col justify-center overflow-hidden">
@@ -990,19 +990,24 @@
       }
     }
 
+    // Quản lý ObjectURL cho ảnh Blob lưu trong IndexedDB để render siêu mượt
     const imageUrlCache = {};
     async function resolveImageSrc(imgRef) {
       if (!imgRef) return '';
       if (imgRef.startsWith('data:') || imgRef.startsWith('http')) return imgRef;
       if (imageUrlCache[imgRef]) return imageUrlCache[imgRef];
-      const blobOrData = await idbGet(STORE_IMAGES, imgRef);
-      if (!blobOrData) return '';
-      if (blobOrData instanceof Blob) {
-        const url = URL.createObjectURL(blobOrData);
-        imageUrlCache[imgRef] = url;
-        return url;
+      try {
+        const blobOrData = await idbGet(STORE_IMAGES, imgRef);
+        if (!blobOrData) return '';
+        if (blobOrData instanceof Blob) {
+          const url = URL.createObjectURL(blobOrData);
+          imageUrlCache[imgRef] = url;
+          return url;
+        }
+        return blobOrData;
+      } catch (e) {
+        return '';
       }
-      return blobOrData;
     }
 
     async function uploadMediaToCloudAndIDB(file, prefix) {
@@ -1505,7 +1510,13 @@
       const prevHuTime = liveState.huTimeLeft;
       const prevCgTimer = liveState.cgTimer;
 
-      liveState = { ...liveState, ...incoming };
+      liveState = {
+        ...liveState,
+        ...incoming,
+        scores: incoming.scores || liveState.scores || { 1: 0, 2: 0 },
+        cwRevealedRows: Array.isArray(incoming.cwRevealedRows) ? incoming.cwRevealedRows : (liveState.cwRevealedRows || []),
+        huHistory: Array.isArray(incoming.huHistory) ? incoming.huHistory : (liveState.huHistory || [])
+      };
       syncTeamNamesUI();
 
       if (currentAppMode === 'tv' || currentAppMode === 'solo') {
@@ -1929,63 +1940,72 @@
        8. RENDER GIAO DIỆN TV & CHƠI TRỰC TIẾP (1 MÁY)
     ====================================================================== */
     async function renderTvView() {
-      const subViews = ['tv-lobby', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-custom'];
-      subViews.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.add('hidden');
-          el.classList.remove('grid', 'flex');
+      try {
+        const subViews = ['tv-lobby', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-custom'];
+        subViews.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.add('hidden');
+            el.classList.remove('grid', 'flex');
+          }
+        });
+
+        const g = liveState.activeGame || 'lobby';
+        const backLobbyBtn = document.getElementById('tvBackLobbyBtn');
+        if (backLobbyBtn) {
+          backLobbyBtn.classList.toggle('hidden', g === 'lobby');
         }
-      });
 
-      const g = liveState.activeGame;
+        if (g === 'lobby') {
+          const lobby = document.getElementById('tv-lobby');
+          lobby.classList.remove('hidden');
+          lobby.classList.add('flex');
 
-      if (g === 'lobby') {
-        const lobby = document.getElementById('tv-lobby');
-        lobby.classList.remove('hidden');
-        lobby.classList.add('flex');
+          const customGames = Array.isArray(dbData.customGames) ? dbData.customGames : [];
+          const cards = [
+            { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/50 hover:border-sky-300', titleCls: 'text-sky-300' },
+            { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/50 hover:border-amber-300', titleCls: 'text-amber-300' },
+            { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 550% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/50 hover:border-emerald-300', titleCls: 'text-emerald-300' },
+            ...customGames.map(cg => ({
+              key: `custom:${cg.id}`,
+              icon: cg.icon || '🎯',
+              title: cg.title,
+              desc: cg.rule || 'Trò chơi đặc biệt trên xe',
+              borderCls: 'border-purple-400/50 hover:border-purple-300',
+              titleCls: 'text-purple-300'
+            }))
+          ];
 
-        const cards = [
-          { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/50 hover:border-sky-300', titleCls: 'text-sky-300' },
-          { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/50 hover:border-amber-300', titleCls: 'text-amber-300' },
-          { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 550% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/50 hover:border-emerald-300', titleCls: 'text-emerald-300' },
-          ...dbData.customGames.map(cg => ({
-            key: `custom:${cg.id}`,
-            icon: cg.icon || '🎯',
-            title: cg.title,
-            desc: cg.rule || 'Trò chơi đặc biệt trên xe',
-            borderCls: 'border-purple-400/50 hover:border-purple-300',
-            titleCls: 'text-purple-300'
-          }))
-        ];
-
-        document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-          <div onclick="handleLobbyCardClick('${c.key}')" class="tv-panel rounded-2xl p-4 md:p-5 border-2 ${c.borderCls} ${currentAppMode === 'solo' ? 'cursor-pointer hover:-translate-y-1 transition active:scale-95' : ''}">
-            <div class="text-3xl md:text-4xl mb-2">${c.icon}</div>
-            <h3 class="text-lg md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
-            <p class="text-slate-200 text-xs md:text-sm">${c.desc}</p>
-          </div>
-        `).join('');
-      } else if (g === 'game1') {
-        const el = document.getElementById('tv-game1');
-        el.classList.remove('hidden');
-        el.classList.add('grid');
-        renderTvCrossword();
-      } else if (g === 'game2') {
-        const el = document.getElementById('tv-game2');
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-        renderTvHeadsUp();
-      } else if (g === 'game3') {
-        const el = document.getElementById('tv-game3');
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-        await renderTvZoom();
-      } else if (g.startsWith('custom:')) {
-        const el = document.getElementById('tv-custom');
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-        await renderTvCustomGame();
+          document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
+            <div onclick="handleLobbyCardClick('${c.key}')" class="tv-panel rounded-2xl p-4 md:p-5 border-2 ${c.borderCls} cursor-pointer hover:-translate-y-1 transition active:scale-95">
+              <div class="text-3xl md:text-4xl mb-2">${c.icon}</div>
+              <h3 class="text-lg md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
+              <p class="text-slate-200 text-xs md:text-sm">${c.desc}</p>
+            </div>
+          `).join('');
+        } else if (g === 'game1') {
+          const el = document.getElementById('tv-game1');
+          el.classList.remove('hidden');
+          el.classList.add('grid');
+          renderTvCrossword();
+        } else if (g === 'game2') {
+          const el = document.getElementById('tv-game2');
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+          renderTvHeadsUp();
+        } else if (g === 'game3') {
+          const el = document.getElementById('tv-game3');
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+          await renderTvZoom();
+        } else if (g.startsWith('custom:')) {
+          const el = document.getElementById('tv-custom');
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+          await renderTvCustomGame();
+        }
+      } catch (err) {
+        console.error('Lỗi renderTvView:', err);
       }
 
       if (currentAppMode === 'solo') {
