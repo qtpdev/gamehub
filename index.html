@@ -264,6 +264,9 @@
         <span id="activeModeBadge" class="px-2.5 py-1 rounded-xl font-black text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40">
           📺 TRÌNH CHIẾU (TV)
         </span>
+        <button id="tvBackStageBtn" onclick="remoteGoToStageSelect()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-xl text-xs border border-amber-300 cursor-pointer shadow">
+          📋 Chọn Câu Khác
+        </button>
         <button id="tvBackLobbyBtn" onclick="remoteSelectGame('lobby')" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-2.5 py-1 rounded-xl text-xs border border-rose-400/50 cursor-pointer">
           🏠 Về Sảnh Game
         </button>
@@ -555,11 +558,11 @@
           </div>
         </div>
       </div>
-
-      <div class="grid grid-cols-4 gap-1.5 mt-2.5 pt-2.5 border-t border-slate-700/80">
+      <div class="grid grid-cols-5 gap-1.5 mt-2.5 pt-2.5 border-t border-slate-700/80">
         <button onclick="triggerSoundEffect('correct')" class="remote-btn bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold py-2 rounded-xl text-xs">🔔 Đúng</button>
         <button onclick="triggerSoundEffect('wrong')" class="remote-btn bg-rose-500/20 border border-rose-400/50 text-rose-300 font-extrabold py-2 rounded-xl text-xs">🚨 Sai</button>
         <button onclick="triggerSoundEffect('victory')" class="remote-btn bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold py-2 rounded-xl text-xs">🎉 Pháo Hoa</button>
+        <button onclick="remoteGoToStageSelect()" class="remote-btn bg-amber-400 text-slate-950 font-black py-2 rounded-xl text-xs">📋 Chọn Câu</button>
         <button onclick="remoteSelectGame('lobby')" class="remote-btn bg-slate-800 border border-slate-600 text-slate-200 font-extrabold py-2 rounded-xl text-xs">🏠 Sảnh TV</button>
       </div>
     </div>
@@ -1792,6 +1795,11 @@
     function remoteGoToStageSelect() {
       const target = liveState.pendingGame || liveState.activeGame;
       if (!target || target === 'lobby') return;
+      clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
+      clearInterval(rmHuTimerInterval); rmHuTimerInterval = null;
+      clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
+      clearInterval(rmDhbcTimerInterval); rmDhbcTimerInterval = null;
+
       liveState.activeGame = target;
       liveState.pendingGame = target;
       liveState.isWaitingScreen = false;
@@ -2314,6 +2322,11 @@
         });
 
         const g = liveState.activeGame || 'lobby';
+        const isPlayingInGame = g !== 'lobby' && !liveState.isWaitingScreen && !liveState.isSelectingStage;
+        const backStageBtn = document.getElementById('tvBackStageBtn');
+        if (backStageBtn) {
+          backStageBtn.classList.toggle('hidden', !isPlayingInGame);
+        }
         const backLobbyBtn = document.getElementById('tvBackLobbyBtn');
         if (backLobbyBtn) {
           backLobbyBtn.classList.toggle('hidden', g === 'lobby');
@@ -2735,6 +2748,7 @@
             <button onclick="triggerSoundEffect('correct')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold px-2 py-1 rounded-lg text-xs">🔔</button>
             <button onclick="triggerSoundEffect('wrong')" class="bg-rose-500/20 border border-rose-400/50 text-rose-300 font-bold px-2 py-1 rounded-lg text-xs">🚨</button>
             <button onclick="triggerSoundEffect('victory')" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold px-2 py-1 rounded-lg text-xs">🎉</button>
+            ${(g !== 'lobby' && !liveState.isWaitingScreen && !liveState.isSelectingStage) ? `<button onclick="remoteGoToStageSelect()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">📋 Chọn Câu</button>` : ''}
             <button onclick="remoteSelectGame('lobby')" class="bg-slate-800 border border-slate-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs">🏠 Sảnh</button>
           </div>
         </div>
