@@ -802,22 +802,29 @@
         <button onclick="switchAdminTab('zm')" id="admTab-zm" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
           🔍 3. Zoom Ảnh
         </button>
+        <button onclick="switchAdminTab('wheel')" id="admTab-wheel" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
+          🎡 4. Vòng Quay
+        </button>
         <button onclick="switchAdminTab('dhbc')" id="admTab-dhbc" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-300">
           🖼️ 5. Đuổi Hình Bắt Chữ
         </button>
       </div>
 
-      <!-- TAB: TẠO GAME MỚI TÙY Ý -->
+      <!-- TAB: TẠO GAME MỚI TÙY Ý & CHỈNH SỬA -->
       <div id="admPanel-custom" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-purple-500/40 space-y-3">
-          <h3 class="font-black text-base text-purple-300">✨ Thiết Kế Mini-Game Mới</h3>
+          <div class="flex items-center justify-between">
+            <h3 id="cgFormHeading" class="font-black text-base text-purple-300">✨ Thiết Kế Mini-Game Mới</h3>
+            <button id="cgCancelEditBtn" onclick="cancelEditCustomGame()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2.5 py-1 rounded-lg text-xs">Hủy Sửa</button>
+          </div>
+          <input id="cgEditGameId" type="hidden" value="">
           <div class="grid grid-cols-4 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-400 mb-1">Icon</label>
               <input id="cgIcon" type="text" value="🎯" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-center text-lg">
             </div>
             <div class="col-span-3">
-              <label class="block text-xs font-bold text-slate-400 mb-1">Tên Game Mới</label>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Tên Game</label>
               <input id="cgTitle" type="text" placeholder="VD: Đố Vui Đặc Sản" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
             </div>
           </div>
@@ -838,25 +845,29 @@
             <label class="block text-xs font-bold text-slate-400 mb-1">Luật chơi hiển thị trên màn hình chờ</label>
             <input id="cgRule" type="text" placeholder="VD: Giơ tay nhanh nhất giành quyền trả lời (+10đ)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-xs">
           </div>
-          <button onclick="createCustomGame()" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-2.5 rounded-xl text-sm">
+          <button id="cgSubmitGameBtn" onclick="saveCustomGameForm()" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-2.5 rounded-xl text-sm">
             ➕ Tạo Game Mới Này
           </button>
 
           <div class="border-t border-slate-700 pt-3 mt-3 space-y-2">
-            <h4 class="font-black text-xs text-amber-300 uppercase">Thêm Câu Hỏi Vào Game Tùy Chỉnh:</h4>
+            <div class="flex items-center justify-between">
+              <h4 id="cgQFormHeading" class="font-black text-xs text-amber-300 uppercase">Thêm Câu Hỏi Vào Game Tùy Chỉnh:</h4>
+              <button id="cgCancelEditQBtn" onclick="cancelEditCustomQuestion()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2 py-0.5 rounded-lg text-[11px]">Hủy Sửa Câu</button>
+            </div>
+            <input id="cgEditQIdx" type="hidden" value="">
             <select id="cgTargetGameSelect" class="w-full bg-slate-800 border border-amber-400/50 rounded-xl px-3 py-2 text-white font-bold text-xs"></select>
             <input id="cgQText" type="text" placeholder="Nội dung câu hỏi..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-xs">
             <input id="cgQOptions" type="text" placeholder="Phương án (cách nhau dấu | vd: A. Hà Nội | B. Huế)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-slate-300 text-xs">
             <input id="cgQAnswer" type="text" placeholder="Đáp án chính xác" class="w-full bg-slate-800 border border-emerald-500/50 rounded-xl px-3 py-2 text-emerald-300 font-bold text-xs">
             <input id="cgQImageFile" type="file" accept="image/*" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2 py-1.5 text-xs text-slate-300">
-            <button onclick="addQuestionToCustomGame()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">
+            <button id="cgSubmitQBtn" onclick="saveQuestionToCustomGame()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">
               💾 Lưu Câu Hỏi Vào Game
             </button>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[540px] overflow-y-auto">
-          <h3 class="font-black text-base text-purple-300 mb-3">📋 Các Game Tùy Chỉnh Đã Tạo</h3>
+        <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[580px] overflow-y-auto">
+          <h3 class="font-black text-base text-purple-300 mb-3">📋 Các Game Tùy Chỉnh Đã Tạo (Bấm Sửa để chỉnh trực tiếp)</h3>
           <div id="admCustomGamesList" class="space-y-3"></div>
         </div>
       </div>
@@ -912,6 +923,34 @@
         <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
           <h3 class="font-black text-base text-sky-300 mb-3">📋 Danh Sách Ảnh Trong Kho (<span id="admZmCount">0</span> ảnh)</h3>
           <div id="admZmList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN VÒNG QUAY MAY MẮN -->
+      <div id="admPanel-wheel" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900/90 p-4 rounded-2xl border border-rose-500/40 space-y-3">
+          <h3 class="font-black text-base text-rose-300">🎡 Thêm Ô Phần Thưởng / Thử Thách Mới</h3>
+          <p class="text-xs text-slate-300">Thêm các ô phần thưởng điểm số, quà tặng hoặc thử thách ca hát/nhảy múa trên xe:</p>
+          <input id="admWheelNewItem" type="text" onkeydown="if(event.key==='Enter') admAddWheelItem()" placeholder="VD: 🎁 +25 Điểm May Mắn" class="w-full bg-slate-800 border border-rose-400/50 rounded-xl px-3 py-2.5 text-white font-bold text-sm">
+          <button onclick="admAddWheelItem()" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-black py-2.5 rounded-xl text-sm">
+            ➕ Thêm Ô Vào Vòng Quay
+          </button>
+
+          <div class="border-t border-slate-700 pt-3 space-y-2">
+            <label class="block text-xs font-bold text-amber-300 uppercase">Hoặc nhập nhanh hàng loạt (Mỗi dòng 1 ô):</label>
+            <textarea id="admWheelBulkText" rows="5" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white font-bold"></textarea>
+            <button onclick="admSaveBulkWheelItems()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2 rounded-xl text-xs">
+              💾 Cập Nhật Toàn Bộ Vòng Quay
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900/90 p-4 rounded-2xl border border-slate-700 max-h-[520px] overflow-y-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-black text-base text-rose-300">📋 Danh Sách Các Ô Trên Vòng Quay (<span id="admWheelCount">0</span> ô)</h3>
+            <button onclick="admResetDefaultWheel()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">♻️ Mẫu Mặc Định</button>
+          </div>
+          <div id="admWheelList" class="space-y-2"></div>
         </div>
       </div>
 
@@ -2869,13 +2908,19 @@
     ====================================================================== */
     function switchAdminTab(tab) {
       document.querySelectorAll('.adm-tab').forEach(b => {
-        b.classList.remove('bg-purple-500', 'bg-emerald-500', 'text-white', 'text-slate-950');
+        b.classList.remove('bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'text-white', 'text-slate-950');
         b.classList.add('bg-slate-800', 'text-slate-300');
       });
       const active = document.getElementById(`admTab-${tab}`);
       if (active) {
         active.classList.remove('bg-slate-800', 'text-slate-300');
-        active.classList.add(tab === 'custom' ? 'bg-purple-500' : 'bg-emerald-500', tab === 'custom' ? 'text-white' : 'text-slate-950');
+        if (tab === 'custom') {
+          active.classList.add('bg-purple-500', 'text-white');
+        } else if (tab === 'wheel') {
+          active.classList.add('bg-rose-500', 'text-white');
+        } else {
+          active.classList.add('bg-emerald-500', 'text-slate-950');
+        }
       }
 
       document.querySelectorAll('.adm-panel').forEach(p => {
@@ -2891,26 +2936,59 @@
 
     async function renderAdminStudio() {
       const cgSel = document.getElementById('cgTargetGameSelect');
+      const prevSelectedCg = cgSel ? cgSel.value : '';
       if (cgSel) {
         cgSel.innerHTML = (dbData.customGames || []).map(g => `<option value="${g.id}">${g.icon} ${g.title} (${g.questions.length} câu)</option>`).join('');
+        if (prevSelectedCg && (dbData.customGames || []).some(g => g.id === prevSelectedCg)) {
+          cgSel.value = prevSelectedCg;
+        }
       }
 
       document.getElementById('admCustomGamesList').innerHTML = (dbData.customGames || []).map((g, gIdx) => `
         <div class="bg-slate-800/90 border border-purple-500/30 rounded-2xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <div class="font-black text-base text-purple-300">${g.icon} ${g.title} <span class="text-xs text-slate-400">(${g.questions.length} câu • ${g.timer}s)</span></div>
-            <button onclick="deleteCustomGame(${gIdx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="startEditCustomGame(${gIdx})" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✏️ Sửa Game</button>
+              <button onclick="deleteCustomGame(${gIdx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
+            </div>
           </div>
-          <div class="space-y-1.5 max-h-40 overflow-y-auto">
+          <div class="text-xs text-slate-400 mb-2 italic">📜 ${g.rule || 'Trả lời đúng ghi điểm'}</div>
+          <div class="space-y-1.5 max-h-48 overflow-y-auto">
             ${g.questions.map((q, qIdx) => `
               <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2">
                 <span class="text-slate-200 truncate"><strong>Q${qIdx + 1}:</strong> ${q.text} → <span class="text-emerald-400 font-bold">${q.answer}</span></span>
-                <button onclick="deleteCustomQuestion(${gIdx}, ${qIdx})" class="text-rose-400 font-black">×</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="startEditCustomQuestion(${gIdx}, ${qIdx})" class="bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 font-bold px-2 py-0.5 rounded text-[11px]">✏️ Sửa</button>
+                  <button onclick="deleteCustomQuestion(${gIdx}, ${qIdx})" class="text-rose-400 font-black px-1">×</button>
+                </div>
               </div>
             `).join('')}
           </div>
         </div>
       `).join('');
+
+      // Wheel Items
+      const wheelItems = dbData.wheelItems || [];
+      const wheelCountEl = document.getElementById('admWheelCount');
+      if (wheelCountEl) wheelCountEl.textContent = wheelItems.length;
+      const wheelBulkEl = document.getElementById('admWheelBulkText');
+      if (wheelBulkEl && document.activeElement !== wheelBulkEl) {
+        wheelBulkEl.value = wheelItems.join('\n');
+      }
+      const wheelListEl = document.getElementById('admWheelList');
+      if (wheelListEl) {
+        wheelListEl.innerHTML = wheelItems.map((item, idx) => `
+          <div class="bg-slate-800 border border-slate-700 p-2.5 rounded-xl flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+            <input type="text" value="${item.replace(/"/g, '&quot;')}" onchange="admUpdateWheelItem(${idx}, this.value)"
+              class="flex-1 min-w-0 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-3 py-1.5 text-white font-bold text-xs outline-none">
+            <button onclick="admMoveWheelItem(${idx}, -1)" title="Đưa lên" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2 py-1 rounded-lg text-xs">↑</button>
+            <button onclick="admMoveWheelItem(${idx}, 1)" title="Đưa xuống" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2 py-1 rounded-lg text-xs">↓</button>
+            <button onclick="admDeleteWheelItem(${idx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs shrink-0">Xóa</button>
+          </div>
+        `).join('');
+      }
 
       document.getElementById('admCwList').innerHTML = dbData.crosswordSets.map((s, idx) => `
         <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex items-center justify-between">
@@ -2961,29 +3039,107 @@
       }
     }
 
-    async function createCustomGame() {
+    function startEditCustomGame(gIdx) {
+      const g = (dbData.customGames || [])[gIdx];
+      if (!g) return;
+      document.getElementById('cgEditGameId').value = g.id;
+      document.getElementById('cgIcon').value = g.icon || '🎯';
+      document.getElementById('cgTitle').value = g.title || '';
+      document.getElementById('cgTemplate').value = g.template || 'quiz';
+      document.getElementById('cgTimer').value = g.timer || 20;
+      document.getElementById('cgRule').value = g.rule || '';
+      document.getElementById('cgFormHeading').textContent = `✏️ Đang Sửa Game: ${g.title}`;
+      document.getElementById('cgSubmitGameBtn').textContent = '💾 Cập Nhật Thông Tin Game';
+      document.getElementById('cgSubmitGameBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-sm';
+      document.getElementById('cgCancelEditBtn').classList.remove('hidden');
+      const sel = document.getElementById('cgTargetGameSelect');
+      if (sel) sel.value = g.id;
+    }
+
+    function cancelEditCustomGame() {
+      document.getElementById('cgEditGameId').value = '';
+      document.getElementById('cgIcon').value = '🎯';
+      document.getElementById('cgTitle').value = '';
+      document.getElementById('cgTimer').value = 20;
+      document.getElementById('cgRule').value = '';
+      document.getElementById('cgFormHeading').textContent = '✨ Thiết Kế Mini-Game Mới';
+      document.getElementById('cgSubmitGameBtn').textContent = '➕ Tạo Game Mới Này';
+      document.getElementById('cgSubmitGameBtn').className = 'w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-2.5 rounded-xl text-sm';
+      document.getElementById('cgCancelEditBtn').classList.add('hidden');
+    }
+
+    async function saveCustomGameForm() {
+      const editId = document.getElementById('cgEditGameId').value.trim();
       const icon = document.getElementById('cgIcon').value.trim() || '🎯';
       const title = document.getElementById('cgTitle').value.trim();
       const template = document.getElementById('cgTemplate').value;
       const timer = parseInt(document.getElementById('cgTimer').value, 10) || 20;
       const rule = document.getElementById('cgRule').value.trim() || 'Trả lời đúng ghi điểm';
 
-      if (!title) return showToast('⚠️ Nhập tên game mới!');
+      if (!title) return showToast('⚠️ Nhập tên game!');
+
+      if (editId) {
+        const existing = (dbData.customGames || []).find(g => g.id === editId);
+        if (existing) {
+          existing.icon = icon;
+          existing.title = title;
+          existing.template = template;
+          existing.timer = timer;
+          existing.rule = rule;
+          await saveAllDataToIDB();
+          cancelEditCustomGame();
+          renderAdminStudio();
+          showToast(`✅ Đã cập nhật game "${title}"!`);
+          return;
+        }
+      }
+
       dbData.customGames.push({ id: 'cg-' + Date.now(), icon, title, template, timer, rule, questions: [] });
       await saveAllDataToIDB();
-      document.getElementById('cgTitle').value = '';
+      cancelEditCustomGame();
       renderAdminStudio();
       showToast(`✨ Đã tạo game "${title}"!`);
     }
 
-    async function addQuestionToCustomGame() {
+    function startEditCustomQuestion(gIdx, qIdx) {
+      const g = (dbData.customGames || [])[gIdx];
+      if (!g || !g.questions[qIdx]) return;
+      const q = g.questions[qIdx];
+      document.getElementById('cgTargetGameSelect').value = g.id;
+      document.getElementById('cgEditQIdx').value = String(qIdx);
+      document.getElementById('cgQText').value = q.text || '';
+      document.getElementById('cgQOptions').value = (q.options || []).join(' | ');
+      document.getElementById('cgQAnswer').value = q.answer || '';
+      document.getElementById('cgQFormHeading').textContent = `✏️ Sửa Câu ${qIdx + 1} (${g.title}):`;
+      document.getElementById('cgSubmitQBtn').textContent = '💾 Cập Nhật Câu Hỏi Này';
+      document.getElementById('cgSubmitQBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-xs';
+      document.getElementById('cgCancelEditQBtn').classList.remove('hidden');
+    }
+
+    function cancelEditCustomQuestion() {
+      document.getElementById('cgEditQIdx').value = '';
+      document.getElementById('cgQText').value = '';
+      document.getElementById('cgQOptions').value = '';
+      document.getElementById('cgQAnswer').value = '';
+      document.getElementById('cgQImageFile').value = '';
+      document.getElementById('cgQFormHeading').textContent = 'Thêm Câu Hỏi Vào Game Tùy Chỉnh:';
+      document.getElementById('cgSubmitQBtn').textContent = '💾 Lưu Câu Hỏi Vào Game';
+      document.getElementById('cgSubmitQBtn').className = 'w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs';
+      document.getElementById('cgCancelEditQBtn').classList.add('hidden');
+    }
+
+    async function saveQuestionToCustomGame() {
       const cgId = document.getElementById('cgTargetGameSelect').value;
+      const editQIdxRaw = document.getElementById('cgEditQIdx').value.trim();
       const text = document.getElementById('cgQText').value.trim();
       const optRaw = document.getElementById('cgQOptions').value.trim();
       const answer = document.getElementById('cgQAnswer').value.trim();
       const fileInput = document.getElementById('cgQImageFile');
 
       if (!cgId || !text || !answer) return showToast('⚠️ Nhập đủ câu hỏi và đáp án!');
+
+      const cg = dbData.customGames.find(g => g.id === cgId);
+      if (!cg) return;
 
       let imgRef = '';
       if (fileInput.files && fileInput.files[0]) {
@@ -2992,34 +3148,107 @@
         imgRef = key;
       }
 
-      const cg = dbData.customGames.find(g => g.id === cgId);
-      if (cg) {
-        cg.questions.push({
-          text,
-          options: optRaw ? optRaw.split('|').map(s => s.trim()).filter(Boolean) : [],
-          answer,
-          img: imgRef
-        });
-        await saveAllDataToIDB();
-        document.getElementById('cgQText').value = '';
-        document.getElementById('cgQOptions').value = '';
-        document.getElementById('cgQAnswer').value = '';
-        fileInput.value = '';
-        renderAdminStudio();
-        showToast('✅ Đã thêm câu hỏi!');
+      const optionsArr = optRaw ? optRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+
+      if (editQIdxRaw !== '') {
+        const qIdx = parseInt(editQIdxRaw, 10);
+        if (cg.questions[qIdx]) {
+          cg.questions[qIdx] = {
+            text,
+            options: optionsArr,
+            answer,
+            img: imgRef || cg.questions[qIdx].img || ''
+          };
+          await saveAllDataToIDB();
+          cancelEditCustomQuestion();
+          renderAdminStudio();
+          showToast(`✅ Đã cập nhật Câu ${qIdx + 1}!`);
+          return;
+        }
       }
+
+      cg.questions.push({
+        text,
+        options: optionsArr,
+        answer,
+        img: imgRef
+      });
+      await saveAllDataToIDB();
+      cancelEditCustomQuestion();
+      renderAdminStudio();
+      showToast('✅ Đã thêm câu hỏi!');
     }
 
     async function deleteCustomGame(gIdx) {
       dbData.customGames.splice(gIdx, 1);
+      cancelEditCustomGame();
+      cancelEditCustomQuestion();
       await saveAllDataToIDB();
       renderAdminStudio();
     }
 
     async function deleteCustomQuestion(gIdx, qIdx) {
       dbData.customGames[gIdx].questions.splice(qIdx, 1);
+      cancelEditCustomQuestion();
       await saveAllDataToIDB();
       renderAdminStudio();
+    }
+
+    // --- ADMIN VÒNG QUAY MAY MẮN ---
+    async function admAddWheelItem() {
+      const inp = document.getElementById('admWheelNewItem');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return showToast('⚠️ Nhập nội dung ô phần thưởng!');
+      if (!Array.isArray(dbData.wheelItems)) dbData.wheelItems = [];
+      dbData.wheelItems.push(val);
+      inp.value = '';
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('✅ Đã thêm ô vào Vòng Quay!');
+    }
+
+    async function admUpdateWheelItem(idx, newVal) {
+      const val = newVal.trim();
+      if (!val) return renderAdminStudio();
+      dbData.wheelItems[idx] = val;
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('✅ Đã lưu chỉnh sửa ô vòng quay!');
+    }
+
+    async function admMoveWheelItem(idx, dir) {
+      const target = idx + dir;
+      const list = dbData.wheelItems || [];
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    async function admDeleteWheelItem(idx) {
+      if ((dbData.wheelItems || []).length <= 2) {
+        return showToast('⚠️ Vòng quay cần giữ lại ít nhất 2 ô!');
+      }
+      dbData.wheelItems.splice(idx, 1);
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    async function admSaveBulkWheelItems() {
+      const raw = document.getElementById('admWheelBulkText')?.value || '';
+      const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
+      if (list.length < 2) return showToast('⚠️ Cần nhập ít nhất 2 ô phần thưởng!');
+      dbData.wheelItems = list;
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('✅ Đã cập nhật toàn bộ Vòng Quay May Mắn!');
+    }
+
+    async function admResetDefaultWheel() {
+      dbData.wheelItems = [...DEFAULT_DB_DATA.wheelItems];
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('♻️ Đã khôi phục các ô Vòng Quay mẫu!');
     }
 
     async function admAddCrossword() {
