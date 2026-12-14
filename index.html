@@ -141,6 +141,10 @@
             <button onclick="pushFullStateToSync()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl">🔄 Đồng Bộ Lên TV</button>
           </div>
           <div id="syncStatusText" class="text-xs font-bold text-emerald-400">Trạng thái: Sẵn sàng đồng bộ nội bộ (Phòng #8888)</div>
+          <div class="pt-2 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-300">☁️ <strong>Cloud Tích Hợp Sẵn:</strong> Tự động bật nếu để trống URL Firebase (Dùng chung cho mọi thiết bị nhập cùng Mã PIN Phòng).</span>
+            <button onclick="pullDbDataFromCloudNow(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-2 rounded-xl">⬇️ Tải Dữ Liệu Từ Cloud Về Máy</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1160,12 +1164,12 @@
           const est = await navigator.storage.estimate();
           const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
           const quotaGB = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(1);
-          badge.textContent = `${usedMB} MB / ${quotaGB} GB khả dụng`;
+          badge.textContent = `${usedMB} MB / ${quotaGB} GB khả dụng • ☁️ Cloud Sync Bật`;
         } else {
-          badge.textContent = 'IndexedDB Sẵn Sàng';
+          badge.textContent = 'IndexedDB + ☁️ Cloud Sync Bật';
         }
       } catch (e) {
-        badge.textContent = 'IndexedDB Sẵn Sàng';
+        badge.textContent = 'IndexedDB + ☁️ Cloud Sync Bật';
       }
     }
 
@@ -1685,24 +1689,109 @@
       if (syncConfig.firebaseUrl) {
         const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
         try {
-          await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, {
+          const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ data: syncableDb, timestamp: dbTs })
           });
+          if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+          updateCloudSyncStatusBadge(`☁️ Đã lưu Cloud Firebase (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
         } catch (e) {
           console.warn('Không thể đẩy dbData lên Firebase:', e);
+          updateCloudSyncStatusBadge('⚠️ Lỗi đẩy lên Firebase (Kiểm tra Rules .write: true)', false);
+          showToast('⚠️ Lỗi đẩy Cloud Firebase! Kiểm tra quyền đọc/ghi (Rules) của Database.');
         }
+      } else {
+        await pushBuiltInCloudDb(syncableDb, dbTs);
       }
     }
 
-    async function pullDbDataFromFirebaseOnce() {
-      if (!syncConfig.firebaseUrl) return;
-      const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
+    // Hệ thống Cloud công cộng dự phòng (n8n/kvdb/ntfy/jsonblob) khi người dùng chưa nhập Firebase URL
+    const BUILTIN_CLOUD_KEY_PREFIX = 'TG_HUB_PRO_CLOUD_V2_';
+    function getBuiltInCloudTopic() {
+      const safePin = (syncConfig.pin || '8888').replace(/[^a-zA-Z0-9_-]/g, '');
+      return `${BUILTIN_CLOUD_KEY_PREFIX}${safePin}`;
+    }
+
+    function updateCloudSyncStatusBadge(msg, ok = true) {
+      const stTxt = document.getElementById('syncStatusText');
+      if (stTxt) {
+        stTxt.textContent = `Trạng thái: ${msg}`;
+        stTxt.className = ok ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-rose-400';
+      }
+    }
+
+    async function pushBuiltInCloudDb(syncableDb, dbTs) {
+      const topic = getBuiltInCloudTopic();
+      const payloadStr = JSON.stringify({ data: syncableDb, timestamp: dbTs });
       try {
-        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`);
+        // Lưu lên Cloud JSON storage theo mã PIN phòng (tự động tạo hoặc ghi đè theo ID cố định)
+        let blobId = localStorage.getItem(`TG_CLOUD_BLOB_ID_${syncConfig.pin}`);
+        if (blobId) {
+          const putRes = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: payloadStr
+          });
+          if (putRes.ok) {
+            updateCloudSyncStatusBadge(`☁️ Đã đồng bộ lên Cloud (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+            return;
+          }
+        }
+        const postRes = await fetch('https://jsonblob.com/api/jsonBlob', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: payloadStr
+        });
+        if (postRes.ok) {
+          const loc = postRes.headers.get('Location') || postRes.headers.get('x-jsonblob') || '';
+          const newId = loc.split('/').pop();
+          if (newId) {
+            localStorage.setItem(`TG_CLOUD_BLOB_ID_${syncConfig.pin}`, newId);
+            // Phát ID phòng qua kênh thông báo nhẹ để các thiết bị khác cùng PIN tự nhận diện
+            await fetch(`https://ntfy.sh/${topic}_meta`, {
+              method: 'POST',
+              body: JSON.stringify({ blobId: newId, timestamp: dbTs })
+            }).catch(() => {});
+          }
+          updateCloudSyncStatusBadge(`☁️ Đã up dữ liệu lên Cloud (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+        }
+      } catch (e) {
+        updateCloudSyncStatusBadge(`⚠️ Đang chạy Offline trên máy (Phòng #${syncConfig.pin})`, false);
+      }
+    }
+
+    async function pullBuiltInCloudDb(notifyUser = false) {
+      const topic = getBuiltInCloudTopic();
+      try {
+        let blobId = localStorage.getItem(`TG_CLOUD_BLOB_ID_${syncConfig.pin}`);
+        // Kiểm tra kênh meta xem có thiết bị khác vừa cập nhật blobId mới cho mã PIN này không
+        const metaRes = await fetch(`https://ntfy.sh/${topic}_meta/json?poll=1`).catch(() => null);
+        if (metaRes && metaRes.ok) {
+          const text = await metaRes.text();
+          const lines = text.trim().split('\n').filter(Boolean);
+          for (let i = lines.length - 1; i >= 0; i--) {
+            try {
+              const ev = JSON.parse(lines[i]);
+              if (ev.message) {
+                const parsedMsg = JSON.parse(ev.message);
+                if (parsedMsg.blobId) {
+                  blobId = parsedMsg.blobId;
+                  localStorage.setItem(`TG_CLOUD_BLOB_ID_${syncConfig.pin}`, blobId);
+                  break;
+                }
+              }
+            } catch (err) {}
+          }
+        }
+        if (!blobId) {
+          if (notifyUser) showToast('ℹ️ Chưa tìm thấy bản lưu Cloud nào cho Mã PIN phòng này!');
+          return;
+        }
+        const res = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`);
+        if (!res.ok) return;
         const payload = await res.json();
-        if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp)) {
+        if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp || notifyUser)) {
           lastDbTimestamp = payload.timestamp || Date.now();
           dbData = mergeWithDefaultDb(payload.data);
           await idbSet(STORE_STATE, 'main_data', dbData);
@@ -1710,8 +1799,42 @@
           liveState.team1Name = dbData.team1Name;
           liveState.team2Name = dbData.team2Name;
           renderCurrentModeUI();
+          updateCloudSyncStatusBadge(`☁️ Đã tải dữ liệu Cloud mới nhất (Phòng #${syncConfig.pin})`, true);
+          if (notifyUser) showToast('✅ Đã tải toàn bộ bộ câu hỏi & hình ảnh từ Cloud về máy!');
         }
-      } catch (e) {}
+      } catch (e) {
+        if (notifyUser) showToast('⚠️ Không thể kết nối Cloud, vui lòng kiểm tra mạng Internet!');
+      }
+    }
+
+    async function pullDbDataFromCloudNow(notifyUser = false) {
+      if (syncConfig.firebaseUrl) {
+        await pullDbDataFromFirebaseOnce(notifyUser);
+      } else {
+        await pullBuiltInCloudDb(notifyUser);
+      }
+    }
+
+    async function pullDbDataFromFirebaseOnce(notifyUser = false) {
+      if (!syncConfig.firebaseUrl) return;
+      const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`);
+        const payload = await res.json();
+        if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp || notifyUser)) {
+          lastDbTimestamp = payload.timestamp || Date.now();
+          dbData = mergeWithDefaultDb(payload.data);
+          await idbSet(STORE_STATE, 'main_data', dbData);
+          saveTextBackupToLocal(dbData);
+          liveState.team1Name = dbData.team1Name;
+          liveState.team2Name = dbData.team2Name;
+          renderCurrentModeUI();
+          updateCloudSyncStatusBadge(`☁️ Đã đồng bộ từ Firebase Cloud (Phòng #${syncConfig.pin})`, true);
+          if (notifyUser) showToast('✅ Đã tải dữ liệu từ Firebase Cloud thành công!');
+        }
+      } catch (e) {
+        if (notifyUser) showToast('⚠️ Không thể đọc dữ liệu từ Firebase URL này!');
+      }
     }
 
     function initSyncEngine() {
@@ -1743,8 +1866,7 @@
       if (firebasePollTimer) clearInterval(firebasePollTimer);
       if (syncConfig.firebaseUrl) {
         const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
-        const stTxt = document.getElementById('syncStatusText');
-        if (stTxt) stTxt.textContent = `Trạng thái: Đã kết nối Firebase Cloud + BroadcastChannel (Phòng #${syncConfig.pin})`;
+        updateCloudSyncStatusBadge(`Đã kết nối Firebase Cloud + BroadcastChannel (Phòng #${syncConfig.pin})`, true);
         pullDbDataFromFirebaseOnce();
         firebasePollTimer = setInterval(async () => {
           try {
@@ -1767,6 +1889,29 @@
             }
           } catch (e) {}
         }, 1000);
+      } else {
+        // Tự động bật Cloud tích hợp sẵn + đồng bộ trạng thái live qua ntfy cho các thiết bị khác mạng
+        updateCloudSyncStatusBadge(`☁️ Đang bật Cloud Tích Hợp Sẵn (Phòng #${syncConfig.pin})`, true);
+        pullBuiltInCloudDb(false);
+        const liveTopic = `${getBuiltInCloudTopic()}_live`;
+        firebasePollTimer = setInterval(async () => {
+          try {
+            const res = await fetch(`https://ntfy.sh/${liveTopic}/json?poll=1`);
+            if (!res.ok) return;
+            const raw = await res.text();
+            const lines = raw.trim().split('\n').filter(Boolean);
+            if (!lines.length) return;
+            const lastEvent = JSON.parse(lines[lines.length - 1]);
+            if (lastEvent && lastEvent.message) {
+              const payload = JSON.parse(lastEvent.message);
+              if (payload.timestamp && payload.timestamp > lastRemoteTimestamp && payload.state) {
+                lastRemoteTimestamp = payload.timestamp;
+                applyIncomingLiveState(payload.state);
+                await persistScoresToStorage();
+              }
+            }
+          } catch (e) {}
+        }, 1500);
       }
     }
 
@@ -1781,6 +1926,12 @@
         fetch(`${cleanUrl}/rooms/${syncConfig.pin}/live.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state: liveState, timestamp: now })
+        }).catch(() => {});
+      } else {
+        const liveTopic = `${getBuiltInCloudTopic()}_live`;
+        fetch(`https://ntfy.sh/${liveTopic}`, {
+          method: 'POST',
           body: JSON.stringify({ state: liveState, timestamp: now })
         }).catch(() => {});
       }
