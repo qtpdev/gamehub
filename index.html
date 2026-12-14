@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Game Hub Pro - TV, Remote iPad & Admin Studio</title>
+  <title>TourGame Hub Pro - TV, Remote iPad & Admin Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -314,16 +314,47 @@
       <div class="tv-panel rounded-3xl p-6 md:p-10 border-4 border-amber-400/60 w-full flex flex-col items-center gap-4 shadow-2xl">
         <div id="tvWaitIcon" class="text-5xl md:text-7xl bg-slate-900/90 w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center border-2 border-amber-400/50 shadow-lg">🎯</div>
         <div class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 px-4 py-1 rounded-full text-xs md:text-sm font-black uppercase tracking-wider">
-          CHUẨN BỊ BẮT ĐẦU TRÒ CHƠI
+          BƯỚC 1 • GIỚI THIỆU LUẬT CHƠI
         </div>
         <h2 id="tvWaitTitle" class="text-2xl md:text-5xl font-black text-white uppercase tracking-tight">TÊN TRÒ CHƠI</h2>
         <div class="bg-slate-950/85 border border-slate-700 rounded-2xl p-4 md:p-6 w-full max-w-2xl">
           <div class="text-xs md:text-sm font-black uppercase text-sky-400 mb-1.5">📜 LUẬT CHƠI & CÁCH TÍNH ĐIỂM:</div>
           <p id="tvWaitRules" class="text-base md:text-2xl font-bold text-slate-100 leading-relaxed">Mô tả luật chơi...</p>
         </div>
-        <button onclick="remoteStartGameFromWaiting()" class="mt-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black px-8 py-3.5 rounded-2xl text-lg md:text-2xl shadow-xl transition transform hover:scale-105 cursor-pointer">
-          🚀 BẮT ĐẦU CHƠI NGAY!
+        <button onclick="remoteGoToStageSelect()" class="mt-2 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black px-8 py-3.5 rounded-2xl text-lg md:text-2xl shadow-xl transition transform hover:scale-105 cursor-pointer">
+          📋 TIẾP THEO: CHỌN PHẦN CHƠI / CÂU HỎI →
         </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH BƯỚC 2: CHỌN PHẦN CHƠI / CÂU HỎI (TỰ ĐỘNG ĐÁNH SỐ CÁC CÂU ĐÃ NHẬP) -->
+    <div id="tv-select-stage" class="hidden max-w-6xl mx-auto w-full flex-col gap-4 pt-2 pb-6">
+      <div class="tv-panel rounded-3xl p-5 md:p-7 border-2 border-sky-400/50 flex flex-col gap-4 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4">
+          <div class="flex items-center gap-3">
+            <span id="tvStageGameIcon" class="text-4xl md:text-5xl bg-slate-900 p-2.5 rounded-2xl border border-sky-400/40">🎯</span>
+            <div>
+              <div class="text-xs font-black uppercase text-amber-300 tracking-wider">BƯỚC 2 • CHỌN PHẦN CHƠI / CÂU HỎI</div>
+              <h2 id="tvStageGameTitle" class="text-2xl md:text-3xl font-black text-white uppercase">TÊN TRÒ CHƠI</h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="remoteBackToWaitingRules()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm border border-amber-400/40 cursor-pointer">
+              📜 Xem Lại Luật Chơi
+            </button>
+            <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs md:text-sm shadow-lg cursor-pointer">
+              🚀 Vào Ngay Câu 1
+            </button>
+          </div>
+        </div>
+
+        <p id="tvStageSubtitle" class="text-slate-300 text-sm md:text-base font-bold">
+          Chọn số thứ tự câu hỏi hoặc phần chơi bên dưới để bắt đầu:
+        </p>
+
+        <div id="tvStageItemsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[56vh] overflow-y-auto pr-1">
+          <!-- Tự động đánh số 1, 2, 3... theo các câu đã nhập -->
+        </div>
       </div>
     </div>
 
@@ -542,10 +573,13 @@
     <!-- BẢNG ĐIỀU KHIỂN CHI TIẾT THEO GAME -->
     <div id="remoteGameControlsContainer" class="tv-panel rounded-3xl p-4 md:p-5 border-2 border-amber-400/30 flex-1">
       
-      <!-- BANNER MÀN HÌNH CHỜ -->
+      <!-- BANNER MÀN HÌNH CHỜ & CHỌN CÂU -->
       <div id="rmWaitingNoticeBanner" class="hidden bg-amber-500/20 border-2 border-amber-400 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs md:text-sm font-black text-amber-300">📢 TV đang hiện màn hình chờ giới thiệu luật chơi!</div>
-        <button onclick="remoteStartGameFromWaiting()" class="remote-btn bg-emerald-500 text-slate-950 font-black px-4 py-2 rounded-xl text-sm shadow-lg">🚀 VÀO CHƠI NGAY</button>
+        <div id="rmWaitingNoticeText" class="text-xs md:text-sm font-black text-amber-300">📢 TV đang hiện màn hình giới thiệu luật chơi!</div>
+        <div class="flex gap-2">
+          <button id="rmToStageSelectBtn" onclick="remoteGoToStageSelect()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">📋 Sang Chọn Câu</button>
+          <button onclick="remoteStartSelectedStage(0)" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">🚀 Vào Chơi Ngay</button>
+        </div>
       </div>
 
       <!-- REMOTE: LOBBY -->
@@ -1370,6 +1404,7 @@
       team2Name: 'Đội Dãy Phải',
       activeGame: 'lobby',
       isWaitingScreen: false,
+      isSelectingStage: false,
       pendingGame: '',
       // Game 1
       cwSetIdx: 0,
@@ -1734,6 +1769,7 @@
       if (gameKey === 'lobby') {
         liveState.activeGame = 'lobby';
         liveState.isWaitingScreen = false;
+        liveState.isSelectingStage = false;
         liveState.pendingGame = '';
         broadcastStateUpdate();
         renderCurrentModeUI();
@@ -1743,34 +1779,69 @@
       if (!skipWaiting) {
         liveState.activeGame = gameKey;
         liveState.isWaitingScreen = true;
+        liveState.isSelectingStage = false;
         liveState.pendingGame = gameKey;
         broadcastStateUpdate();
         renderCurrentModeUI();
         return;
       }
 
-      liveState.isWaitingScreen = false;
-      liveState.pendingGame = '';
-      liveState.activeGame = gameKey;
+      remoteStartSelectedStage(0, gameKey);
+    }
 
-      if (gameKey === 'game1') {
-        remoteLoadCwSet(liveState.cwSetIdx || 0);
-      } else if (gameKey === 'game2') {
-        remotePrepareHu();
-      } else if (gameKey === 'game3') {
-        remoteLoadZoom(0);
-      } else if (gameKey === 'game4') {
+    function remoteGoToStageSelect() {
+      const target = liveState.pendingGame || liveState.activeGame;
+      if (!target || target === 'lobby') return;
+      liveState.activeGame = target;
+      liveState.pendingGame = target;
+      liveState.isWaitingScreen = false;
+      liveState.isSelectingStage = true;
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteBackToWaitingRules() {
+      const target = liveState.pendingGame || liveState.activeGame;
+      if (!target || target === 'lobby') return;
+      liveState.activeGame = target;
+      liveState.pendingGame = target;
+      liveState.isWaitingScreen = true;
+      liveState.isSelectingStage = false;
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteStartSelectedStage(itemIdx = 0, explicitGameKey = null) {
+      const target = explicitGameKey || liveState.pendingGame || liveState.activeGame;
+      if (!target || target === 'lobby') return;
+
+      liveState.isWaitingScreen = false;
+      liveState.isSelectingStage = false;
+      liveState.pendingGame = '';
+      liveState.activeGame = target;
+
+      const idx = parseInt(itemIdx, 10) || 0;
+
+      if (target === 'game1') {
+        remoteLoadCwSet(idx);
+      } else if (target === 'game2') {
+        const cats = [...new Set((dbData.headsUpWords || []).map(w => w.category))];
+        const chosenCat = idx === 0 ? 'ALL' : (cats[idx - 1] || 'ALL');
+        remotePrepareHu(chosenCat);
+      } else if (target === 'game3') {
+        remoteLoadZoom(idx);
+      } else if (target === 'game4') {
         liveState.wheelResult = '';
         broadcastStateUpdate();
         renderCurrentModeUI();
-      } else if (gameKey === 'game5') {
-        remoteLoadDhbc(0);
-      } else if (gameKey.startsWith('custom:')) {
-        const cgId = gameKey.split(':')[1];
-        liveState.cgGameId = cgId;
-        liveState.cgQIndex = 0;
-        liveState.cgAnswerRevealed = false;
+      } else if (target === 'game5') {
+        remoteLoadDhbc(idx, true);
+      } else if (target.startsWith('custom:')) {
+        const cgId = target.split(':')[1];
         const cg = (dbData.customGames || []).find(g => g.id === cgId);
+        liveState.cgGameId = cgId;
+        liveState.cgQIndex = cg && cg.questions && cg.questions.length ? (idx % cg.questions.length) : 0;
+        liveState.cgAnswerRevealed = false;
         liveState.cgTimer = cg ? (cg.timer || 20) : 20;
         broadcastStateUpdate();
         renderCurrentModeUI();
@@ -1778,9 +1849,7 @@
     }
 
     function remoteStartGameFromWaiting() {
-      const target = liveState.pendingGame || liveState.activeGame;
-      if (!target || target === 'lobby') return;
-      remoteSelectGame(target, true);
+      remoteGoToStageSelect();
     }
 
     // --- GAME 1: LẬT Ô CHỮ ---
@@ -1858,11 +1927,11 @@
     }
 
     // --- GAME 2: HEADS UP ---
-    function remotePrepareHu() {
+    function remotePrepareHu(forcedCategory = null) {
       clearInterval(rmHuTimerInterval); rmHuTimerInterval = null;
       const catEl = document.getElementById('rmHuCatSelect');
       const timeEl = document.getElementById('rmHuTimeSelect');
-      const cat = catEl ? catEl.value : 'ALL';
+      const cat = forcedCategory !== null ? forcedCategory : (catEl ? catEl.value : (liveState.huCategory || 'ALL'));
       const dur = timeEl ? (parseInt(timeEl.value, 10) || 60) : 60;
 
       const pool = cat === 'ALL' ? [...dbData.headsUpWords] : dbData.headsUpWords.filter(w => w.category === cat);
@@ -2179,9 +2248,63 @@
     /* =====================================================================
        7. RENDER GIAO DIỆN TV & CHẾ ĐỘ CHƠI 1 MÁY
     ====================================================================== */
+    function getGameStageList(gameKey) {
+      if (gameKey === 'game1') {
+        return (dbData.crosswordSets || []).map((s, idx) => ({
+          num: idx + 1,
+          label: `Bộ ${idx + 1}: ${s.title}`,
+          sub: `${(s.rows || []).length} hàng ngang • Từ khóa [${s.keyword}]`
+        }));
+      }
+      if (gameKey === 'game2') {
+        const cats = [...new Set((dbData.headsUpWords || []).map(w => w.category))];
+        return [
+          { num: 1, label: 'Phần 1: Tất Cả Chủ Đề', sub: `${(dbData.headsUpWords || []).length} từ khóa ngẫu nhiên` },
+          ...cats.map((c, idx) => ({
+            num: idx + 2,
+            label: `Phần ${idx + 2}: ${c}`,
+            sub: `${(dbData.headsUpWords || []).filter(w => w.category === c).length} từ khóa`
+          }))
+        ];
+      }
+      if (gameKey === 'game3') {
+        return (dbData.zoomItems || []).map((z, idx) => ({
+          num: idx + 1,
+          label: `Câu ${idx + 1}`,
+          sub: z.hint || 'Hình ảnh phóng đại bí mật'
+        }));
+      }
+      if (gameKey === 'game4') {
+        return [
+          { num: 1, label: 'Vòng Quay May Mắn', sub: `${(dbData.wheelItems || []).length} ô phần thưởng & thử thách` }
+        ];
+      }
+      if (gameKey === 'game5') {
+        return (dbData.dhbcItems || []).map((d, idx) => ({
+          num: idx + 1,
+          label: `Câu ${idx + 1}`,
+          sub: d.hint || 'Đuổi hình bắt chữ'
+        }));
+      }
+      if (gameKey && gameKey.startsWith('custom:')) {
+        const cgId = gameKey.split(':')[1];
+        const cg = (dbData.customGames || []).find(x => x.id === cgId);
+        const qs = cg && Array.isArray(cg.questions) ? cg.questions : [];
+        if (!qs.length) {
+          return [{ num: 1, label: 'Câu 1 (Chưa có dữ liệu)', sub: 'Vào Admin Studio để thêm câu hỏi' }];
+        }
+        return qs.map((q, idx) => ({
+          num: idx + 1,
+          label: `Câu ${idx + 1}`,
+          sub: q.text ? (q.text.length > 48 ? q.text.slice(0, 48) + '…' : q.text) : 'Câu hỏi đố vui'
+        }));
+      }
+      return [];
+    }
+
     async function renderTvView() {
       try {
-        const subViews = ['tv-lobby', 'tv-waiting', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-game4', 'tv-game5', 'tv-custom'];
+        const subViews = ['tv-lobby', 'tv-waiting', 'tv-select-stage', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-game4', 'tv-game5', 'tv-custom'];
         subViews.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -2196,7 +2319,7 @@
           backLobbyBtn.classList.toggle('hidden', g === 'lobby');
         }
 
-        // MÀN HÌNH CHỜ GIỚI THIỆU TÊN & LUẬT CHƠI
+        // BƯỚC 1: MÀN HÌNH CHỜ GIỚI THIỆU TÊN & LUẬT CHƠI
         if (g !== 'lobby' && liveState.isWaitingScreen) {
           const waitEl = document.getElementById('tv-waiting');
           waitEl.classList.remove('hidden');
@@ -2215,6 +2338,46 @@
             document.getElementById('tvWaitTitle').textContent = meta.title;
             document.getElementById('tvWaitRules').textContent = meta.rules;
           }
+          if (currentAppMode === 'solo') renderSoloControlDock();
+          return;
+        }
+
+        // BƯỚC 2: MÀN HÌNH CHỌN PHẦN CHƠI / CÂU HỎI (TỰ ĐỘNG ĐÁNH SỐ)
+        if (g !== 'lobby' && liveState.isSelectingStage) {
+          const stageEl = document.getElementById('tv-select-stage');
+          stageEl.classList.remove('hidden');
+          stageEl.classList.add('flex');
+
+          let meta = GAME_INTRO_METADATA[g];
+          if (!meta && g.startsWith('custom:')) {
+            const cgId = g.split(':')[1];
+            const cg = (dbData.customGames || []).find(x => x.id === cgId);
+            meta = cg
+              ? { icon: cg.icon || '🎯', title: cg.title }
+              : { icon: '🎯', title: 'TRÒ CHƠI ĐẶC BIỆT' };
+          }
+
+          document.getElementById('tvStageGameIcon').textContent = meta ? meta.icon : '🎯';
+          document.getElementById('tvStageGameTitle').textContent = meta ? meta.title : 'CHỌN PHẦN CHƠI';
+
+          const stageItems = getGameStageList(g);
+          document.getElementById('tvStageSubtitle').textContent = `Tổng cộng có ${stageItems.length} phần chơi / câu hỏi đã được nhập. Hãy chọn số thứ tự bên dưới:`;
+
+          document.getElementById('tvStageItemsGrid').innerHTML = stageItems.map((item, idx) => `
+            <button onclick="remoteStartSelectedStage(${idx})" class="tv-panel rounded-2xl p-4 border-2 border-sky-400/40 hover:border-amber-400 hover:bg-slate-800/90 text-left flex flex-col justify-between gap-2 transition transform hover:-translate-y-1 active:scale-95 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow">
+                  ${item.num}
+                </span>
+                <span class="text-xs font-extrabold text-sky-300 bg-sky-500/15 px-2.5 py-1 rounded-lg border border-sky-400/30">Chọn ▶</span>
+              </div>
+              <div>
+                <div class="font-black text-white text-base md:text-lg leading-snug">${item.label}</div>
+                <div class="text-xs text-slate-300 mt-1 line-clamp-2">${item.sub}</div>
+              </div>
+            </button>
+          `).join('');
+
           if (currentAppMode === 'solo') renderSoloControlDock();
           return;
         }
@@ -2487,8 +2650,15 @@
       if (liveState.isWaitingScreen && g !== 'lobby') {
         gameActions = `
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-amber-300 hidden sm:inline">📢 Màn hình giới thiệu luật chơi</span>
-            <button onclick="remoteStartGameFromWaiting()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs shadow">🚀 Bắt Đầu Chơi Ngay</button>
+            <span class="text-xs font-bold text-amber-300 hidden sm:inline">📢 Bước 1: Giới thiệu luật chơi</span>
+            <button onclick="remoteGoToStageSelect()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs shadow">📋 Chọn Phần Chơi / Câu Hỏi →</button>
+          </div>
+        `;
+      } else if (liveState.isSelectingStage && g !== 'lobby') {
+        gameActions = `
+          <div class="flex items-center gap-2">
+            <button onclick="remoteBackToWaitingRules()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-amber-400/40">📜 Luật Chơi</button>
+            <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs shadow">🚀 Vào Câu 1</button>
           </div>
         `;
       } else if (g === 'lobby') {
@@ -2596,8 +2766,20 @@
 
       const g = liveState.activeGame;
       const waitBanner = document.getElementById('rmWaitingNoticeBanner');
+      const waitNoticeText = document.getElementById('rmWaitingNoticeText');
+      const toStageBtn = document.getElementById('rmToStageSelectBtn');
       if (waitBanner) {
-        waitBanner.classList.toggle('hidden', !(g !== 'lobby' && liveState.isWaitingScreen));
+        const isPreGame = g !== 'lobby' && (liveState.isWaitingScreen || liveState.isSelectingStage);
+        waitBanner.classList.toggle('hidden', !isPreGame);
+        if (isPreGame && waitNoticeText && toStageBtn) {
+          if (liveState.isWaitingScreen) {
+            waitNoticeText.textContent = '📢 Bước 1: TV đang hiện màn hình giới thiệu luật chơi!';
+            toStageBtn.classList.remove('hidden');
+          } else {
+            waitNoticeText.textContent = '📋 Bước 2: TV đang hiện danh sách chọn câu hỏi!';
+            toStageBtn.classList.add('hidden');
+          }
+        }
       }
 
       if (g === 'lobby') {
