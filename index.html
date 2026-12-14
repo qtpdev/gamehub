@@ -427,11 +427,16 @@
 
     <!-- TV GAME 5: ĐUỔI HÌNH BẮT CHỮ (CA DAO TỤC NGỮ & THÀNH NGỮ) -->
     <div id="tv-game5" class="hidden max-w-5xl mx-auto w-full flex-col pt-1">
-      <div class="tv-panel rounded-3xl p-5 md:p-7 border-2 border-cyan-400/50 flex flex-col items-center text-center gap-4">
-        <div class="w-full flex items-center justify-between">
-          <span id="tvDhbcCounter" class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-black px-3.5 py-1 rounded-xl text-sm md:text-base">Câu 1/8</span>
-          <span class="text-cyan-300 font-black text-base md:text-xl uppercase">🖼️ ĐUỔI HÌNH BẮT CHỮ</span>
-          <span id="tvDhbcTimer" class="bg-slate-900 border border-amber-400/50 text-amber-300 font-black px-3.5 py-1 rounded-xl text-lg">20s</span>
+      <div id="tvDhbcCard" class="tv-panel rounded-3xl p-5 md:p-7 border-2 border-cyan-400/50 flex flex-col items-center text-center gap-4">
+        <div class="w-full flex items-center justify-between gap-2">
+          <span id="tvDhbcCounter" class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-black px-3.5 py-1.5 rounded-xl text-sm md:text-lg">Câu 1/8</span>
+          <span class="text-cyan-300 font-black text-base md:text-2xl uppercase">🖼️ ĐUỔI HÌNH BẮT CHỮ</span>
+          <span id="tvDhbcTimer" class="bg-slate-900 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg">⏱️ 20s</span>
+        </div>
+
+        <!-- THANH TIẾN TRÌNH ĐẾM NGƯỢC TRỰC QUAN TRÊN TV -->
+        <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
+          <div id="tvDhbcProgress" class="h-full bg-cyan-400 rounded-full transition-all duration-300" style="width: 100%"></div>
         </div>
 
         <div class="w-full bg-slate-950/90 border-2 border-cyan-400/30 rounded-3xl py-6 px-4 flex flex-col items-center justify-center">
@@ -727,6 +732,9 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button onclick="exportUpdatedHtmlForGithub()" class="bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg">
+            🚀 Xuất File index.html Mới (Up GitHub)
+          </button>
           <button onclick="lockAdminSession()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-3.5 py-2 rounded-xl text-xs border border-amber-400/40">
             🔒 Khóa Admin
           </button>
@@ -1124,6 +1132,14 @@
       }
     ];
 
+    /* __BAKED_DEFAULT_CONFIG_START__ */
+    const DEFAULT_SYNC_CONFIG = {
+      pin: '8888',
+      firebaseUrl: ''
+    };
+    /* __BAKED_DEFAULT_CONFIG_END__ */
+
+    /* __BAKED_DEFAULT_DB_START__ */
     const DEFAULT_DB_DATA = {
       team1Name: 'Đội Dãy Trái',
       team2Name: 'Đội Dãy Phải',
@@ -1208,6 +1224,7 @@
         }
       ]
     };
+    /* __BAKED_DEFAULT_DB_END__ */
 
     let dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
     const LOCAL_BACKUP_KEY = 'TG_PRO_DB_TEXT_BACKUP_V1';
@@ -1388,8 +1405,8 @@
     };
 
     let syncConfig = {
-      pin: localStorage.getItem('TG_SYNC_PIN') || '8888',
-      firebaseUrl: localStorage.getItem('TG_FIREBASE_URL') || ''
+      pin: localStorage.getItem('TG_SYNC_PIN') || DEFAULT_SYNC_CONFIG.pin || '8888',
+      firebaseUrl: localStorage.getItem('TG_FIREBASE_URL') || DEFAULT_SYNC_CONFIG.firebaseUrl || ''
     };
 
     let bcChannel = null;
@@ -2056,7 +2073,29 @@
     }
 
     // --- GAME 5: ĐUỔI HÌNH BẮT CHỮ ---
-    function remoteLoadDhbc(idx) {
+    function startDhbcCountdown() {
+      clearInterval(rmDhbcTimerInterval);
+      rmDhbcTimerInterval = null;
+      if (liveState.dhbcTimer <= 0) liveState.dhbcTimer = 20;
+      rmDhbcTimerInterval = setInterval(() => {
+        if (liveState.activeGame !== 'game5' || liveState.isWaitingScreen || liveState.dhbcRevealed) {
+          clearInterval(rmDhbcTimerInterval);
+          rmDhbcTimerInterval = null;
+          return;
+        }
+        liveState.dhbcTimer = Math.max(0, (liveState.dhbcTimer || 0) - 1);
+        playTickSound(liveState.dhbcTimer <= 5);
+        broadcastStateUpdate();
+        renderCurrentModeUI();
+        if (liveState.dhbcTimer <= 0) {
+          clearInterval(rmDhbcTimerInterval);
+          rmDhbcTimerInterval = null;
+          triggerSoundEffect('wrong');
+        }
+      }, 1000);
+    }
+
+    function remoteLoadDhbc(idx, autoStartTimer = true) {
       clearInterval(rmDhbcTimerInterval); rmDhbcTimerInterval = null;
       const list = dbData.dhbcItems || [];
       if (!list.length) return;
@@ -2065,6 +2104,9 @@
       liveState.dhbcTimer = 20;
       broadcastStateUpdate();
       renderCurrentModeUI();
+      if (autoStartTimer) {
+        startDhbcCountdown();
+      }
     }
 
     function remoteRevealDhbc() {
@@ -2076,7 +2118,7 @@
     }
 
     function remoteNextDhbc() {
-      remoteLoadDhbc((liveState.dhbcIndex || 0) + 1);
+      remoteLoadDhbc((liveState.dhbcIndex || 0) + 1, true);
     }
 
     function remoteToggleDhbcTimer() {
@@ -2086,19 +2128,9 @@
         renderCurrentModeUI();
         return;
       }
-      if (liveState.dhbcTimer <= 0) liveState.dhbcTimer = 20;
       playTickSound(false);
-      rmDhbcTimerInterval = setInterval(() => {
-        liveState.dhbcTimer--;
-        playTickSound(liveState.dhbcTimer <= 5);
-        broadcastStateUpdate();
-        renderCurrentModeUI();
-        if (liveState.dhbcTimer <= 0) {
-          clearInterval(rmDhbcTimerInterval);
-          rmDhbcTimerInterval = null;
-          triggerSoundEffect('wrong');
-        }
-      }, 1000);
+      startDhbcCountdown();
+      renderCurrentModeUI();
     }
 
     // --- CUSTOM GAME ---
@@ -2373,8 +2405,34 @@
       const list = dbData.dhbcItems || [];
       const item = list[liveState.dhbcIndex] || list[0];
       if (!item) return;
+
+      const timeLeft = Math.max(0, liveState.dhbcTimer ?? 20);
+      const pct = Math.max(0, Math.min(100, (timeLeft / 20) * 100));
+      const timerEl = document.getElementById('tvDhbcTimer');
+      const progressEl = document.getElementById('tvDhbcProgress');
+      const cardEl = document.getElementById('tvDhbcCard');
+
       document.getElementById('tvDhbcCounter').textContent = `Câu ${liveState.dhbcIndex + 1}/${list.length}`;
-      document.getElementById('tvDhbcTimer').textContent = `${liveState.dhbcTimer}s`;
+      if (timerEl) {
+        timerEl.textContent = timeLeft > 0 ? `⏱️ ${timeLeft}s` : '⏰ HẾT GIỜ!';
+        if (timeLeft <= 5 && !liveState.dhbcRevealed) {
+          timerEl.className = 'bg-rose-950 border-2 border-rose-500 text-rose-400 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-pulse';
+        } else {
+          timerEl.className = 'bg-slate-900 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
+        }
+      }
+
+      if (progressEl) {
+        progressEl.style.width = `${pct}%`;
+        progressEl.className = (timeLeft <= 5 && !liveState.dhbcRevealed)
+          ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+          : 'h-full bg-cyan-400 rounded-full transition-all duration-300';
+      }
+
+      if (cardEl) {
+        cardEl.classList.toggle('urgent-pulse', timeLeft > 0 && timeLeft <= 5 && !liveState.dhbcRevealed);
+      }
+
       document.getElementById('tvDhbcEmojis').textContent = item.emojis;
       document.getElementById('tvDhbcHint').textContent = `💡 Gợi ý: ${item.hint}`;
       const ansBox = document.getElementById('tvDhbcAnswerBox');
@@ -2919,6 +2977,42 @@
       await saveAllDataToIDB();
       renderAdminStudio();
       showToast('♻️ Đã khôi phục dữ liệu gốc!');
+    }
+
+    async function exportUpdatedHtmlForGithub() {
+      showToast('⏳ Đang đóng gói toàn bộ trò chơi & hình ảnh vào index.html...');
+      try {
+        const bakedDb = await buildSyncableDbPayload();
+        const bakedConfig = {
+          pin: syncConfig.pin || '8888',
+          firebaseUrl: syncConfig.firebaseUrl || ''
+        };
+
+        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        // Đưa giao diện về trạng thái sạch ban đầu trước khi xuất file
+        htmlSource = htmlSource.replace(
+          /\/\* __BAKED_DEFAULT_CONFIG_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_CONFIG_END__ \*\//,
+          `/* __BAKED_DEFAULT_CONFIG_START__ */\n    const DEFAULT_SYNC_CONFIG = ${JSON.stringify(bakedConfig, null, 6)};\n    /* __BAKED_DEFAULT_CONFIG_END__ */`
+        );
+
+        htmlSource = htmlSource.replace(
+          /\/\* __BAKED_DEFAULT_DB_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_DB_END__ \*\//,
+          `/* __BAKED_DEFAULT_DB_START__ */\n    const DEFAULT_DB_DATA = ${JSON.stringify(bakedDb, null, 6)};\n    /* __BAKED_DEFAULT_DB_END__ */`
+        );
+
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('✅ Đã tải xuống file index.html mới! Hãy up file này lên GitHub.');
+      } catch (err) {
+        console.error(err);
+        showToast('⚠️ Có lỗi khi đóng gói file index.html!');
+      }
     }
 
     /* =====================================================================
