@@ -130,8 +130,8 @@
               <input id="syncRoomPinInput" type="text" value="8888" class="w-full bg-slate-800 border border-amber-400/60 rounded-xl px-3 py-2.5 text-amber-300 font-black text-lg tracking-widest">
             </div>
             <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Firebase Realtime DB URL Riêng (Tùy chọn nâng cao)</label>
-              <input id="syncFirebaseUrlInput" type="url" placeholder="Để trống để dùng Cloud mặc định tự động kết nối iPad ↔ TV" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-white font-medium text-xs">
+              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Firebase Realtime DB URL Đồng Bộ (Gắn Cứng)</label>
+              <input id="syncFirebaseUrlInput" type="url" value="https://gamehub-5d06e-default-rtdb.asia-southeast1.firebasedatabase.app/" placeholder="https://gamehub-5d06e-default-rtdb.asia-southeast1.firebasedatabase.app/" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-emerald-300 font-bold text-xs">
             </div>
           </div>
           <div class="flex flex-wrap gap-2 pt-2">
@@ -191,13 +191,13 @@
         <button onclick="enterAppMode('tv')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-sky-400/50 hover:border-sky-300 transition-all hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer">
           <div>
             <div class="text-4xl mb-3 bg-sky-500/25 w-14 h-14 rounded-2xl flex items-center justify-center border border-sky-400/40">📺</div>
-            <h2 class="text-xl font-black text-sky-300 mb-1.5">1. Trình Chiếu (TV)</h2>
+            <h2 class="text-xl font-black text-sky-300 mb-1.5">1. Màn Chiếu TV (Chỉ Xem)</h2>
             <p class="text-slate-200 text-xs md:text-sm leading-relaxed">
-              Màn hình chiếu cho khách xem trên TV xe. Ẩn đáp án bí mật, chữ lớn dễ đọc từ hàng ghế cuối.
+              Màn hình chiếu thuần túy dành cho khách xem. Nhận 100% lệnh điều khiển từ Điện thoại / iPad qua Cloud.
             </p>
           </div>
           <div class="mt-5 bg-sky-400 group-hover:bg-sky-300 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm shadow">
-            Mở Màn Hình TV →
+            Mở Màn Chiếu TV →
           </div>
         </button>
 
@@ -218,14 +218,14 @@
         <!-- CHẾ ĐỘ 3: REMOTE CONTROLLER -->
         <button onclick="enterAppMode('remote')" class="text-left group tv-panel rounded-3xl p-5 border-2 border-amber-400/50 hover:border-amber-300 transition-all hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer">
           <div>
-            <div class="text-4xl mb-3 bg-amber-500/25 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-400/40">🎛️</div>
-            <h2 class="text-xl font-black text-amber-300 mb-1.5">3. Điều Khiển (iPad)</h2>
+            <div class="text-4xl mb-3 bg-amber-500/25 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-400/40">📱</div>
+            <h2 class="text-xl font-black text-amber-300 mb-1.5">3. Remote (Điện Thoại/iPad)</h2>
             <p class="text-slate-200 text-xs md:text-sm leading-relaxed">
-              Bảng điều khiển bí mật cho MC trên iPad/điện thoại. Xem trước đáp án, bấm giờ và cộng điểm lên TV.
+              Bảng điều khiển chính cho MC trên Điện thoại hoặc iPad. Chọn game, bấm giờ, mở đáp án và cộng điểm lên TV.
             </p>
           </div>
           <div class="mt-5 bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-black py-2.5 px-3 rounded-xl text-center text-sm shadow">
-            Mở Bảng Remote →
+            Mở Điều Khiển Từ Xa →
           </div>
         </button>
 
@@ -272,12 +272,12 @@
       <!-- THANH TRẠNG THÁI & NÚT CÔNG CỤ -->
       <div class="flex items-center gap-1.5 flex-wrap justify-center">
         <span id="activeModeBadge" class="px-2.5 py-1.5 rounded-xl font-black text-xs bg-sky-500/25 text-sky-200 border border-sky-400/50">
-          📺 TRÌNH CHIẾU (TV)
+          📺 MÀN CHIẾU TV (CHỈ XEM)
         </span>
-        <button id="tvBackStageBtn" onclick="remoteGoToStageSelect()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs border border-amber-200 cursor-pointer shadow">
+        <button id="tvBackStageBtn" onclick="if(currentAppMode==='solo') remoteGoToStageSelect()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs border border-amber-200 cursor-pointer shadow">
           📋 Chọn Câu Khác
         </button>
-        <button id="tvBackLobbyBtn" onclick="remoteSelectGame('lobby')" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs border border-rose-400/60 cursor-pointer shadow">
+        <button id="tvBackLobbyBtn" onclick="if(currentAppMode==='solo') remoteSelectGame('lobby')" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs border border-rose-400/60 cursor-pointer shadow">
           🏠 Về Sảnh Game
         </button>
         <button onclick="toggleSyncModal(true)" title="Kết nối đồng bộ Cloud" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600 flex items-center gap-1.5">
@@ -313,8 +313,8 @@
         <h2 class="text-2xl md:text-4xl font-black text-white drop-shadow">
           CHÀO MỪNG QUÝ KHÁCH ĐẾN VỚI <span class="text-amber-400">TOURGAME HUB</span>
         </h2>
-        <p class="text-sky-200 text-sm md:text-lg font-bold mt-1">
-          Chọn một trò chơi bên dưới để bắt đầu bùng nổ tiếng cười trên hành trình!
+        <p id="tvLobbySubtitle" class="text-sky-200 text-sm md:text-lg font-bold mt-1">
+          📱 Màn chiếu đang đồng bộ trực tiếp với Điện thoại / iPad điều khiển (Phòng #8888)...
         </p>
       </div>
       <div id="tvLobbyGameCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -334,9 +334,12 @@
           <div class="text-xs md:text-sm font-black uppercase text-sky-400 mb-1.5">📜 LUẬT CHƠI & CÁCH TÍNH ĐIỂM:</div>
           <p id="tvWaitRules" class="text-base md:text-2xl font-bold text-slate-100 leading-relaxed">Mô tả luật chơi...</p>
         </div>
-        <button onclick="remoteGoToStageSelect()" class="mt-2 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black px-8 py-3.5 rounded-2xl text-lg md:text-2xl shadow-xl transition transform hover:scale-105 cursor-pointer">
+        <button id="tvWaitNextBtn" onclick="if(currentAppMode==='solo') remoteGoToStageSelect()" class="mt-2 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black px-8 py-3.5 rounded-2xl text-lg md:text-2xl shadow-xl transition transform hover:scale-105 cursor-pointer">
           📋 TIẾP THEO: CHỌN PHẦN CHƠI / CÂU HỎI →
         </button>
+        <div id="tvWaitRemoteHint" class="hidden mt-2 bg-sky-500/20 border border-sky-400/50 text-sky-200 font-black px-6 py-3 rounded-2xl text-sm md:text-lg">
+          📱 Đang chờ MC bấm "Sang Chọn Câu" hoặc "Vào Chơi Ngay" trên Điện thoại / iPad...
+        </div>
       </div>
     </div>
 
@@ -351,13 +354,16 @@
               <h2 id="tvStageGameTitle" class="text-2xl md:text-3xl font-black text-white uppercase">TÊN TRÒ CHƠI</h2>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="remoteBackToWaitingRules()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm border border-amber-400/50 cursor-pointer">
+          <div id="tvStageActionBtns" class="flex items-center gap-2">
+            <button onclick="if(currentAppMode==='solo') remoteBackToWaitingRules()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-4 py-2.5 rounded-xl text-xs md:text-sm border border-amber-400/50 cursor-pointer">
               📜 Xem Lại Luật Chơi
             </button>
-            <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs md:text-sm shadow-lg cursor-pointer">
+            <button onclick="if(currentAppMode==='solo') remoteStartSelectedStage(0)" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs md:text-sm shadow-lg cursor-pointer">
               🚀 Vào Ngay Câu 1
             </button>
+          </div>
+          <div id="tvStageRemoteBadge" class="hidden bg-sky-500/20 border border-sky-400/50 text-sky-200 font-black px-4 py-2 rounded-xl text-xs md:text-sm">
+            📱 Chọn ô số trên Điện thoại / iPad để mở câu hỏi
           </div>
         </div>
 
@@ -456,7 +462,7 @@
       <div class="relative flex items-center justify-center shrink-0">
         <div class="absolute -top-3 z-20 text-4xl drop-shadow-[0_4px_8px_rgba(0,0,0,0.9)]">🔻</div>
         <canvas id="tvWheelCanvas" width="360" height="360" class="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] md:w-[360px] md:h-[360px] rounded-full border-4 border-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.35)] bg-slate-900"></canvas>
-        <button onclick="remoteSpinWheel()" class="absolute w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-sm md:text-base border-4 border-white shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer">
+        <button id="tvWheelCenterBtn" onclick="if(currentAppMode==='solo') remoteSpinWheel()" class="absolute w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-sm md:text-base border-4 border-white shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer">
           QUAY
         </button>
       </div>
@@ -464,7 +470,7 @@
         <div class="text-rose-300 font-black text-lg md:text-2xl uppercase">🎡 VÒNG QUAY MAY MẮN</div>
         <div class="bg-slate-950/90 border-2 border-amber-400/50 rounded-2xl p-4 md:p-6">
           <div class="text-xs font-extrabold uppercase text-slate-300 mb-1">KẾT QUẢ Ô TRÚNG THƯỞNG:</div>
-          <div id="tvWheelResult" class="text-2xl md:text-3xl font-black text-amber-300">Bấm QUAY để thử vận may!</div>
+          <div id="tvWheelResult" class="text-2xl md:text-3xl font-black text-amber-300">Bấm QUAY trên Điện thoại để thử vận may!</div>
         </div>
       </div>
     </div>
@@ -487,7 +493,7 @@
           <div id="tvDhbcHint" class="mt-4 text-base md:text-xl font-bold text-sky-300">💡 Gợi ý: Thành ngữ về sự kiên trì</div>
         </div>
 
-        <div id="tvDhbcAnswerBox" onclick="remoteRevealDhbc()" class="w-full py-3 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/90 text-slate-400 border border-slate-700 cursor-pointer">
+        <div id="tvDhbcAnswerBox" onclick="if(currentAppMode==='solo') remoteRevealDhbc()" class="w-full py-3 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/90 text-slate-400 border border-slate-700">
           🎯 ? ? ? ? ? ? ? ?
         </div>
       </div>
@@ -520,7 +526,7 @@
           </div>
         </div>
 
-        <div id="tvVtvAnswerBox" onclick="remoteRevealVtv()" class="w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer">
+        <div id="tvVtvAnswerBox" onclick="if(currentAppMode==='solo') remoteRevealVtv()" class="w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700">
           👑 ĐÁP ÁN: ? ? ? ? ? ? ?
         </div>
       </div>
@@ -618,11 +624,22 @@
     <div id="remoteGameControlsContainer" class="tv-panel rounded-3xl p-4 md:p-5 border-2 border-amber-400/40 flex-1">
       
       <!-- BANNER MÀN HÌNH CHỜ & CHỌN CÂU -->
-      <div id="rmWaitingNoticeBanner" class="hidden bg-amber-500/20 border-2 border-amber-400 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div id="rmWaitingNoticeText" class="text-xs md:text-sm font-black text-amber-300">📢 TV đang hiện màn hình giới thiệu luật chơi!</div>
-        <div class="flex gap-2">
-          <button id="rmToStageSelectBtn" onclick="remoteGoToStageSelect()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">📋 Sang Chọn Câu</button>
-          <button onclick="remoteStartSelectedStage(0)" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">🚀 Vào Chơi Ngay</button>
+      <div id="rmWaitingNoticeBanner" class="hidden bg-amber-500/20 border-2 border-amber-400 rounded-2xl p-3 mb-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="rmWaitingNoticeText" class="text-xs md:text-sm font-black text-amber-300">📢 TV đang hiện màn hình giới thiệu luật chơi!</div>
+          <div class="flex gap-2">
+            <button id="rmBackToRulesBtn" onclick="remoteBackToWaitingRules()" class="hidden remote-btn bg-slate-800 text-amber-300 font-black px-3 py-2 rounded-xl text-xs border border-amber-400/50">📜 Luật Chơi</button>
+            <button id="rmToStageSelectBtn" onclick="remoteGoToStageSelect()" class="remote-btn bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">📋 Sang Chọn Câu</button>
+            <button onclick="remoteStartSelectedStage(0)" class="remote-btn bg-emerald-500 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs md:text-sm shadow">🚀 Vào Câu 1</button>
+          </div>
+        </div>
+        <!-- LƯỚI CHỌN NHANH Ô SỐ CÂU HỎI NGAY TRÊN ĐIỆN THOẠI / IPAD -->
+        <div id="rmStageGridWrap" class="hidden pt-2 border-t border-amber-400/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-sky-300">👇 Chạm vào số thứ tự để mở câu hỏi lên TV:</span>
+            <button onclick="remoteResetPlayedStagesForGame(liveState.activeGame)" class="bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-[11px] border border-sky-400/40">🔄 Đặt Lại Đã Chơi</button>
+          </div>
+          <div id="rmStageSelectorGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -1474,7 +1491,7 @@
     /* __BAKED_DEFAULT_CONFIG_START__ */
     const DEFAULT_SYNC_CONFIG = {
       pin: '8888',
-      firebaseUrl: ''
+      firebaseUrl: 'https://gamehub-5d06e-default-rtdb.asia-southeast1.firebasedatabase.app/'
     };
     /* __BAKED_DEFAULT_CONFIG_END__ */
 
@@ -1894,12 +1911,15 @@
       cgGameId: '',
       cgQIndex: 0,
       cgAnswerRevealed: false,
-      cgTimer: 20
+      cgTimer: 20,
+      soundEvent: null
     };
+
+    const HARDCODED_FIREBASE_URL = 'https://gamehub-5d06e-default-rtdb.asia-southeast1.firebasedatabase.app/';
 
     let syncConfig = {
       pin: localStorage.getItem('TG_SYNC_PIN') || DEFAULT_SYNC_CONFIG.pin || '8888',
-      firebaseUrl: localStorage.getItem('TG_FIREBASE_URL') || DEFAULT_SYNC_CONFIG.firebaseUrl || ''
+      firebaseUrl: (localStorage.getItem('TG_FIREBASE_URL') || DEFAULT_SYNC_CONFIG.firebaseUrl || HARDCODED_FIREBASE_URL).trim() || HARDCODED_FIREBASE_URL
     };
 
     let bcChannel = null;
@@ -1911,11 +1931,9 @@
     let isPushingLive = false;
     let pendingLivePush = false;
 
-    const PUBLIC_CLOUD_RELAY_BASE = 'https://kvdb.io/A2vN8kP9xM4qR7tL3wZ6yB';
-
-    function getRelayChannelUrl(pin, channelType) {
-      const safePin = (pin || '8888').replace(/[^a-zA-Z0-9_-]/g, '');
-      return `${PUBLIC_CLOUD_RELAY_BASE}/tg_hub_${channelType}_${safePin}`;
+    function getCleanFirebaseUrl() {
+      const raw = (syncConfig.firebaseUrl || HARDCODED_FIREBASE_URL).trim();
+      return raw.replace(/\/+$/, '');
     }
 
     function updateCloudSyncStatusBadge(msg, ok = true) {
@@ -1941,10 +1959,10 @@
       }
 
       let pushedOk = false;
+      const cleanUrl = getCleanFirebaseUrl();
 
-      // 1. Ưu tiên Firebase URL riêng nếu người dùng đã cấu hình
-      if (syncConfig.firebaseUrl) {
-        const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
+      // 1. Đẩy trực tiếp lên Firebase Realtime Database (URL gắn cứng)
+      if (cleanUrl) {
         try {
           const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, {
             method: 'PUT',
@@ -1953,14 +1971,14 @@
           });
           if (res.ok) {
             pushedOk = true;
-            updateCloudSyncStatusBadge(`☁️ Đã lưu lên Firebase URL (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+            updateCloudSyncStatusBadge(`☁️ Đã lưu lên Firebase Cloud (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
           }
-        } catch (e) {
-          console.warn('Firebase URL push error:', err);
+        } catch (err) {
+          console.warn('Firebase RTDB push error:', err);
         }
       }
 
-      // 2. Đồng bộ qua Cloud Bridge tích hợp sẵn (Firestore Real-time)
+      // 2. Đồng bộ dự phòng qua Cloud Bridge tích hợp sẵn (Firestore Real-time)
       if (!pushedOk && window.__cloudBridge && window.__cloudBridge.ready) {
         const ok = await window.__cloudBridge.pushDb(syncConfig.pin, syncableDb, dbTs, CLIENT_DEVICE_ID);
         if (ok) {
@@ -1969,29 +1987,14 @@
         }
       }
 
-      // 3. Fallback Cloud Relay tự động cho GitHub Pages / thiết bị độc lập (iPad ↔ TV)
       if (!pushedOk) {
-        try {
-          const res = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ data: syncableDb, timestamp: dbTs, senderId: CLIENT_DEVICE_ID })
-          });
-          if (res.ok) {
-            pushedOk = true;
-            publicRelayEnabled = true;
-            updateCloudSyncStatusBadge(`☁️ Đã đồng bộ Cloud Cross-Device (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
-          }
-        } catch (e) {}
-      }
-
-      if (!pushedOk) {
-        updateCloudSyncStatusBadge(`📡 Đang lưu cục bộ trên máy (Phòng #${syncConfig.pin})`, false);
+        updateCloudSyncStatusBadge(`⚠️ Lỗi mạng khi đẩy Cloud (Phòng #${syncConfig.pin}) - Kiểm tra Internet`, false);
       }
     }
 
     async function pullDbDataFromCloudNow(notifyUser = false) {
-      if (syncConfig.firebaseUrl) {
+      const cleanUrl = getCleanFirebaseUrl();
+      if (cleanUrl) {
         await pullDbDataFromFirebaseOnce(notifyUser);
         return;
       }
@@ -2010,25 +2013,6 @@
           return;
         }
       }
-      // Thử tải từ Cloud Relay tự động
-      try {
-        const res = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), { cache: 'no-store' });
-        if (res.ok) {
-          const remote = await res.json();
-          if (remote && remote.data) {
-            lastDbTimestamp = remote.timestamp || Date.now();
-            dbData = mergeWithDefaultDb(remote.data);
-            await idbSet(STORE_STATE, 'main_data', dbData);
-            saveTextBackupToLocal(dbData);
-            liveState.team1Name = dbData.team1Name;
-            liveState.team2Name = dbData.team2Name;
-            renderCurrentModeUI();
-            updateCloudSyncStatusBadge(`☁️ Đã tải dữ liệu Cloud (Phòng #${syncConfig.pin})`, true);
-            if (notifyUser) showToast('✅ Đã tải toàn bộ bộ câu hỏi mới nhất từ Cloud!');
-            return;
-          }
-        }
-      } catch (e) {}
 
       if (notifyUser) {
         showToast('ℹ️ Phòng này chưa có dữ liệu mới trên Cloud, đang dùng dữ liệu hiện tại.');
@@ -2036,10 +2020,10 @@
     }
 
     async function pullDbDataFromFirebaseOnce(notifyUser = false) {
-      if (!syncConfig.firebaseUrl) return;
-      const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
+      const cleanUrl = getCleanFirebaseUrl();
+      if (!cleanUrl) return;
       try {
-        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`);
+        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, { cache: 'no-store' });
         const payload = await res.json();
         if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp || notifyUser)) {
           lastDbTimestamp = payload.timestamp || Date.now();
@@ -2049,56 +2033,15 @@
           liveState.team1Name = dbData.team1Name;
           liveState.team2Name = dbData.team2Name;
           renderCurrentModeUI();
-          updateCloudSyncStatusBadge(`☁️ Đã đồng bộ từ Firebase Cloud (Phòng #${syncConfig.pin})`, true);
+          updateCloudSyncStatusBadge(`☁️ Đã đồng bộ Firebase Cloud (Phòng #${syncConfig.pin})`, true);
           if (notifyUser) showToast('✅ Đã tải dữ liệu từ Firebase Cloud thành công!');
+        } else if (notifyUser) {
+          showToast('ℹ️ Dữ liệu trên máy đã là bản mới nhất trên Firebase!');
         }
       } catch (e) {
-        if (notifyUser) showToast('⚠️ Không thể đọc dữ liệu từ Firebase URL này!');
+        updateCloudSyncStatusBadge(`⚠️ Không kết nối được Firebase URL (Kiểm tra mạng/Rules)`, false);
+        if (notifyUser) showToast('⚠️ Không thể đọc dữ liệu từ Firebase URL!');
       }
-    }
-
-    function startPublicCloudRelayPolling() {
-      if (firebasePollTimer) clearInterval(firebasePollTimer);
-      publicRelayEnabled = true;
-      updateCloudSyncStatusBadge(`☁️ Đã kết nối Cloud iPad ↔ TV (Phòng #${syncConfig.pin})`, true);
-
-      const pollOnce = async () => {
-        try {
-          const liveRes = await fetch(getRelayChannelUrl(syncConfig.pin, 'live'), { cache: 'no-store' });
-          if (liveRes.ok) {
-            const payload = await liveRes.json();
-            if (payload && payload.senderId !== CLIENT_DEVICE_ID) {
-              if (payload.timestamp && payload.timestamp > lastRemoteTimestamp && payload.state) {
-                lastRemoteTimestamp = payload.timestamp;
-                applyIncomingLiveState(payload.state);
-                await persistScoresToStorage();
-              }
-              if (payload.soundFx && payload.soundTs && payload.soundTs > lastSoundTimestamp) {
-                lastSoundTimestamp = payload.soundTs;
-                playSoundByKey(payload.soundFx);
-              }
-            }
-          }
-        } catch (e) {}
-
-        try {
-          const dbRes = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), { cache: 'no-store' });
-          if (dbRes.ok) {
-            const dbPayload = await dbRes.json();
-            if (dbPayload && dbPayload.data && dbPayload.timestamp > lastDbTimestamp && dbPayload.senderId !== CLIENT_DEVICE_ID) {
-              lastDbTimestamp = dbPayload.timestamp;
-              dbData = mergeWithDefaultDb(dbPayload.data);
-              await idbSet(STORE_STATE, 'main_data', dbData);
-              saveTextBackupToLocal(dbData);
-              renderCurrentModeUI();
-              showToast('☁️ Đã cập nhật bộ câu hỏi mới từ thiết bị khác!');
-            }
-          }
-        } catch (e) {}
-      };
-
-      pollOnce();
-      firebasePollTimer = setInterval(pollOnce, 650);
     }
 
     async function initSyncEngine() {
@@ -2106,7 +2049,7 @@
       const pinInp = document.getElementById('syncRoomPinInput');
       const fbInp = document.getElementById('syncFirebaseUrlInput');
       if (pinInp) pinInp.value = syncConfig.pin;
-      if (fbInp) fbInp.value = syncConfig.firebaseUrl;
+      if (fbInp) fbInp.value = getCleanFirebaseUrl();
 
       // 1. Kênh đồng bộ nội bộ giữa các tab cùng máy
       if (bcChannel) bcChannel.close();
@@ -2130,16 +2073,23 @@
 
       if (firebasePollTimer) clearInterval(firebasePollTimer);
 
-      // 2. Nếu có Firebase Realtime DB URL riêng -> Polling trực tiếp
-      if (syncConfig.firebaseUrl) {
-        const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
-        updateCloudSyncStatusBadge(`☁️ Đã kết nối Firebase URL (Phòng #${syncConfig.pin})`, true);
-        pullDbDataFromFirebaseOnce();
-        firebasePollTimer = setInterval(async () => {
+      // 2. Đồng bộ thời gian thực qua Firebase Realtime Database (URL gắn cứng)
+      const cleanUrl = getCleanFirebaseUrl();
+      if (cleanUrl) {
+        updateCloudSyncStatusBadge(`☁️ Đã kết nối Firebase Cloud (Phòng #${syncConfig.pin})`, true);
+        pullDbDataFromFirebaseOnce(false);
+
+        const pollFirebaseRoom = async () => {
           try {
-            const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}.json`);
+            const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}.json`, { cache: 'no-store' });
+            if (!res.ok) {
+              updateCloudSyncStatusBadge(`⚠️ Firebase trả về lỗi HTTP ${res.status}`, false);
+              return;
+            }
             const roomObj = await res.json();
+            updateCloudSyncStatusBadge(`☁️ Đã kết nối Firebase Cloud (Phòng #${syncConfig.pin})`, true);
             if (!roomObj) return;
+
             if (roomObj.dbData && roomObj.dbData.data && roomObj.dbData.timestamp > lastDbTimestamp && roomObj.dbData.senderId !== CLIENT_DEVICE_ID) {
               lastDbTimestamp = roomObj.dbData.timestamp;
               dbData = mergeWithDefaultDb(roomObj.dbData.data);
@@ -2148,19 +2098,30 @@
               renderCurrentModeUI();
               showToast('☁️ Đã nhận bộ câu hỏi mới từ thiết bị khác!');
             }
+
             if (roomObj.live && roomObj.live.timestamp && roomObj.live.timestamp > lastRemoteTimestamp && roomObj.live.senderId !== CLIENT_DEVICE_ID) {
               lastRemoteTimestamp = roomObj.live.timestamp;
               if (roomObj.live.state) {
                 applyIncomingLiveState(roomObj.live.state);
                 await persistScoresToStorage();
               }
+              if (roomObj.live.soundFx && roomObj.live.soundTs && roomObj.live.soundTs > lastSoundTimestamp) {
+                lastSoundTimestamp = roomObj.live.soundTs;
+                playSoundByKey(roomObj.live.soundFx);
+              }
             }
-          } catch (e) {}
-        }, 700);
+          } catch (e) {
+            updateCloudSyncStatusBadge(`⚠️ Mất kết nối mạng tới Firebase Cloud`, false);
+          }
+        };
+
+        pollFirebaseRoom();
+        firebasePollTimer = setInterval(pollFirebaseRoom, 500);
+        updateStorageQuotaDisplay();
         return;
       }
 
-      // 3. Kết nối Cloud Bridge tích hợp sẵn (Firestore Real-time)
+      // 3. Dự phòng Firestore Real-time nếu không có RTDB URL
       if (window.__cloudBridge) {
         if (!window.__cloudBridge.ready) {
           await window.__cloudBridge.init();
@@ -2190,20 +2151,17 @@
             (statusMsg, ok) => updateCloudSyncStatusBadge(statusMsg, ok)
           );
           updateStorageQuotaDisplay();
-          return;
         }
       }
-
-      // 4. Fallback Cloud Relay tự động cho GitHub Pages / thiết bị độc lập (iPad ↔ TV)
-      startPublicCloudRelayPolling();
-      updateStorageQuotaDisplay();
     }
 
     window.addEventListener('cloud-bridge-loaded', () => {
       initSyncEngine();
     });
 
-    async function pushLiveToPublicRelay(stateSnapshot, ts, soundFx = null) {
+    async function pushLiveToFirebaseRtdb(stateSnapshot, ts, soundFx = null) {
+      const cleanUrl = getCleanFirebaseUrl();
+      if (!cleanUrl) return;
       if (isPushingLive) {
         pendingLivePush = true;
         return;
@@ -2219,8 +2177,8 @@
           bodyObj.soundFx = soundFx;
           bodyObj.soundTs = ts;
         }
-        await fetch(getRelayChannelUrl(syncConfig.pin, 'live'), {
-          method: 'POST',
+        await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/live.json`, {
+          method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(bodyObj)
         });
@@ -2228,7 +2186,7 @@
       isPushingLive = false;
       if (pendingLivePush) {
         pendingLivePush = false;
-        pushLiveToPublicRelay(liveState, Date.now());
+        pushLiveToFirebaseRtdb(liveState, Date.now());
       }
     }
 
@@ -2238,43 +2196,38 @@
       if (bcChannel) {
         bcChannel.postMessage({ type: 'STATE_UPDATE', state: liveState, timestamp: now });
       }
-      if (syncConfig.firebaseUrl) {
-        const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
-        fetch(`${cleanUrl}/rooms/${syncConfig.pin}/live.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ state: liveState, timestamp: now, senderId: CLIENT_DEVICE_ID })
-        }).catch(() => {});
+      const cleanUrl = getCleanFirebaseUrl();
+      if (cleanUrl) {
+        pushLiveToFirebaseRtdb(liveState, now, soundFx);
       } else if (window.__cloudBridge && window.__cloudBridge.ready) {
         window.__cloudBridge.pushLive(syncConfig.pin, liveState, now, CLIENT_DEVICE_ID);
-      } else {
-        pushLiveToPublicRelay(liveState, now, soundFx);
       }
     }
 
     function broadcastSoundEffect(fx) {
       if (bcChannel) bcChannel.postMessage({ type: 'SOUND_FX', fx });
-      if (!syncConfig.firebaseUrl && !(window.__cloudBridge && window.__cloudBridge.ready)) {
-        pushLiveToPublicRelay(liveState, Date.now(), fx);
+      const cleanUrl = getCleanFirebaseUrl();
+      if (cleanUrl) {
+        pushLiveToFirebaseRtdb(liveState, Date.now(), fx);
       }
     }
 
     async function pushFullStateToSync() {
       await pushDbDataToAllChannels();
       broadcastStateUpdate();
-      showToast('☁️ Đã đẩy toàn bộ bộ câu hỏi & trạng thái lên Cloud!');
+      showToast('☁️ Đã đẩy toàn bộ bộ câu hỏi & trạng thái lên Firebase Cloud!');
     }
 
     async function saveSyncConfig() {
       const pin = document.getElementById('syncRoomPinInput').value.trim() || '8888';
-      const fb = document.getElementById('syncFirebaseUrlInput').value.trim();
+      const fb = document.getElementById('syncFirebaseUrlInput').value.trim() || HARDCODED_FIREBASE_URL;
       syncConfig = { pin, firebaseUrl: fb };
       localStorage.setItem('TG_SYNC_PIN', pin);
       localStorage.setItem('TG_FIREBASE_URL', fb);
       await initSyncEngine();
       await pushFullStateToSync();
       toggleSyncModal(false);
-      showToast(`📡 Đã kết nối & đồng bộ Cloud Phòng #${pin}`);
+      showToast(`📡 Đã kết nối & đồng bộ Firebase Phòng #${pin}`);
     }
 
     function playSoundByKey(fx) {
@@ -2371,13 +2324,13 @@
       const badge = document.getElementById('activeModeBadge');
       if (badge) {
         if (mode === 'tv') {
-          badge.textContent = '📺 TRÌNH CHIẾU (TV)';
+          badge.textContent = '📺 MÀN CHIẾU TV (CHỈ XEM)';
           badge.className = 'px-2.5 py-1.5 rounded-xl font-black text-xs bg-sky-500/25 text-sky-200 border border-sky-400/50';
         } else if (mode === 'solo') {
           badge.textContent = '🎮 CHƠI 1 MÁY';
           badge.className = 'px-2.5 py-1.5 rounded-xl font-black text-xs bg-indigo-500/25 text-indigo-200 border border-indigo-400/50';
         } else if (mode === 'remote') {
-          badge.textContent = '🎛️ ĐIỀU KHIỂN (IPAD)';
+          badge.textContent = '📱 REMOTE ĐIỆN THOẠI / IPAD';
           badge.className = 'px-2.5 py-1.5 rounded-xl font-black text-xs bg-amber-500/25 text-amber-200 border border-amber-400/50';
         } else {
           badge.textContent = '🛠️ ADMIN STUDIO';
@@ -2389,6 +2342,10 @@
     }
 
     function handleLobbyCardClick(gameKey) {
+      if (currentAppMode === 'tv') {
+        showToast('📺 Chế độ TV chỉ dùng để trình chiếu! Hãy chọn trò chơi trên Điện thoại / iPad.');
+        return;
+      }
       remoteSelectGame(gameKey, false);
     }
 
@@ -3112,20 +3069,28 @@
         });
 
         const g = liveState.activeGame || 'lobby';
+        const isTvOnly = (currentAppMode === 'tv');
         const isPlayingInGame = g !== 'lobby' && !liveState.isWaitingScreen && !liveState.isSelectingStage;
+
+        // Chế độ TV chỉ là màn chiếu -> Ẩn các nút thao tác trực tiếp trên TV
         const backStageBtn = document.getElementById('tvBackStageBtn');
         if (backStageBtn) {
-          backStageBtn.classList.toggle('hidden', !isPlayingInGame);
+          backStageBtn.classList.toggle('hidden', isTvOnly || !isPlayingInGame);
         }
         const backLobbyBtn = document.getElementById('tvBackLobbyBtn');
         if (backLobbyBtn) {
-          backLobbyBtn.classList.toggle('hidden', g === 'lobby');
+          backLobbyBtn.classList.toggle('hidden', isTvOnly || g === 'lobby');
         }
 
         if (g !== 'lobby' && liveState.isWaitingScreen) {
           const waitEl = document.getElementById('tv-waiting');
           waitEl.classList.remove('hidden');
           waitEl.classList.add('flex');
+
+          const waitNextBtn = document.getElementById('tvWaitNextBtn');
+          const waitRemoteHint = document.getElementById('tvWaitRemoteHint');
+          if (waitNextBtn) waitNextBtn.classList.toggle('hidden', isTvOnly);
+          if (waitRemoteHint) waitRemoteHint.classList.toggle('hidden', !isTvOnly);
 
           let meta = GAME_INTRO_METADATA[g];
           if (!meta && g.startsWith('custom:')) {
@@ -3149,6 +3114,11 @@
           stageEl.classList.remove('hidden');
           stageEl.classList.add('flex');
 
+          const stageActionBtns = document.getElementById('tvStageActionBtns');
+          const stageRemoteBadge = document.getElementById('tvStageRemoteBadge');
+          if (stageActionBtns) stageActionBtns.classList.toggle('hidden', isTvOnly);
+          if (stageRemoteBadge) stageRemoteBadge.classList.toggle('hidden', !isTvOnly);
+
           let meta = GAME_INTRO_METADATA[g];
           if (!meta && g.startsWith('custom:')) {
             const cgId = g.split(':')[1];
@@ -3167,7 +3137,7 @@
           document.getElementById('tvStageSubtitle').innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span>Tổng cộng có ${stageItems.length} phần chơi / câu hỏi bí mật (Đã mở: <strong class="text-amber-300">${playedCount}/${stageItems.length}</strong>):</span>
-              ${playedCount > 0 ? `<button onclick="remoteResetPlayedStagesForGame('${g}')" class="bg-slate-800 hover:bg-slate-700 text-sky-300 font-extrabold px-3 py-1 rounded-xl text-xs border border-sky-400/40 cursor-pointer">🔄 Đặt Lại Câu Đã Chơi</button>` : ''}
+              ${(!isTvOnly && playedCount > 0) ? `<button onclick="remoteResetPlayedStagesForGame('${g}')" class="bg-slate-800 hover:bg-slate-700 text-sky-300 font-extrabold px-3 py-1 rounded-xl text-xs border border-sky-400/40 cursor-pointer">🔄 Đặt Lại Câu Đã Chơi</button>` : ''}
             </div>
           `;
 
@@ -3175,29 +3145,31 @@
             const numFormatted = String(item.num).padStart(2, '0');
             const isPlayed = !!playedMap[`${g}:${idx}`];
             const cardOpacityCls = isPlayed
-              ? 'opacity-40 grayscale border-slate-600/60 bg-slate-950/70 hover:opacity-75'
-              : 'border-sky-400/50 hover:border-amber-400 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/90 hover:from-slate-800 hover:to-amber-950/50 hover:-translate-y-1.5';
+              ? 'opacity-40 grayscale border-slate-600/60 bg-slate-950/70'
+              : 'border-sky-400/50 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/90';
             const badgeHtml = isPlayed
               ? `<span class="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-300 border border-emerald-500/40">✓ Đã chơi</span>`
               : `<span class="px-2 py-0.5 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-700">${item.tag}</span>`;
             const numberBoxCls = isPlayed
               ? 'bg-slate-700 text-slate-300'
-              : 'bg-gradient-to-br from-amber-400 to-yellow-300 group-hover:scale-110 text-slate-950 shadow-[0_8px_20px_rgba(251,191,36,0.35)]';
+              : 'bg-gradient-to-br from-amber-400 to-yellow-300 text-slate-950 shadow-[0_8px_20px_rgba(251,191,36,0.35)]';
+            const clickAttr = isTvOnly ? '' : `onclick="remoteStartSelectedStage(${idx})"`;
+            const interactiveCls = isTvOnly ? 'cursor-default' : 'hover:border-amber-400 hover:from-slate-800 hover:to-amber-950/50 hover:-translate-y-1.5 active:scale-95 cursor-pointer';
 
             return `
-              <button onclick="remoteStartSelectedStage(${idx})" class="group relative overflow-hidden rounded-3xl p-4 md:p-5 border-2 ${cardOpacityCls} text-center flex flex-col items-center justify-between gap-2.5 shadow-xl transition-all duration-200 transform active:scale-95 cursor-pointer">
+              <div ${clickAttr} class="group relative overflow-hidden rounded-3xl p-4 md:p-5 border-2 ${cardOpacityCls} ${interactiveCls} text-center flex flex-col items-center justify-between gap-2.5 shadow-xl transition-all duration-200">
                 <div class="w-full flex items-center justify-between text-[11px] font-black">
                   ${badgeHtml}
-                  <span class="${isPlayed ? 'text-slate-400' : 'text-amber-300'} opacity-85 group-hover:opacity-100">${isPlayed ? 'CHƠI LẠI' : 'MỞ ▶'}</span>
+                  <span class="${isPlayed ? 'text-slate-400' : 'text-amber-300'} opacity-85">${isPlayed ? 'ĐÃ MỞ' : (isTvOnly ? `#${numFormatted}` : 'MỞ ▶')}</span>
                 </div>
-                <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl ${numberBoxCls} transition-transform font-black text-3xl md:text-4xl flex items-center justify-center my-1">
+                <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl ${numberBoxCls} font-black text-3xl md:text-4xl flex items-center justify-center my-1">
                   ${numFormatted}
                 </div>
                 <div class="w-full">
-                  <div class="font-black ${isPlayed ? 'text-slate-300' : 'text-white group-hover:text-amber-300'} text-base md:text-lg tracking-wide transition-colors">${item.label}</div>
+                  <div class="font-black ${isPlayed ? 'text-slate-300' : 'text-white'} text-base md:text-lg tracking-wide">${item.label}</div>
                   <div class="text-xs font-bold ${isPlayed ? 'text-slate-400' : 'text-sky-300/90'} mt-0.5">${item.badge}</div>
                 </div>
-              </button>
+              </div>
             `;
           }).join('');
 
@@ -3210,30 +3182,37 @@
           lobby.classList.remove('hidden');
           lobby.classList.add('flex');
 
+          const lobbySub = document.getElementById('tvLobbySubtitle');
+          if (lobbySub) {
+            lobbySub.textContent = isTvOnly
+              ? `📱 Màn chiếu TV (Chế độ Chỉ Xem) • Đang chờ lệnh từ Điện thoại / iPad (Phòng #${syncConfig.pin})...`
+              : '👆 Chọn một trò chơi bên dưới để bắt đầu bùng nổ tiếng cười trên hành trình!';
+          }
+
           const customGames = Array.isArray(dbData.customGames) ? dbData.customGames : [];
           const cards = [
-            { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/60 hover:border-sky-300', titleCls: 'text-sky-300', badgeCls: 'bg-sky-500/20 text-sky-200' },
-            { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/60 hover:border-amber-300', titleCls: 'text-amber-300', badgeCls: 'bg-amber-500/20 text-amber-200' },
-            { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 550% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/60 hover:border-emerald-300', titleCls: 'text-emerald-300', badgeCls: 'bg-emerald-500/20 text-emerald-200' },
-            { key: 'game4', icon: '🎡', title: 'Vòng Quay May Mắn', desc: 'Quay thưởng điểm số & thử thách bất ngờ', borderCls: 'border-rose-400/60 hover:border-rose-300', titleCls: 'text-rose-300', badgeCls: 'bg-rose-500/20 text-rose-200' },
-            { key: 'game5', icon: '🖼️', title: 'Đuổi Hình Bắt Chữ', desc: 'Nhìn hình đoán ca dao tục ngữ & thành ngữ', borderCls: 'border-cyan-400/60 hover:border-cyan-300', titleCls: 'text-cyan-300', badgeCls: 'bg-cyan-500/20 text-cyan-200' },
-            { key: 'game6', icon: '👑', title: 'Vua Tiếng Việt', desc: 'Ghép chữ cái, soi chính tả & hoàn thiện thành ngữ', borderCls: 'border-yellow-400/70 hover:border-yellow-300', titleCls: 'text-yellow-300', badgeCls: 'bg-yellow-500/20 text-yellow-200' },
+            { key: 'game1', icon: '🧩', title: 'Lật Ô Chữ Du Lịch', desc: 'Giải hàng ngang mở Từ Khóa Dọc bí mật', borderCls: 'border-sky-400/60', titleCls: 'text-sky-300', badgeCls: 'bg-sky-500/20 text-sky-200' },
+            { key: 'game2', icon: '🎭', title: 'Đoán Từ Heads Up!', desc: 'Diễn tả hành động đoán từ siêu vui nhộn', borderCls: 'border-amber-400/60', titleCls: 'text-amber-300', badgeCls: 'bg-amber-500/20 text-amber-200' },
+            { key: 'game3', icon: '🔍', title: 'Zoom Ảnh Đoán Vật', desc: 'Phóng đại 550% đoán vật thể đặc trưng', borderCls: 'border-emerald-400/60', titleCls: 'text-emerald-300', badgeCls: 'bg-emerald-500/20 text-emerald-200' },
+            { key: 'game4', icon: '🎡', title: 'Vòng Quay May Mắn', desc: 'Quay thưởng điểm số & thử thách bất ngờ', borderCls: 'border-rose-400/60', titleCls: 'text-rose-300', badgeCls: 'bg-rose-500/20 text-rose-200' },
+            { key: 'game5', icon: '🖼️', title: 'Đuổi Hình Bắt Chữ', desc: 'Nhìn hình đoán ca dao tục ngữ & thành ngữ', borderCls: 'border-cyan-400/60', titleCls: 'text-cyan-300', badgeCls: 'bg-cyan-500/20 text-cyan-200' },
+            { key: 'game6', icon: '👑', title: 'Vua Tiếng Việt', desc: 'Ghép chữ cái, soi chính tả & hoàn thiện thành ngữ', borderCls: 'border-yellow-400/70', titleCls: 'text-yellow-300', badgeCls: 'bg-yellow-500/20 text-yellow-200' },
             ...customGames.map(cg => ({
               key: `custom:${cg.id}`,
               icon: cg.icon || '🎯',
               title: cg.title,
               desc: cg.rule || 'Trò chơi đặc biệt trên xe',
-              borderCls: 'border-purple-400/60 hover:border-purple-300',
+              borderCls: 'border-purple-400/60',
               titleCls: 'text-purple-300',
               badgeCls: 'bg-purple-500/20 text-purple-200'
             }))
           ];
 
           document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-            <div onclick="handleLobbyCardClick('${c.key}')" class="group tv-panel rounded-3xl p-5 border-2 ${c.borderCls} cursor-pointer hover:-translate-y-1.5 transition-all active:scale-95 flex flex-col justify-between gap-3">
+            <div onclick="handleLobbyCardClick('${c.key}')" class="group tv-panel rounded-3xl p-5 border-2 ${c.borderCls} ${isTvOnly ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1.5 active:scale-95'} transition-all flex flex-col justify-between gap-3">
               <div class="flex items-start justify-between gap-3">
-                <div class="text-4xl md:text-5xl bg-slate-950/80 w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center border border-slate-700 group-hover:scale-110 transition-transform">${c.icon}</div>
-                <span class="px-3 py-1 rounded-xl text-xs font-black ${c.badgeCls}">CHƠI NGAY ▶</span>
+                <div class="text-4xl md:text-5xl bg-slate-950/80 w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center border border-slate-700">${c.icon}</div>
+                <span class="px-3 py-1 rounded-xl text-xs font-black ${c.badgeCls}">${isTvOnly ? '📺 MÀN CHIẾU' : 'CHƠI NGAY ▶'}</span>
               </div>
               <div>
                 <h3 class="text-lg md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
@@ -3260,8 +3239,12 @@
           const el = document.getElementById('tv-game4');
           el.classList.remove('hidden');
           el.classList.add('flex');
+          const wheelCenterBtn = document.getElementById('tvWheelCenterBtn');
+          if (wheelCenterBtn) {
+            wheelCenterBtn.classList.toggle('pointer-events-none', isTvOnly);
+          }
           drawWheelCanvas(liveState.wheelAngle || 0);
-          document.getElementById('tvWheelResult').textContent = liveState.wheelResult || 'Bấm QUAY để thử vận may!';
+          document.getElementById('tvWheelResult').textContent = liveState.wheelResult || (isTvOnly ? 'Chờ bấm QUAY từ Điện thoại...' : 'Bấm QUAY để thử vận may!');
         } else if (g === 'game5') {
           const el = document.getElementById('tv-game5');
           el.classList.remove('hidden');
@@ -3322,7 +3305,7 @@
             cells += `<div class="w-9 h-9 md:w-11 md:h-11"></div>`;
           }
         }
-        return `<div onclick="remoteSelectCwRow(${rIdx})" class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl cursor-pointer ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
+        return `<div ${currentAppMode === 'solo' ? `onclick="remoteSelectCwRow(${rIdx})"` : ''} class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl ${currentAppMode === 'solo' ? 'cursor-pointer' : ''} ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
       }).join('');
 
       const activeRowObj = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
@@ -3678,6 +3661,9 @@
       const waitBanner = document.getElementById('rmWaitingNoticeBanner');
       const waitNoticeText = document.getElementById('rmWaitingNoticeText');
       const toStageBtn = document.getElementById('rmToStageSelectBtn');
+      const backToRulesBtn = document.getElementById('rmBackToRulesBtn');
+      const stageGridWrap = document.getElementById('rmStageGridWrap');
+      const stageSelectorGrid = document.getElementById('rmStageSelectorGrid');
       if (waitBanner) {
         const isPreGame = g !== 'lobby' && (liveState.isWaitingScreen || liveState.isSelectingStage);
         waitBanner.classList.toggle('hidden', !isPreGame);
@@ -3685,9 +3671,27 @@
           if (liveState.isWaitingScreen) {
             waitNoticeText.textContent = '📢 Bước 1: TV đang hiện màn hình giới thiệu luật chơi!';
             toStageBtn.classList.remove('hidden');
+            if (backToRulesBtn) backToRulesBtn.classList.add('hidden');
+            if (stageGridWrap) stageGridWrap.classList.add('hidden');
           } else {
-            waitNoticeText.textContent = '📋 Bước 2: TV đang hiện danh sách chọn câu hỏi!';
+            waitNoticeText.textContent = '📋 Bước 2: TV đang hiện danh sách chọn câu hỏi bí mật!';
             toStageBtn.classList.add('hidden');
+            if (backToRulesBtn) backToRulesBtn.classList.remove('hidden');
+            if (stageGridWrap && stageSelectorGrid) {
+              stageGridWrap.classList.remove('hidden');
+              const stageItems = getGameStageList(g);
+              const playedMap = liveState.playedStages || {};
+              stageSelectorGrid.innerHTML = stageItems.map((item, idx) => {
+                const isPlayed = !!playedMap[`${g}:${idx}`];
+                const numFormatted = String(item.num).padStart(2, '0');
+                return `
+                  <button onclick="remoteStartSelectedStage(${idx})" class="remote-btn p-2 rounded-xl border text-center flex flex-col items-center justify-center ${isPlayed ? 'bg-slate-900/70 border-slate-700 text-slate-400 opacity-60' : 'bg-slate-800 border-amber-400/60 text-white hover:bg-amber-400 hover:text-slate-950'}">
+                    <span class="font-black text-base">${numFormatted}</span>
+                    <span class="text-[10px] truncate w-full">${isPlayed ? '✓ Đã mở' : item.label}</span>
+                  </button>
+                `;
+              }).join('');
+            }
           }
         }
       }
