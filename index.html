@@ -119,8 +119,8 @@
 
       <div class="space-y-4 text-sm md:text-base">
         <div class="bg-emerald-950/60 border border-emerald-500/50 p-4 rounded-2xl">
-          <div class="font-black text-emerald-300 text-lg mb-1">✅ Đồng Bộ Cloud Thời Gian Thực Đã Bật Sẵn!</div>
-          <p class="text-slate-200 text-sm">Chỉ cần nhập <strong>Mã PIN Phòng</strong> giống nhau trên TV, Laptop và iPad. Mọi câu hỏi mới bạn thêm trong Admin Studio và thao tác điều khiển sẽ tự động lưu lên Cloud và đồng bộ sang mọi thiết bị tức thì.</p>
+          <div class="font-black text-emerald-300 text-lg mb-1">✅ Đồng Bộ Cloud Thời Gian Thực Đã Sẵn Sàng!</div>
+          <p class="text-slate-200 text-sm">Chỉ cần nhập <strong>Mã PIN Phòng</strong> giống nhau trên TV, Laptop và iPad. Hệ thống tự động kết nối qua <strong>Cloud Relay & Firebase</strong> để iPad điều khiển TV ngay lập tức mà không cần cấu hình phức tạp.</p>
         </div>
 
         <div class="bg-slate-900/95 border border-slate-700 p-4 rounded-2xl space-y-3">
@@ -130,8 +130,8 @@
               <input id="syncRoomPinInput" type="text" value="8888" class="w-full bg-slate-800 border border-amber-400/60 rounded-xl px-3 py-2.5 text-amber-300 font-black text-lg tracking-widest">
             </div>
             <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Firebase Realtime DB URL Riêng (Tùy chọn nếu tự host GitHub)</label>
-              <input id="syncFirebaseUrlInput" type="url" placeholder="Để trống để dùng Cloud tích hợp sẵn, hoặc dán URL .firebaseio.com" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-white font-medium text-xs">
+              <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Firebase Realtime DB URL Riêng (Tùy chọn nâng cao)</label>
+              <input id="syncFirebaseUrlInput" type="url" placeholder="Để trống để dùng Cloud mặc định tự động kết nối iPad ↔ TV" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-white font-medium text-xs">
             </div>
           </div>
           <div class="flex flex-wrap gap-2 pt-2">
@@ -1293,7 +1293,7 @@
     async function updateStorageQuotaDisplay() {
       const badge = document.getElementById('storageUsageBadge');
       if (!badge) return;
-      const isCloudOn = !!(window.__cloudBridge && window.__cloudBridge.ready) || !!syncConfig.firebaseUrl;
+      const isCloudOn = !!(window.__cloudBridge && window.__cloudBridge.ready) || !!syncConfig.firebaseUrl || !!publicRelayEnabled;
       try {
         if (navigator.storage && navigator.storage.estimate) {
           const est = await navigator.storage.estimate();
@@ -1906,6 +1906,17 @@
     let firebasePollTimer = null;
     let lastRemoteTimestamp = 0;
     let lastDbTimestamp = 0;
+    let lastSoundTimestamp = 0;
+    let publicRelayEnabled = false;
+    let isPushingLive = false;
+    let pendingLivePush = false;
+
+    const PUBLIC_CLOUD_RELAY_BASE = 'https://kvdb.io/A2vN8kP9xM4qR7tL3wZ6yB';
+
+    function getRelayChannelUrl(pin, channelType) {
+      const safePin = (pin || '8888').replace(/[^a-zA-Z0-9_-]/g, '');
+      return `${PUBLIC_CLOUD_RELAY_BASE}/tg_hub_${channelType}_${safePin}`;
+    }
 
     function updateCloudSyncStatusBadge(msg, ok = true) {
       const stTxt = document.getElementById('syncStatusText');
@@ -1931,7 +1942,7 @@
 
       let pushedOk = false;
 
-      // 1. Ưu tiên Firebase URL riêng nếu người dùng đã cấu hình (cho GitHub Pages)
+      // 1. Ưu tiên Firebase URL riêng nếu người dùng đã cấu hình
       if (syncConfig.firebaseUrl) {
         const cleanUrl = syncConfig.firebaseUrl.replace(/\/+$/, '');
         try {
@@ -1945,7 +1956,7 @@
             updateCloudSyncStatusBadge(`☁️ Đã lưu lên Firebase URL (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
           }
         } catch (e) {
-          console.warn('Firebase URL push error:', e);
+          console.warn('Firebase URL push error:', err);
         }
       }
 
@@ -1958,8 +1969,24 @@
         }
       }
 
-      if (!pushedOk && !syncConfig.firebaseUrl) {
-        updateCloudSyncStatusBadge(`⚠️ Đang lưu cục bộ trên máy (Phòng #${syncConfig.pin}) - Dán Firebase URL nếu chạy ngoài môi trường này`, false);
+      // 3. Fallback Cloud Relay tự động cho GitHub Pages / thiết bị độc lập (iPad ↔ TV)
+      if (!pushedOk) {
+        try {
+          const res = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ data: syncableDb, timestamp: dbTs, senderId: CLIENT_DEVICE_ID })
+          });
+          if (res.ok) {
+            pushedOk = true;
+            publicRelayEnabled = true;
+            updateCloudSyncStatusBadge(`☁️ Đã đồng bộ Cloud Cross-Device (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+          }
+        } catch (e) {}
+      }
+
+      if (!pushedOk) {
+        updateCloudSyncStatusBadge(`📡 Đang lưu cục bộ trên máy (Phòng #${syncConfig.pin})`, false);
       }
     }
 
@@ -1980,11 +2007,31 @@
           renderCurrentModeUI();
           updateCloudSyncStatusBadge(`☁️ Đã tải dữ liệu Cloud mới nhất (Phòng #${syncConfig.pin})`, true);
           if (notifyUser) showToast('✅ Đã tải toàn bộ bộ câu hỏi mới nhất từ Cloud!');
-        } else if (notifyUser) {
-          showToast('ℹ️ Phòng này chưa có dữ liệu mới trên Cloud, đang dùng dữ liệu hiện tại.');
+          return;
         }
-      } else if (notifyUser) {
-        showToast('⚠️ Vui lòng nhập Firebase Realtime DB URL trong mục Kết Nối Đồng Bộ để đồng bộ qua Internet!');
+      }
+      // Thử tải từ Cloud Relay tự động
+      try {
+        const res = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), { cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && remote.data) {
+            lastDbTimestamp = remote.timestamp || Date.now();
+            dbData = mergeWithDefaultDb(remote.data);
+            await idbSet(STORE_STATE, 'main_data', dbData);
+            saveTextBackupToLocal(dbData);
+            liveState.team1Name = dbData.team1Name;
+            liveState.team2Name = dbData.team2Name;
+            renderCurrentModeUI();
+            updateCloudSyncStatusBadge(`☁️ Đã tải dữ liệu Cloud (Phòng #${syncConfig.pin})`, true);
+            if (notifyUser) showToast('✅ Đã tải toàn bộ bộ câu hỏi mới nhất từ Cloud!');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      if (notifyUser) {
+        showToast('ℹ️ Phòng này chưa có dữ liệu mới trên Cloud, đang dùng dữ liệu hiện tại.');
       }
     }
 
@@ -2008,6 +2055,50 @@
       } catch (e) {
         if (notifyUser) showToast('⚠️ Không thể đọc dữ liệu từ Firebase URL này!');
       }
+    }
+
+    function startPublicCloudRelayPolling() {
+      if (firebasePollTimer) clearInterval(firebasePollTimer);
+      publicRelayEnabled = true;
+      updateCloudSyncStatusBadge(`☁️ Đã kết nối Cloud iPad ↔ TV (Phòng #${syncConfig.pin})`, true);
+
+      const pollOnce = async () => {
+        try {
+          const liveRes = await fetch(getRelayChannelUrl(syncConfig.pin, 'live'), { cache: 'no-store' });
+          if (liveRes.ok) {
+            const payload = await liveRes.json();
+            if (payload && payload.senderId !== CLIENT_DEVICE_ID) {
+              if (payload.timestamp && payload.timestamp > lastRemoteTimestamp && payload.state) {
+                lastRemoteTimestamp = payload.timestamp;
+                applyIncomingLiveState(payload.state);
+                await persistScoresToStorage();
+              }
+              if (payload.soundFx && payload.soundTs && payload.soundTs > lastSoundTimestamp) {
+                lastSoundTimestamp = payload.soundTs;
+                playSoundByKey(payload.soundFx);
+              }
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const dbRes = await fetch(getRelayChannelUrl(syncConfig.pin, 'db'), { cache: 'no-store' });
+          if (dbRes.ok) {
+            const dbPayload = await dbRes.json();
+            if (dbPayload && dbPayload.data && dbPayload.timestamp > lastDbTimestamp && dbPayload.senderId !== CLIENT_DEVICE_ID) {
+              lastDbTimestamp = dbPayload.timestamp;
+              dbData = mergeWithDefaultDb(dbPayload.data);
+              await idbSet(STORE_STATE, 'main_data', dbData);
+              saveTextBackupToLocal(dbData);
+              renderCurrentModeUI();
+              showToast('☁️ Đã cập nhật bộ câu hỏi mới từ thiết bị khác!');
+            }
+          }
+        } catch (e) {}
+      };
+
+      pollOnce();
+      firebasePollTimer = setInterval(pollOnce, 650);
     }
 
     async function initSyncEngine() {
@@ -2065,7 +2156,7 @@
               }
             }
           } catch (e) {}
-        }, 900);
+        }, 700);
         return;
       }
 
@@ -2103,14 +2194,45 @@
         }
       }
 
-      updateCloudSyncStatusBadge(`📡 Đồng bộ cùng máy (Phòng #${syncConfig.pin}) - Dán Firebase URL nếu dùng trên GitHub`, false);
+      // 4. Fallback Cloud Relay tự động cho GitHub Pages / thiết bị độc lập (iPad ↔ TV)
+      startPublicCloudRelayPolling();
+      updateStorageQuotaDisplay();
     }
 
     window.addEventListener('cloud-bridge-loaded', () => {
       initSyncEngine();
     });
 
-    function broadcastStateUpdate() {
+    async function pushLiveToPublicRelay(stateSnapshot, ts, soundFx = null) {
+      if (isPushingLive) {
+        pendingLivePush = true;
+        return;
+      }
+      isPushingLive = true;
+      try {
+        const bodyObj = {
+          state: stateSnapshot,
+          timestamp: ts,
+          senderId: CLIENT_DEVICE_ID
+        };
+        if (soundFx) {
+          bodyObj.soundFx = soundFx;
+          bodyObj.soundTs = ts;
+        }
+        await fetch(getRelayChannelUrl(syncConfig.pin, 'live'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj)
+        });
+      } catch (e) {}
+      isPushingLive = false;
+      if (pendingLivePush) {
+        pendingLivePush = false;
+        pushLiveToPublicRelay(liveState, Date.now());
+      }
+    }
+
+    function broadcastStateUpdate(soundFx = null) {
       const now = Date.now();
       lastRemoteTimestamp = now;
       if (bcChannel) {
@@ -2125,11 +2247,16 @@
         }).catch(() => {});
       } else if (window.__cloudBridge && window.__cloudBridge.ready) {
         window.__cloudBridge.pushLive(syncConfig.pin, liveState, now, CLIENT_DEVICE_ID);
+      } else {
+        pushLiveToPublicRelay(liveState, now, soundFx);
       }
     }
 
     function broadcastSoundEffect(fx) {
       if (bcChannel) bcChannel.postMessage({ type: 'SOUND_FX', fx });
+      if (!syncConfig.firebaseUrl && !(window.__cloudBridge && window.__cloudBridge.ready)) {
+        pushLiveToPublicRelay(liveState, Date.now(), fx);
+      }
     }
 
     async function pushFullStateToSync() {
