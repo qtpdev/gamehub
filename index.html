@@ -2022,6 +2022,18 @@
       } catch (e) {}
     }
 
+    function filterDuplicateBuiltInCustomGames(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(g => {
+        const norm = (g && g.title ? g.title : '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+        return !norm.includes('nghe nhac hieu');
+      });
+    }
+
     async function adminResetSavedScores() {
       liveState.scores = { 1: 0, 2: 0 };
       liveState.playedStages = {};
@@ -2047,7 +2059,7 @@
         dhbcItems: Array.isArray(rawSaved.dhbcItems) && rawSaved.dhbcItems.length ? rawSaved.dhbcItems : base.dhbcItems,
         vuaTiengVietItems: Array.isArray(rawSaved.vuaTiengVietItems) && rawSaved.vuaTiengVietItems.length ? rawSaved.vuaTiengVietItems : base.vuaTiengVietItems,
         musicItems: Array.isArray(rawSaved.musicItems) && rawSaved.musicItems.length ? rawSaved.musicItems : base.musicItems,
-        customGames: Array.isArray(rawSaved.customGames) ? rawSaved.customGames : base.customGames
+        customGames: filterDuplicateBuiltInCustomGames(Array.isArray(rawSaved.customGames) ? rawSaved.customGames : base.customGames)
       };
     }
 
@@ -2145,10 +2157,14 @@
       }
 
       if (loadedData) {
+        const prevCustomCount = Array.isArray(loadedData.customGames) ? loadedData.customGames.length : 0;
         dbData = mergeWithDefaultDb(loadedData);
         try {
           await idbSet(STORE_STATE, 'main_data', dbData);
         } catch (e) {}
+        if (dbData.customGames.length !== prevCustomCount) {
+          saveTextBackupToLocal(dbData);
+        }
       } else {
         dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
       }
@@ -2347,9 +2363,13 @@
         const payload = await res.json();
         if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp || notifyUser)) {
           lastDbTimestamp = payload.timestamp || Date.now();
+          const prevCustomCount = Array.isArray(payload.data.customGames) ? payload.data.customGames.length : 0;
           dbData = mergeWithDefaultDb(payload.data);
           await idbSet(STORE_STATE, 'main_data', dbData);
           saveTextBackupToLocal(dbData);
+          if (dbData.customGames.length !== prevCustomCount) {
+            await pushDbDataToAllChannels();
+          }
           liveState.team1Name = dbData.team1Name;
           liveState.team2Name = dbData.team2Name;
           renderCurrentModeUI();
