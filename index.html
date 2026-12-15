@@ -1035,26 +1035,68 @@
 
       <!-- TAB 3: ADMIN ZOOM ẢNH -->
       <div id="admPanel-zm" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-slate-900/95 p-4 rounded-2xl border border-slate-700 space-y-3">
-          <h3 class="font-black text-base text-amber-300">➕ Thêm Ảnh Zoom Mới</h3>
-          <input id="admZmAnswer" type="text" placeholder="Tên đáp án (VD: Cầu Rồng Đà Nẵng)" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold text-sm">
-          <input id="admZmHint" type="text" placeholder="Câu gợi ý cho khách..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
-          <input id="admZmFile" type="file" accept="image/*" class="w-full bg-slate-800 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-slate-200">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-slate-300">Tâm Zoom X (%)</label>
-              <input id="admZmOriginX" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold text-sm">
+        <div class="lg:col-span-5 bg-slate-900/95 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="admZmFormHeading" class="font-black text-base text-emerald-300">🔍 Thêm / Chỉnh Sửa Ảnh Zoom</h3>
+            <button id="admZmCancelEditBtn" onclick="admCancelEditZoomItem()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2.5 py-1 rounded-lg text-xs">Hủy Sửa</button>
+          </div>
+          <input id="admZmEditIdx" type="hidden" value="">
+
+          <!-- KHU VỰC UPLOAD / KÉO THẢ & XEM TRƯỚC ẢNH -->
+          <div id="admZmDropZone" onclick="document.getElementById('admZmFile').click()"
+            ondragover="event.preventDefault(); this.classList.add('border-amber-400', 'bg-slate-800/90')"
+            ondragleave="this.classList.remove('border-amber-400', 'bg-slate-800/90')"
+            ondrop="admHandleZoomDrop(event)"
+            class="relative group cursor-pointer border-2 border-dashed border-emerald-400/60 hover:border-amber-400 bg-slate-950/90 rounded-2xl p-3 text-center transition flex flex-col items-center justify-center min-h-[175px] overflow-hidden">
+            <div id="admZmPlaceholder" class="flex flex-col items-center gap-1.5 py-3">
+              <div class="text-4xl">🖼️⬆️</div>
+              <div class="font-black text-sm text-emerald-300">Chạm để chọn ảnh hoặc Kéo thả ảnh vào đây</div>
+              <div class="text-[11px] text-slate-400">Hỗ trợ JPG, PNG, WEBP (Tự động nén nét để đồng bộ Cloud)</div>
             </div>
-            <div>
-              <label class="block text-xs text-slate-300">Tâm Zoom Y (%)</label>
-              <input id="admZmOriginY" type="number" value="50" min="5" max="95" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-white font-bold text-sm">
+            <div id="admZmPreviewWrap" class="hidden relative w-full h-44 rounded-xl overflow-hidden bg-slate-900 border border-slate-700" onclick="admPickZoomOriginOnPreview(event)">
+              <img id="admZmPreviewImg" src="" alt="Preview" class="w-full h-full object-contain select-none">
+              <div id="admZmCrosshair" style="left: 50%; top: 50%;" class="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full border-2 border-amber-400 bg-rose-500/40 shadow-[0_0_12px_rgba(251,191,36,0.9)] pointer-events-none flex items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+              </div>
+              <div class="absolute bottom-1.5 left-1.5 right-1.5 bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2 py-1 rounded-lg pointer-events-none">
+                🎯 Chạm trực tiếp lên điểm bất kỳ trên ảnh để đặt tâm Zoom!
+              </div>
             </div>
           </div>
-          <button onclick="admAddZoomItem()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">💾 Lưu Ảnh & Đẩy Cloud</button>
+
+          <div class="flex gap-2">
+            <label class="cursor-pointer bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-extrabold px-3 py-2 rounded-xl text-xs shrink-0 flex items-center gap-1">
+              <span>📁 Chọn File Ảnh</span>
+              <input id="admZmFile" type="file" accept="image/*" onchange="admHandleZoomFileSelect(event)" class="hidden">
+            </label>
+            <input id="admZmImageUrl" type="url" oninput="admHandleZoomUrlInput(this.value)" placeholder="Hoặc dán link ảnh (https://...) tại đây" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-sky-200 outline-none">
+          </div>
+
+          <input id="admZmAnswer" type="text" placeholder="Tên đáp án (VD: Cầu Rồng Đà Nẵng)" class="w-full bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-white font-black uppercase text-sm outline-none">
+          <input id="admZmHint" type="text" placeholder="Câu gợi ý cho khách..." class="w-full bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-white text-sm outline-none">
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Tâm Zoom X (%)</label>
+              <input id="admZmOriginX" type="number" value="50" min="5" max="95" oninput="admSyncCrosshairFromInputs()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-amber-300 font-black text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Tâm Zoom Y (%)</label>
+              <input id="admZmOriginY" type="number" value="50" min="5" max="95" oninput="admSyncCrosshairFromInputs()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5 text-amber-300 font-black text-sm">
+            </div>
+          </div>
+
+          <button id="admZmSubmitBtn" onclick="admSaveZoomItem()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg">
+            💾 Lưu Ảnh & Đồng Bộ Cloud
+          </button>
         </div>
-        <div class="lg:col-span-7 bg-slate-900/95 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
-          <h3 class="font-black text-base text-sky-300 mb-3">📋 Danh Sách Ảnh Trong Kho (<span id="admZmCount">0</span> ảnh)</h3>
-          <div id="admZmList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div class="lg:col-span-7 bg-slate-900/95 p-4 rounded-2xl border border-slate-700 max-h-[600px] overflow-y-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-black text-base text-sky-300">📋 Kho Ảnh Zoom Đã Lưu (<span id="admZmCount">0</span> ảnh)</h3>
+            <span class="text-xs text-slate-400">Bấm "Sửa" để đổi ảnh hoặc chỉnh tâm Zoom</span>
+          </div>
+          <div id="admZmList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </div>
       </div>
 
@@ -3907,14 +3949,25 @@
       document.getElementById('admZmCount').textContent = dbData.zoomItems.length;
       const zmHtml = await Promise.all(dbData.zoomItems.map(async (z, idx) => {
         const src = await resolveImageSrc(z.img);
+        const ox = z.originX || 50;
+        const oy = z.originY || 50;
         return `
-          <div class="bg-slate-800 border border-slate-700 p-2.5 rounded-xl flex items-center gap-3">
-            <img src="${src}" alt="Zoom" class="w-14 h-14 rounded-lg object-cover bg-slate-950 shrink-0">
-            <div class="flex-1 min-w-0">
-              <div class="font-black text-amber-300 text-xs truncate">${z.answer}</div>
-              <div class="text-xs text-slate-300 truncate">${z.hint}</div>
+          <div class="bg-slate-800/95 border border-slate-700 hover:border-emerald-400/50 rounded-2xl overflow-hidden flex flex-col shadow-md transition">
+            <div class="relative w-full h-36 bg-slate-950 flex items-center justify-center overflow-hidden border-b border-slate-700">
+              <img src="${src}" alt="${z.answer}" class="w-full h-full object-contain">
+              <span class="absolute top-2 left-2 bg-slate-950/90 text-amber-300 font-black text-[11px] px-2 py-0.5 rounded-lg border border-amber-400/40">#${idx + 1}</span>
+              <span class="absolute bottom-2 right-2 bg-slate-950/90 text-emerald-300 font-bold text-[10px] px-2 py-0.5 rounded-lg border border-slate-700">🎯 Tâm: ${ox}%, ${oy}%</span>
             </div>
-            <button onclick="admDeleteZm(${idx})" class="bg-rose-600/80 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-black text-amber-300 text-sm truncate">${z.answer}</div>
+                <div class="text-xs text-slate-300 line-clamp-2 mt-0.5">${z.hint}</div>
+              </div>
+              <div class="flex items-center gap-2 pt-1 border-t border-slate-700/80">
+                <button onclick="admStartEditZoomItem(${idx})" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-1.5 rounded-xl text-xs">✏️ Sửa Ảnh / Tâm</button>
+                <button onclick="admDeleteZm(${idx})" class="bg-rose-600/85 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">Xóa</button>
+              </div>
+            </div>
           </div>
         `;
       }));
@@ -4222,32 +4275,179 @@
       renderAdminStudio();
     }
 
-    async function admAddZoomItem() {
+    let admZmPendingFile = null;
+
+    function admSetZoomPreview(src) {
+      const ph = document.getElementById('admZmPlaceholder');
+      const wrap = document.getElementById('admZmPreviewWrap');
+      const img = document.getElementById('admZmPreviewImg');
+      if (!ph || !wrap || !img) return;
+      if (src) {
+        img.src = src;
+        ph.classList.add('hidden');
+        wrap.classList.remove('hidden');
+        admSyncCrosshairFromInputs();
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function admSyncCrosshairFromInputs() {
+      const x = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
+      const y = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
+      const cross = document.getElementById('admZmCrosshair');
+      if (cross) {
+        cross.style.left = `${x}%`;
+        cross.style.top = `${y}%`;
+      }
+    }
+
+    function admPickZoomOriginOnPreview(event) {
+      event.stopPropagation();
+      const wrap = document.getElementById('admZmPreviewWrap');
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const x = Math.min(95, Math.max(5, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const y = Math.min(95, Math.max(5, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      document.getElementById('admZmOriginX').value = x;
+      document.getElementById('admZmOriginY').value = y;
+      admSyncCrosshairFromInputs();
+      showToast(`🎯 Đã đặt tâm Zoom tại X: ${x}%, Y: ${y}%`);
+    }
+
+    function admHandleZoomFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      admZmPendingFile = file;
+      const urlInp = document.getElementById('admZmImageUrl');
+      if (urlInp) urlInp.value = '';
+      const previewUrl = URL.createObjectURL(file);
+      admSetZoomPreview(previewUrl);
+    }
+
+    function admHandleZoomDrop(event) {
+      event.preventDefault();
+      const zone = document.getElementById('admZmDropZone');
+      if (zone) zone.classList.remove('border-amber-400', 'bg-slate-800/90');
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) {
+        return showToast('⚠️ Vui lòng kéo thả file hình ảnh hợp lệ!');
+      }
+      admZmPendingFile = file;
+      const urlInp = document.getElementById('admZmImageUrl');
+      if (urlInp) urlInp.value = '';
+      const previewUrl = URL.createObjectURL(file);
+      admSetZoomPreview(previewUrl);
+    }
+
+    function admHandleZoomUrlInput(val) {
+      const clean = (val || '').trim();
+      if (clean) {
+        admZmPendingFile = null;
+        const fileInp = document.getElementById('admZmFile');
+        if (fileInp) fileInp.value = '';
+        admSetZoomPreview(clean);
+      } else if (!admZmPendingFile && document.getElementById('admZmEditIdx')?.value === '') {
+        admSetZoomPreview('');
+      }
+    }
+
+    async function admStartEditZoomItem(idx) {
+      const item = dbData.zoomItems[idx];
+      if (!item) return;
+      admZmPendingFile = null;
+      document.getElementById('admZmEditIdx').value = String(idx);
+      document.getElementById('admZmAnswer').value = item.answer || '';
+      document.getElementById('admZmHint').value = item.hint || '';
+      document.getElementById('admZmOriginX').value = item.originX || 50;
+      document.getElementById('admZmOriginY').value = item.originY || 50;
+      document.getElementById('admZmFile').value = '';
+      document.getElementById('admZmImageUrl').value = (item.img && item.img.startsWith('http')) ? item.img : '';
+
+      document.getElementById('admZmFormHeading').textContent = `✏️ Sửa Ảnh Zoom #${idx + 1}`;
+      document.getElementById('admZmSubmitBtn').textContent = '💾 Cập Nhật Ảnh & Đồng Bộ Cloud';
+      document.getElementById('admZmSubmitBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
+      document.getElementById('admZmCancelEditBtn').classList.remove('hidden');
+
+      const resolved = await resolveImageSrc(item.img);
+      admSetZoomPreview(resolved);
+    }
+
+    function admCancelEditZoomItem() {
+      admZmPendingFile = null;
+      document.getElementById('admZmEditIdx').value = '';
+      document.getElementById('admZmAnswer').value = '';
+      document.getElementById('admZmHint').value = '';
+      document.getElementById('admZmOriginX').value = 50;
+      document.getElementById('admZmOriginY').value = 50;
+      document.getElementById('admZmFile').value = '';
+      document.getElementById('admZmImageUrl').value = '';
+      document.getElementById('admZmFormHeading').textContent = '🔍 Thêm / Chỉnh Sửa Ảnh Zoom';
+      document.getElementById('admZmSubmitBtn').textContent = '💾 Lưu Ảnh & Đồng Bộ Cloud';
+      document.getElementById('admZmSubmitBtn').className = 'w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
+      document.getElementById('admZmCancelEditBtn').classList.add('hidden');
+      admSetZoomPreview('');
+    }
+
+    async function admSaveZoomItem() {
+      const editIdxRaw = document.getElementById('admZmEditIdx').value.trim();
       const answer = document.getElementById('admZmAnswer').value.trim().toUpperCase();
       const hint = document.getElementById('admZmHint').value.trim();
-      const fileInput = document.getElementById('admZmFile');
+      const urlVal = document.getElementById('admZmImageUrl').value.trim();
       const originX = parseInt(document.getElementById('admZmOriginX').value, 10) || 50;
       const originY = parseInt(document.getElementById('admZmOriginY').value, 10) || 50;
 
-      if (!answer || !hint || !fileInput.files.length) return showToast('⚠️ Nhập đáp án, gợi ý và chọn file ảnh!');
-      const file = fileInput.files[0];
-      const imgKey = 'zm-blob-' + Date.now();
-      await idbSet(STORE_IMAGES, imgKey, file);
+      if (!answer || !hint) return showToast('⚠️ Vui lòng nhập đầy đủ Đáp án và Câu gợi ý!');
 
-      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, img: imgKey });
+      let newImgRef = '';
+      if (admZmPendingFile) {
+        const imgKey = 'zm-blob-' + Date.now();
+        await idbSet(STORE_IMAGES, imgKey, admZmPendingFile);
+        newImgRef = imgKey;
+      } else if (urlVal) {
+        newImgRef = urlVal;
+      }
+
+      if (editIdxRaw !== '') {
+        const idx = parseInt(editIdxRaw, 10);
+        const existing = dbData.zoomItems[idx];
+        if (existing) {
+          if (newImgRef && existing.img && existing.img.startsWith('zm-blob-')) {
+            await idbDelete(STORE_IMAGES, existing.img);
+          }
+          dbData.zoomItems[idx] = {
+            ...existing,
+            answer,
+            hint,
+            originX,
+            originY,
+            img: newImgRef || existing.img
+          };
+          await saveAllDataToIDB();
+          admCancelEditZoomItem();
+          renderAdminStudio();
+          showToast(`✅ Đã cập nhật & đồng bộ Cloud Ảnh #${idx + 1}!`);
+          return;
+        }
+      }
+
+      if (!newImgRef) return showToast('⚠️ Vui lòng chọn file ảnh, kéo thả ảnh hoặc dán link ảnh!');
+
+      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, img: newImgRef });
       await saveAllDataToIDB();
-      document.getElementById('admZmAnswer').value = '';
-      document.getElementById('admZmHint').value = '';
-      fileInput.value = '';
+      admCancelEditZoomItem();
       renderAdminStudio();
-      showToast('✅ Đã lưu ảnh & đồng bộ lên Cloud!');
+      showToast('✅ Đã lưu ảnh mới & đồng bộ lên Cloud!');
     }
 
     async function admDeleteZm(idx) {
-      if (dbData.zoomItems.length <= 1) return;
+      if (dbData.zoomItems.length <= 1) return showToast('⚠️ Cần giữ lại ít nhất 1 ảnh trong kho!');
       const item = dbData.zoomItems[idx];
       if (item.img && item.img.startsWith('zm-blob-')) await idbDelete(STORE_IMAGES, item.img);
       dbData.zoomItems.splice(idx, 1);
+      admCancelEditZoomItem();
       await saveAllDataToIDB();
       renderAdminStudio();
     }
