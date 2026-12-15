@@ -589,10 +589,13 @@
           <audio id="tvMusicAudioEl" preload="auto" class="hidden"></audio>
 
           <!-- KHUNG NHÚNG YOUTUBE / TIKTOK CHE TIÊU ĐỀ KHI CHƯA MỞ ĐÁP ÁN -->
-          <div id="tvMusicEmbedWrap" class="hidden relative w-full max-w-md h-20 rounded-2xl overflow-hidden border border-pink-500/40 bg-slate-900">
-            <iframe id="tvMusicIframe" src="" allow="autoplay; encrypted-media" class="w-full h-64 -mt-20 pointer-events-none"></iframe>
-            <div id="tvMusicEmbedShield" class="absolute inset-0 bg-slate-950/95 flex items-center justify-center gap-2 text-pink-300 font-black text-sm">
+          <div id="tvMusicEmbedWrap" class="hidden relative w-full max-w-md h-24 rounded-2xl overflow-hidden border border-pink-500/40 bg-slate-900">
+            <iframe id="tvMusicIframe" src="" allow="autoplay; encrypted-media; fullscreen" class="w-full h-72 -mt-20"></iframe>
+            <div id="tvMusicEmbedShield" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center gap-1 px-3 text-pink-300 font-black text-xs md:text-sm">
               <span>🎧 Đang phát âm thanh từ YouTube / TikTok (Đã ẩn tiêu đề tránh lộ đáp án)</span>
+              <button id="tvMusicUnblockBtn" onclick="forceUnblockTvMedia()" class="hidden mt-1 bg-pink-500 hover:bg-pink-400 text-white px-3 py-1 rounded-lg text-xs shadow">
+                🔊 Bấm vào đây nếu trình duyệt TV chặn tự phát
+              </button>
             </div>
           </div>
 
@@ -3314,6 +3317,7 @@
     let synthMelodyTimer = null;
     let currentLoadedTvMusicKey = '';
     let lastHandledMusicRestartNonce = 0;
+    const resolvedTikTokAudioCache = {};
 
     function parseMediaSourceInfo(url) {
       const clean = (url || '').trim();
@@ -3326,21 +3330,46 @@
       if (ytMatch && ytMatch[1]) {
         return { type: 'youtube', videoId: ytMatch[1] };
       }
-      // TikTok
-      const ttMatch = clean.match(/tiktok\.com\/.*\/video\/(\d+)/);
+      // TikTok (mọi định dạng: tiktok.com/@.../video/ID, vt.tiktok.com/..., vm.tiktok.com/..., m.tiktok.com/...)
+      const ttMatch = clean.match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/);
       if (ttMatch && ttMatch[1]) {
-        return { type: 'tiktok', videoId: ttMatch[1] };
+        return { type: 'tiktok', videoId: ttMatch[1], rawUrl: clean };
       }
       if (clean.includes('tiktok.com')) {
-        return { type: 'tiktok_link', embedUrl: clean };
+        return { type: 'tiktok', videoId: '', rawUrl: clean };
       }
       return { type: 'audio', embedUrl: clean };
     }
 
-    function stopSynthMelody() {
-      if (synthMelodyTimer) {
-        clearInterval(synthMelodyTimer);
-        synthMelodyTimer = null;
+    async function resolveTikTokAudioStream(rawUrl) {
+      if (!rawUrl) return null;
+      if (resolvedTikTokAudioCache[rawUrl]) return resolvedTikTokAudioCache[rawUrl];
+      try {
+        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(rawUrl)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.code === 0 && json.data) {
+            const audioUrl = json.data.music || (json.data.music_info && json.data.music_info.play) || json.data.play || '';
+            const videoId = json.data.id || '';
+            const result = { audioUrl, videoId };
+            resolvedTikTokAudioCache[rawUrl] = result;
+            return result;
+          }
+        }
+      } catch (e) {
+        console.warn('TikTok audio resolver fallback:', e);
+      }
+      return null;
+    }
+
+    function forceUnblockTvMedia() {
+      const shield = document.getElementById('tvMusicEmbedShield');
+      const btn = document.getElementById('tvMusicUnblockBtn');
+      if (shield) shield.classList.add('pointer-events-none', 'bg-slate-950/75');
+      if (btn) btn.classList.add('hidden');
+      const audioEl = document.getElementById('tvMusicAudioEl');
+      if (audioEl && audioEl.src) {
+        audioEl.play().catch(() => {});
       }
     }
 
@@ -4117,18 +4146,64 @@
 
       if (parsed.type === 'youtube' || parsed.type === 'tiktok') {
         stopSynthMelody();
+
+        // Nếu là link TikTok (cả link rút gọn vt.tiktok.com lẫn link đầy đủ), ưu tiên lấy luồng âm thanh MP3 trực tiếp
+        if (parsed.type === 'tiktok') {
+          const ttResolved = await resolveTikTokAudioStream(parsed.rawUrl);
+          if (ttResolved && ttResolved.audioUrl) {
+            if (embedWrap) embedWrap.classList.add('hidden');
+            if (iframeEl && iframeEl.src) iframeEl.src = '';
+            if (audioEl) {
+              if (currentLoadedTvMusicKey !== trackKey) {
+                currentLoadedTvMusicKey = trackKey;
+                audioEl.src = ttResolved.audioUrl;
+                audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
+              } else if (needRestart) {
+                audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
+              }
+              if (isPlaying) {
+                audioEl.play().catch(() => {
+                  if (statusEl) statusEl.textContent = '🔇 Hãy chạm vào màn hình TV 1 lần để trình duyệt cho phép phát âm thanh!';
+                });
+              } else {
+                audioEl.pause();
+              }
+            }
+            document.getElementById('tvMusicHint').textContent = `💡 Gợi ý: ${item.hint || 'Lắng nghe giai điệu quen thuộc!'}`;
+            const ansBox = document.getElementById('tvMusicAnswerBox');
+            if (liveState.musicRevealed) {
+              ansBox.textContent = `🎵 ĐÁP ÁN: ${item.answer}`;
+              ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-2xl md:text-4xl tracking-wider bg-gradient-to-r from-pink-500 via-amber-400 to-yellow-300 text-slate-950 shadow-xl';
+            } else {
+              ansBox.textContent = '🎵 ĐÁP ÁN: ? ? ? ? ? ? ?';
+              ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer';
+            }
+            return;
+          }
+          if (ttResolved && ttResolved.videoId && !parsed.videoId) {
+            parsed.videoId = ttResolved.videoId;
+          }
+        }
+
         if (audioEl) { try { audioEl.pause(); } catch (e) {} }
         if (embedWrap) embedWrap.classList.remove('hidden');
-        if (embedShield) embedShield.classList.toggle('hidden', !!liveState.musicRevealed);
+        if (embedShield) {
+          embedShield.classList.toggle('hidden', !!liveState.musicRevealed);
+          embedShield.classList.remove('pointer-events-none');
+        }
+        const unblockBtn = document.getElementById('tvMusicUnblockBtn');
 
         if (isPlaying) {
           const startSec = Math.max(0, parseInt(item.startSec, 10) || 0);
           const targetSrc = parsed.type === 'youtube'
             ? `https://www.youtube.com/embed/${parsed.videoId}?autoplay=1&start=${startSec}&controls=0&rel=0`
-            : `https://www.tiktok.com/embed/v2/${parsed.videoId}`;
-          if (iframeEl && (currentLoadedTvMusicKey !== trackKey || needRestart || !iframeEl.src)) {
+            : (parsed.videoId ? `https://www.tiktok.com/player/v1/${parsed.videoId}?autoplay=1&controls=0&description=0&music_info=0` : '');
+          if (targetSrc && iframeEl && (currentLoadedTvMusicKey !== trackKey || needRestart || !iframeEl.src)) {
             currentLoadedTvMusicKey = trackKey;
             iframeEl.src = targetSrc;
+            if (unblockBtn && parsed.type === 'tiktok') unblockBtn.classList.remove('hidden');
+          } else if (!targetSrc && statusEl) {
+            statusEl.textContent = '⚠️ Không thể tải luồng TikTok này — Hãy thử dán link TikTok đầy đủ hoặc tải file MP3 lên!';
           }
         } else {
           if (iframeEl && iframeEl.src) {
