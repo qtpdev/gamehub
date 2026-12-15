@@ -67,6 +67,19 @@
       animation: urgentPulse 0.8s infinite;
     }
 
+    @keyframes eqDance {
+      0%, 100% { transform: scaleY(0.22); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqDance 0.65s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.25);
+    }
+
     body.mode-tv {
       overflow: hidden;
     }
@@ -532,6 +545,65 @@
       </div>
     </div>
 
+    <!-- TV GAME 7: NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH -->
+    <div id="tv-game7" class="hidden max-w-6xl mx-auto w-full flex-col pt-1">
+      <div id="tvMusicCard" class="tv-panel rounded-3xl p-5 md:p-7 border-2 border-pink-400/60 flex flex-col items-center text-center gap-4 shadow-2xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="tvMusicCounter" class="bg-pink-500 text-white font-black px-3.5 py-1.5 rounded-xl text-sm md:text-lg">Bản nhạc 1/6</span>
+            <span id="tvMusicSourceBadge" class="bg-pink-500/20 text-pink-300 border border-pink-400/50 font-black px-3 py-1.5 rounded-xl text-xs md:text-base">🎵 NHẠC HIỆU TRUYỀN HÌNH</span>
+          </div>
+          <span id="tvMusicTimer" class="bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg">⏱️ 25s</span>
+        </div>
+
+        <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
+          <div id="tvMusicProgress" class="h-full bg-gradient-to-r from-pink-500 to-amber-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+        </div>
+
+        <!-- SÓNG NHẠC & TRÌNH PHÁT ẨN HÌNH (CHỈ PHÁT TIẾNG ĐỂ KHÔNG LỘ TÊN VIDEO) -->
+        <div class="w-full bg-slate-950/90 border-2 border-pink-400/40 rounded-3xl p-5 md:p-7 flex flex-col items-center justify-center gap-4 relative overflow-hidden">
+          <div class="flex items-center gap-3">
+            <div id="tvMusicDisc" class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-tr from-slate-900 via-pink-950 to-slate-800 border-4 border-pink-400 flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(236,72,153,0.45)]">
+              💿
+            </div>
+            <div id="tvMusicEqBox" class="eq-paused flex items-end gap-1.5 h-16 md:h-20 px-4 py-2 bg-slate-900/90 rounded-2xl border border-pink-500/30">
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-pink-500 rounded-full" style="animation-delay: 0.05s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-amber-400 rounded-full" style="animation-delay: 0.22s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-sky-400 rounded-full" style="animation-delay: 0.12s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-emerald-400 rounded-full" style="animation-delay: 0.35s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-purple-400 rounded-full" style="animation-delay: 0.18s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-pink-400 rounded-full" style="animation-delay: 0.42s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-amber-300 rounded-full" style="animation-delay: 0.28s"></div>
+              <div class="eq-bar w-2.5 md:w-3 h-full bg-cyan-400 rounded-full" style="animation-delay: 0.15s"></div>
+            </div>
+          </div>
+
+          <div id="tvMusicStatusLabel" class="text-lg md:text-2xl font-black text-pink-200">
+            ⏸️ Đang tạm dừng nhạc hiệu — Chờ MC bấm phát nhạc!
+          </div>
+
+          <!-- TRÌNH PHÁT AUDIO FILE TRỰC TIẾP -->
+          <audio id="tvMusicAudioEl" preload="auto" class="hidden"></audio>
+
+          <!-- KHUNG NHÚNG YOUTUBE / TIKTOK CHE TIÊU ĐỀ KHI CHƯA MỞ ĐÁP ÁN -->
+          <div id="tvMusicEmbedWrap" class="hidden relative w-full max-w-md h-20 rounded-2xl overflow-hidden border border-pink-500/40 bg-slate-900">
+            <iframe id="tvMusicIframe" src="" allow="autoplay; encrypted-media" class="w-full h-64 -mt-20 pointer-events-none"></iframe>
+            <div id="tvMusicEmbedShield" class="absolute inset-0 bg-slate-950/95 flex items-center justify-center gap-2 text-pink-300 font-black text-sm">
+              <span>🎧 Đang phát âm thanh từ YouTube / TikTok (Đã ẩn tiêu đề tránh lộ đáp án)</span>
+            </div>
+          </div>
+
+          <div id="tvMusicHint" class="text-sm md:text-lg font-bold text-sky-300 bg-sky-950/60 border border-sky-400/30 px-4 py-1.5 rounded-xl">
+            💡 Gợi ý: Lắng nghe giai điệu quen thuộc trên sóng truyền hình!
+          </div>
+        </div>
+
+        <div id="tvMusicAnswerBox" onclick="if(currentAppMode==='solo') remoteRevealMusic()" class="w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700">
+          🎵 ĐÁP ÁN: ? ? ? ? ? ? ?
+        </div>
+      </div>
+    </div>
+
     <!-- TV CUSTOM GAME -->
     <div id="tv-custom" class="hidden max-w-6xl mx-auto w-full flex-col pt-1">
       <div class="tv-panel rounded-3xl p-5 md:p-6 border-2 border-purple-400/50 flex flex-col justify-between gap-3">
@@ -815,6 +887,44 @@
         </div>
       </div>
 
+      <!-- REMOTE GAME 7: NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH -->
+      <div id="rm-panel-game7" class="hidden space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-300 shrink-0">Chọn bản nhạc:</span>
+          <select id="rmMusicSelect" onchange="remoteLoadMusic(parseInt(this.value, 10))" class="flex-1 min-w-0 bg-slate-800 border border-pink-400/60 text-white font-extrabold px-3 py-2 rounded-xl text-sm"></select>
+        </div>
+
+        <div class="bg-pink-950/60 border-2 border-pink-400/60 rounded-2xl p-3.5">
+          <div class="flex justify-between text-[11px] font-black uppercase text-pink-300 mb-1">
+            <span id="rmMusicSourceType">🎵 NGUỒN NHẠC</span>
+            <span id="rmMusicCounter">Bản nhạc 1/6</span>
+          </div>
+          <div id="rmMusicSecretAnswer" class="text-xl font-black text-emerald-400 my-1">👁️ ĐÁP ÁN: ...</div>
+          <div id="rmMusicHint" class="text-xs text-slate-200 mt-1">💡 Gợi ý...</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="remoteToggleMusicPlay()" id="rmMusicPlayBtn" class="col-span-2 remote-btn bg-pink-500 hover:bg-pink-400 text-white font-black py-3.5 rounded-2xl text-base shadow-lg">
+            ▶️ PHÁT NHẠC TRÊN TV
+          </button>
+          <button onclick="remoteRestartMusic()" class="remote-btn bg-slate-800 text-pink-300 font-black py-3.5 rounded-2xl text-xs border border-pink-400/40">
+            ⏮️ Phát Lại
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="remoteRevealMusic()" class="col-span-2 remote-btn bg-emerald-500 text-slate-950 font-black py-3.5 rounded-2xl text-lg shadow-lg">
+            🎉 MỞ ĐÁP ÁN LÊN TV
+          </button>
+          <button onclick="remoteToggleMusicTimer()" id="rmMusicTimerBtn" class="remote-btn bg-sky-600 text-white font-black py-3 rounded-2xl text-sm">
+            ⏱️ Bấm Giờ (25s)
+          </button>
+          <button onclick="remoteNextMusic()" class="remote-btn bg-slate-800 text-amber-300 font-black py-3 rounded-2xl text-sm border border-slate-600">
+            ⏭️ Bản Nhạc Sau
+          </button>
+        </div>
+      </div>
+
       <!-- REMOTE: CUSTOM GAME -->
       <div id="rm-panel-custom" class="hidden space-y-3">
         <div class="bg-purple-950/60 border-2 border-purple-400/50 rounded-2xl p-3.5">
@@ -904,6 +1014,9 @@
         </button>
         <button onclick="switchAdminTab('dhbc')" id="admTab-dhbc" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-200">
           🖼️ 5. Đuổi Hình Bắt Chữ
+        </button>
+        <button onclick="switchAdminTab('music')" id="admTab-music" class="adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-200">
+          🎵 6. Nhạc Hiệu Chương Trình
         </button>
       </div>
 
@@ -1163,6 +1276,62 @@
         <div class="lg:col-span-7 bg-slate-900/95 p-4 rounded-2xl border border-slate-700 max-h-[450px] overflow-y-auto">
           <h3 class="font-black text-base text-cyan-300 mb-3">📋 Danh Sách Đuổi Hình Bắt Chữ</h3>
           <div id="admDhbcList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: ADMIN NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH -->
+      <div id="admPanel-music" class="adm-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900/95 p-4 rounded-2xl border border-pink-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="admMusicFormHeading" class="font-black text-base text-pink-300">🎵 Thêm / Sửa Nhạc Hiệu Chương Trình</h3>
+            <button id="admMusicCancelBtn" onclick="admCancelEditMusicItem()" class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2.5 py-1 rounded-lg text-xs">Hủy Sửa</button>
+          </div>
+          <input id="admMusicEditIdx" type="hidden" value="">
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">1. Dán Link Nhạc Trực Tiếp (YouTube / TikTok / MP3 URL)</label>
+            <input id="admMusicUrl" type="url" oninput="admHandleMusicUrlInput(this.value)" placeholder="https://www.youtube.com/watch?v=... hoặc https://www.tiktok.com/..." class="w-full bg-slate-800 border border-pink-400/50 focus:border-pink-400 rounded-xl px-3 py-2 text-xs text-sky-200 outline-none">
+          </div>
+
+          <div class="bg-slate-950/90 border border-dashed border-pink-400/50 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-pink-300">2. Hoặc Tải File Nhạc Từ Máy (MP3, WAV, M4A, OGG):</span>
+              <label class="cursor-pointer bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/60 text-pink-200 font-extrabold px-3 py-1.5 rounded-xl text-xs shrink-0">
+                📁 Chọn File Âm Thanh
+                <input id="admMusicFile" type="file" accept="audio/*" onchange="admHandleMusicFileSelect(event)" class="hidden">
+              </label>
+            </div>
+            <div id="admMusicFileBadge" class="text-[11px] font-bold text-slate-400 truncate">Chưa chọn file nhạc từ máy</div>
+            <audio id="admMusicTestAudio" controls class="hidden w-full h-9 rounded-lg"></audio>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Tên Chương Trình / Đáp Án</label>
+              <input id="admMusicAnswer" type="text" placeholder="VD: ĐƯỜNG LÊN ĐỈNH OLYMPIA" class="w-full bg-slate-800 border border-emerald-500/50 rounded-xl px-3 py-2 text-emerald-300 font-black uppercase text-sm outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Phát từ giây thứ</label>
+              <input id="admMusicStartSec" type="number" value="0" min="0" max="600" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-amber-300 font-black text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Gợi ý hiển thị trên TV</label>
+            <input id="admMusicHint" type="text" placeholder="VD: Chương trình thi kiến thức dành cho học sinh THPT trên VTV3" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm outline-none">
+          </div>
+
+          <button id="admMusicSubmitBtn" onclick="admSaveMusicItem()" class="w-full bg-pink-500 hover:bg-pink-400 text-white font-black py-3 rounded-xl text-sm shadow-lg">
+            💾 Lưu Nhạc Hiệu & Đồng Bộ Cloud
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900/95 p-4 rounded-2xl border border-slate-700 max-h-[560px] overflow-y-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-black text-base text-pink-300">📋 Kho Nhạc Hiệu Đã Lưu (<span id="admMusicCount">0</span> bản nhạc)</h3>
+            <span class="text-xs text-slate-400">Hỗ trợ YouTube, TikTok & File Audio</span>
+          </div>
+          <div id="admMusicList" class="space-y-2.5"></div>
         </div>
       </div>
 
@@ -1527,6 +1696,11 @@
         icon: '👑',
         title: 'VUA TIẾNG VIỆT',
         rules: 'Thử tài phản xạ ngôn ngữ: sắp xếp các chữ cái bị xáo trộn, tìm từ chính tả chuẩn hoặc hoàn thiện thành ngữ Tiếng Việt trong 25 giây (+10 điểm/câu)!'
+      },
+      game7: {
+        icon: '🎵',
+        title: 'NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH',
+        rules: 'Lắng nghe đoạn nhạc hiệu quen thuộc vang lên trên xe và giơ tay nhanh nhất để gọi tên chính xác chương trình truyền hình hoặc bộ phim (+10 điểm/câu)!'
       }
     };
 
@@ -1737,6 +1911,53 @@
         { category: 'CHÍNH TẢ & TỪ NGỮ', scrambled: 'Chọn từ viết đúng chính tả: "Chín mùi" hay "Chín muồi"?', answer: 'CHÍN MUỒI', hint: 'Đã đến lúc đầy đủ điều kiện thuận lợi nhất' },
         { category: 'CHÍNH TẢ & TỪ NGỮ', scrambled: 'Chọn từ viết đúng chính tả: "Vô hình chung" hay "Vô hình trung"?', answer: 'VÔ HÌNH TRUNG', hint: 'Tuy không cố ý nhưng tự nhiên lại thành ra như vậy' }
       ],
+      musicItems: [
+        {
+          id: 'ms-1',
+          answer: 'THỜI SỰ VTV (19H)',
+          hint: 'Bản tin chính luận quan trọng nhất phát sóng lúc 19 giờ tối hằng ngày trên Đài Truyền hình Việt Nam',
+          sourceType: 'synth',
+          synthPreset: 'thoisu',
+          mediaUrl: '',
+          startSec: 0
+        },
+        {
+          id: 'ms-2',
+          answer: 'ĐƯỜNG LÊN ĐỈNH OLYMPIA',
+          hint: 'Sân chơi trí tuệ lâu đời nhất dành cho học sinh THPT trên sóng VTV3 với vòng nguyệt quế danh giá',
+          sourceType: 'synth',
+          synthPreset: 'olympia',
+          mediaUrl: '',
+          startSec: 0
+        },
+        {
+          id: 'ms-3',
+          answer: 'CHIẾC NÓN KỲ DIỆU',
+          hint: 'Trò chơi truyền hình lật ô chữ kết hợp quay nón đoán chữ cái nổi tiếng trên VTV3',
+          sourceType: 'synth',
+          synthPreset: 'chiecnon',
+          mediaUrl: '',
+          startSec: 0
+        },
+        {
+          id: 'ms-4',
+          answer: 'AI LÀ TRIỆU PHÚ',
+          hint: 'Gameshow ngồi ghế nóng vượt qua 15 câu hỏi trắc nghiệm cùng nhà báo Lại Văn Sâm',
+          sourceType: 'synth',
+          synthPreset: 'trieuphu',
+          mediaUrl: '',
+          startSec: 0
+        },
+        {
+          id: 'ms-5',
+          answer: 'DỰ BÁO THỜI TIẾT VTV',
+          hint: 'Bản tin cập nhật nắng mưa, nhiệt độ các vùng miền ngay sau chương trình Thời sự',
+          sourceType: 'synth',
+          synthPreset: 'thoitiet',
+          mediaUrl: '',
+          startSec: 0
+        }
+      ],
       customGames: [
         {
           id: 'cg-demo-1',
@@ -1822,6 +2043,7 @@
         wheelItems: Array.isArray(rawSaved.wheelItems) && rawSaved.wheelItems.length ? rawSaved.wheelItems : base.wheelItems,
         dhbcItems: Array.isArray(rawSaved.dhbcItems) && rawSaved.dhbcItems.length ? rawSaved.dhbcItems : base.dhbcItems,
         vuaTiengVietItems: Array.isArray(rawSaved.vuaTiengVietItems) && rawSaved.vuaTiengVietItems.length ? rawSaved.vuaTiengVietItems : base.vuaTiengVietItems,
+        musicItems: Array.isArray(rawSaved.musicItems) && rawSaved.musicItems.length ? rawSaved.musicItems : base.musicItems,
         customGames: Array.isArray(rawSaved.customGames) ? rawSaved.customGames : base.customGames
       };
     }
@@ -1860,6 +2082,14 @@
             if (blob instanceof Blob) {
               q.img = await compressBlobToDataURL(blob, 760, 0.78);
             }
+          }
+        }
+      }
+      for (const m of (clone.musicItems || [])) {
+        if (m.mediaUrl && m.mediaUrl.startsWith('ms-blob-')) {
+          const blob = await idbGet(STORE_IMAGES, m.mediaUrl);
+          if (blob instanceof Blob) {
+            m.mediaUrl = await blobToDataURL(blob);
           }
         }
       }
@@ -1973,6 +2203,11 @@
       vtvIndex: 0,
       vtvRevealed: false,
       vtvTimer: 25,
+      musicIndex: 0,
+      musicPlaying: false,
+      musicRevealed: false,
+      musicTimer: 25,
+      musicRestartNonce: 0,
       cgGameId: '',
       cgQIndex: 0,
       cgAnswerRevealed: false,
@@ -2459,6 +2694,7 @@
     let rmCustomTimerInterval = null;
     let rmDhbcTimerInterval = null;
     let rmVtvTimerInterval = null;
+    let rmMusicTimerInterval = null;
 
     function clearAllGameTimers() {
       clearInterval(rmCwTimerInterval); rmCwTimerInterval = null;
@@ -2466,6 +2702,8 @@
       clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
       clearInterval(rmDhbcTimerInterval); rmDhbcTimerInterval = null;
       clearInterval(rmVtvTimerInterval); rmVtvTimerInterval = null;
+      clearInterval(rmMusicTimerInterval); rmMusicTimerInterval = null;
+      stopAllTvMusicPlayback();
     }
 
     async function remoteAdjustScore(team, delta) {
@@ -2570,6 +2808,8 @@
         remoteLoadDhbc(idx, true);
       } else if (target === 'game6') {
         remoteLoadVtv(idx, true);
+      } else if (target === 'game7') {
+        remoteLoadMusic(idx, true);
       } else if (target.startsWith('custom:')) {
         const cgId = target.split(':')[1];
         const cg = (dbData.customGames || []).find(g => g.id === cgId);
@@ -3030,6 +3270,188 @@
       renderCurrentModeUI();
     }
 
+    // --- GAME 7: NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH ---
+    let synthMelodyTimer = null;
+    let currentLoadedTvMusicKey = '';
+    let lastHandledMusicRestartNonce = 0;
+
+    function parseMediaSourceInfo(url) {
+      const clean = (url || '').trim();
+      if (!clean) return { type: 'synth', embedUrl: '' };
+      if (clean.startsWith('data:audio') || clean.startsWith('ms-blob-')) {
+        return { type: 'audio', embedUrl: clean };
+      }
+      // YouTube (watch, youtu.be, shorts, embed)
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,15})/);
+      if (ytMatch && ytMatch[1]) {
+        return { type: 'youtube', videoId: ytMatch[1] };
+      }
+      // TikTok
+      const ttMatch = clean.match(/tiktok\.com\/.*\/video\/(\d+)/);
+      if (ttMatch && ttMatch[1]) {
+        return { type: 'tiktok', videoId: ttMatch[1] };
+      }
+      if (clean.includes('tiktok.com')) {
+        return { type: 'tiktok_link', embedUrl: clean };
+      }
+      return { type: 'audio', embedUrl: clean };
+    }
+
+    function stopSynthMelody() {
+      if (synthMelodyTimer) {
+        clearInterval(synthMelodyTimer);
+        synthMelodyTimer = null;
+      }
+    }
+
+    function startSynthMelody(preset = 'thoisu') {
+      stopSynthMelody();
+      if (isMuted) return;
+      const patterns = {
+        thoisu: [
+          [523.25, 0.16], [659.25, 0.16], [783.99, 0.16], [1046.5, 0.32],
+          [783.99, 0.16], [1046.5, 0.45], [0, 0.35]
+        ],
+        olympia: [
+          [440, 0.18], [554.37, 0.18], [659.25, 0.18], [880, 0.35],
+          [659.25, 0.18], [739.99, 0.18], [880, 0.45], [0, 0.35]
+        ],
+        chiecnon: [
+          [587.33, 0.14], [739.99, 0.14], [880, 0.14], [1174.66, 0.28],
+          [987.77, 0.14], [880, 0.14], [739.99, 0.28], [0, 0.3]
+        ],
+        trieuphu: [
+          [293.66, 0.35], [349.23, 0.35], [440, 0.35], [466.16, 0.45],
+          [440, 0.35], [349.23, 0.35], [293.66, 0.5], [0, 0.35]
+        ],
+        thoitiet: [
+          [659.25, 0.18], [783.99, 0.18], [987.77, 0.22], [1046.5, 0.36],
+          [987.77, 0.18], [783.99, 0.22], [659.25, 0.36], [0, 0.3]
+        ]
+      };
+      const seq = patterns[preset] || patterns.thoisu;
+      let stepIdx = 0;
+
+      const playStep = () => {
+        if (!liveState.musicPlaying || liveState.activeGame !== 'game7' || isMuted) return;
+        const [freq, dur] = seq[stepIdx % seq.length];
+        stepIdx++;
+        if (freq > 0) {
+          try {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (e) {}
+        }
+      };
+
+      playStep();
+      synthMelodyTimer = setInterval(playStep, 260);
+    }
+
+    function stopAllTvMusicPlayback() {
+      stopSynthMelody();
+      const audioEl = document.getElementById('tvMusicAudioEl');
+      if (audioEl) {
+        try { audioEl.pause(); } catch (e) {}
+      }
+      const iframe = document.getElementById('tvMusicIframe');
+      if (iframe && iframe.src) {
+        iframe.src = '';
+      }
+      currentLoadedTvMusicKey = '';
+    }
+
+    function startMusicCountdown() {
+      clearInterval(rmMusicTimerInterval);
+      rmMusicTimerInterval = null;
+      if (liveState.musicTimer <= 0) liveState.musicTimer = 25;
+      rmMusicTimerInterval = setInterval(() => {
+        if (liveState.activeGame !== 'game7' || liveState.isWaitingScreen || liveState.isSelectingStage || liveState.musicRevealed) {
+          clearInterval(rmMusicTimerInterval);
+          rmMusicTimerInterval = null;
+          return;
+        }
+        liveState.musicTimer = Math.max(0, (liveState.musicTimer || 0) - 1);
+        playTickSound(liveState.musicTimer <= 5);
+        broadcastStateUpdate();
+        renderCurrentModeUI();
+        if (liveState.musicTimer <= 0) {
+          clearInterval(rmMusicTimerInterval);
+          rmMusicTimerInterval = null;
+          triggerSoundEffect('wrong');
+        }
+      }, 1000);
+    }
+
+    function remoteLoadMusic(idx, autoPlay = true) {
+      clearInterval(rmMusicTimerInterval);
+      rmMusicTimerInterval = null;
+      const list = dbData.musicItems || [];
+      if (!list.length) return;
+      liveState.musicIndex = ((parseInt(idx, 10) || 0) % list.length + list.length) % list.length;
+      liveState.musicPlaying = !!autoPlay;
+      liveState.musicRevealed = false;
+      liveState.musicTimer = 25;
+      liveState.musicRestartNonce = (liveState.musicRestartNonce || 0) + 1;
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+      if (autoPlay) {
+        startMusicCountdown();
+      }
+    }
+
+    function remoteToggleMusicPlay() {
+      liveState.musicPlaying = !liveState.musicPlaying;
+      if (liveState.musicPlaying && !rmMusicTimerInterval && !liveState.musicRevealed) {
+        startMusicCountdown();
+      }
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteRestartMusic() {
+      liveState.musicPlaying = true;
+      liveState.musicRestartNonce = (liveState.musicRestartNonce || 0) + 1;
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteRevealMusic() {
+      clearInterval(rmMusicTimerInterval);
+      rmMusicTimerInterval = null;
+      liveState.musicRevealed = true;
+      liveState.musicPlaying = false;
+      triggerSoundEffect('victory');
+      broadcastStateUpdate();
+      renderCurrentModeUI();
+    }
+
+    function remoteNextMusic() {
+      remoteLoadMusic((liveState.musicIndex || 0) + 1, true);
+    }
+
+    function remoteToggleMusicTimer() {
+      if (rmMusicTimerInterval) {
+        clearInterval(rmMusicTimerInterval);
+        rmMusicTimerInterval = null;
+        renderCurrentModeUI();
+        return;
+      }
+      playTickSound(false);
+      startMusicCountdown();
+      renderCurrentModeUI();
+    }
+
     // --- CUSTOM GAME ---
     function remoteRevealCustomAnswer() {
       clearInterval(rmCustomTimerInterval); rmCustomTimerInterval = null;
@@ -3126,6 +3548,14 @@
           tag: '👑 Bí mật'
         }));
       }
+      if (gameKey === 'game7') {
+        return (dbData.musicItems || []).map((m, idx) => ({
+          num: idx + 1,
+          label: `Bản Nhạc ${idx + 1}`,
+          badge: 'Nhạc hiệu bí mật',
+          tag: '🎵 Nghe đoán'
+        }));
+      }
       if (gameKey && gameKey.startsWith('custom:')) {
         const cgId = gameKey.split(':')[1];
         const cg = (dbData.customGames || []).find(x => x.id === cgId);
@@ -3157,6 +3587,9 @@
         const g = liveState.activeGame || 'lobby';
         const isTvOnly = (currentAppMode === 'tv');
         const isPlayingInGame = g !== 'lobby' && !liveState.isWaitingScreen && !liveState.isSelectingStage;
+        if (g !== 'game7' || !isPlayingInGame) {
+          stopAllTvMusicPlayback();
+        }
 
         // Chế độ TV chỉ là màn chiếu -> Ẩn các nút thao tác trực tiếp trên TV
         const backStageBtn = document.getElementById('tvBackStageBtn');
@@ -3283,6 +3716,7 @@
             { key: 'game4', icon: '🎡', title: 'Vòng Quay May Mắn', desc: 'Quay thưởng điểm số & thử thách bất ngờ', borderCls: 'border-rose-400/60', titleCls: 'text-rose-300', badgeCls: 'bg-rose-500/20 text-rose-200' },
             { key: 'game5', icon: '🖼️', title: 'Đuổi Hình Bắt Chữ', desc: 'Nhìn hình đoán ca dao tục ngữ & thành ngữ', borderCls: 'border-cyan-400/60', titleCls: 'text-cyan-300', badgeCls: 'bg-cyan-500/20 text-cyan-200' },
             { key: 'game6', icon: '👑', title: 'Vua Tiếng Việt', desc: 'Ghép chữ cái, soi chính tả & hoàn thiện thành ngữ', borderCls: 'border-yellow-400/70', titleCls: 'text-yellow-300', badgeCls: 'bg-yellow-500/20 text-yellow-200' },
+            { key: 'game7', icon: '🎵', title: 'Nghe Nhạc Hiệu Đoán Chương Trình', desc: 'Lắng nghe giai điệu từ YouTube, TikTok & Audio đoán tên chương trình', borderCls: 'border-pink-400/70', titleCls: 'text-pink-300', badgeCls: 'bg-pink-500/20 text-pink-200' },
             ...customGames.map(cg => ({
               key: `custom:${cg.id}`,
               icon: cg.icon || '🎯',
@@ -3341,6 +3775,11 @@
           el.classList.remove('hidden');
           el.classList.add('flex');
           renderTvVuaTiengViet();
+        } else if (g === 'game7') {
+          const el = document.getElementById('tv-game7');
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+          await renderTvMusicGame();
         } else if (g.startsWith('custom:')) {
           const el = document.getElementById('tv-custom');
           el.classList.remove('hidden');
@@ -3575,6 +4014,137 @@
       }
     }
 
+    async function renderTvMusicGame() {
+      const list = dbData.musicItems || [];
+      const item = list[liveState.musicIndex] || list[0];
+      if (!item) return;
+
+      const timeLeft = Math.max(0, liveState.musicTimer ?? 25);
+      const pct = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
+      const timerEl = document.getElementById('tvMusicTimer');
+      const progressEl = document.getElementById('tvMusicProgress');
+      const cardEl = document.getElementById('tvMusicCard');
+      const eqBox = document.getElementById('tvMusicEqBox');
+      const discEl = document.getElementById('tvMusicDisc');
+      const statusEl = document.getElementById('tvMusicStatusLabel');
+
+      document.getElementById('tvMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
+
+      if (timerEl) {
+        timerEl.textContent = timeLeft > 0 ? `⏱️ ${timeLeft}s` : '⏰ HẾT GIỜ!';
+        if (timeLeft <= 5 && !liveState.musicRevealed) {
+          timerEl.className = 'bg-rose-950 border-2 border-rose-500 text-rose-400 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-pulse';
+        } else {
+          timerEl.className = 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
+        }
+      }
+
+      if (progressEl) {
+        progressEl.style.width = `${pct}%`;
+      }
+      if (cardEl) {
+        cardEl.classList.toggle('urgent-pulse', timeLeft > 0 && timeLeft <= 5 && !liveState.musicRevealed);
+      }
+
+      const isPlaying = !!liveState.musicPlaying;
+      if (eqBox) eqBox.classList.toggle('eq-paused', !isPlaying);
+      if (discEl) discEl.classList.toggle('animate-spin', isPlaying);
+      if (statusEl) {
+        statusEl.textContent = isPlaying
+          ? '🔊 ĐANG PHÁT NHẠC HIỆU — LẮNG NGHE VÀ GIƠ TAY ĐOÁN TÊN!'
+          : '⏸️ Nhạc đang tạm dừng — Chờ MC bấm phát nhạc!';
+      }
+
+      const parsed = parseMediaSourceInfo(item.mediaUrl);
+      const sourceBadge = document.getElementById('tvMusicSourceBadge');
+      if (sourceBadge) {
+        if (parsed.type === 'youtube') sourceBadge.textContent = '▶️ NGUỒN YOUTUBE';
+        else if (parsed.type === 'tiktok' || parsed.type === 'tiktok_link') sourceBadge.textContent = '🎵 NGUỒN TIKTOK';
+        else if (parsed.type === 'audio') sourceBadge.textContent = '🎧 FILE ÂM THANH';
+        else sourceBadge.textContent = '🎹 NHẠC HIỆU MẪU';
+      }
+
+      const audioEl = document.getElementById('tvMusicAudioEl');
+      const embedWrap = document.getElementById('tvMusicEmbedWrap');
+      const iframeEl = document.getElementById('tvMusicIframe');
+      const embedShield = document.getElementById('tvMusicEmbedShield');
+
+      const trackKey = `${item.id || liveState.musicIndex}_${item.mediaUrl || item.synthPreset}`;
+      const needRestart = (liveState.musicRestartNonce || 0) !== lastHandledMusicRestartNonce;
+      if (needRestart) {
+        lastHandledMusicRestartNonce = liveState.musicRestartNonce || 0;
+      }
+
+      if (parsed.type === 'youtube' || parsed.type === 'tiktok') {
+        stopSynthMelody();
+        if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+        if (embedWrap) embedWrap.classList.remove('hidden');
+        if (embedShield) embedShield.classList.toggle('hidden', !!liveState.musicRevealed);
+
+        if (isPlaying) {
+          const startSec = Math.max(0, parseInt(item.startSec, 10) || 0);
+          const targetSrc = parsed.type === 'youtube'
+            ? `https://www.youtube.com/embed/${parsed.videoId}?autoplay=1&start=${startSec}&controls=0&rel=0`
+            : `https://www.tiktok.com/embed/v2/${parsed.videoId}`;
+          if (iframeEl && (currentLoadedTvMusicKey !== trackKey || needRestart || !iframeEl.src)) {
+            currentLoadedTvMusicKey = trackKey;
+            iframeEl.src = targetSrc;
+          }
+        } else {
+          if (iframeEl && iframeEl.src) {
+            iframeEl.src = '';
+            currentLoadedTvMusicKey = '';
+          }
+        }
+      } else if (parsed.type === 'audio') {
+        stopSynthMelody();
+        if (embedWrap) embedWrap.classList.add('hidden');
+        if (iframeEl && iframeEl.src) iframeEl.src = '';
+
+        if (audioEl) {
+          if (currentLoadedTvMusicKey !== trackKey) {
+            currentLoadedTvMusicKey = trackKey;
+            const resolvedSrc = await resolveImageSrc(item.mediaUrl);
+            audioEl.src = resolvedSrc;
+            audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
+          } else if (needRestart) {
+            audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
+          }
+
+          if (isPlaying) {
+            audioEl.play().catch(() => {});
+          } else {
+            audioEl.pause();
+          }
+        }
+      } else {
+        // Nhạc hiệu tổng hợp tích hợp sẵn (không cần mạng vẫn phát chuẩn)
+        if (embedWrap) embedWrap.classList.add('hidden');
+        if (iframeEl && iframeEl.src) iframeEl.src = '';
+        if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+
+        if (isPlaying) {
+          if (!synthMelodyTimer || currentLoadedTvMusicKey !== trackKey || needRestart) {
+            currentLoadedTvMusicKey = trackKey;
+            startSynthMelody(item.synthPreset || 'thoisu');
+          }
+        } else {
+          stopSynthMelody();
+        }
+      }
+
+      document.getElementById('tvMusicHint').textContent = `💡 Gợi ý: ${item.hint || 'Lắng nghe giai điệu quen thuộc!'}`;
+
+      const ansBox = document.getElementById('tvMusicAnswerBox');
+      if (liveState.musicRevealed) {
+        ansBox.textContent = `🎵 ĐÁP ÁN: ${item.answer}`;
+        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-2xl md:text-4xl tracking-wider bg-gradient-to-r from-pink-500 via-amber-400 to-yellow-300 text-slate-950 shadow-xl';
+      } else {
+        ansBox.textContent = '🎵 ĐÁP ÁN: ? ? ? ? ? ? ?';
+        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer';
+      }
+    }
+
     async function renderTvCustomGame() {
       const cg = (dbData.customGames || []).find(g => g.id === liveState.cgGameId) || (dbData.customGames || [])[0];
       if (!cg) return;
@@ -3688,6 +4258,18 @@
             <button onclick="remoteNextVtv()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Câu Sau</button>
           </div>
         `;
+      } else if (g === 'game7') {
+        const list = dbData.musicItems || [];
+        const mOpts = list.map((m, i) => `<option value="${i}" ${i === liveState.musicIndex ? 'selected' : ''}>Bài ${i + 1}</option>`).join('');
+        gameActions = `
+          <div class="flex flex-wrap items-center gap-1">
+            <select onchange="remoteLoadMusic(this.value)" class="bg-slate-800 border border-pink-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs">${mOpts}</select>
+            <button onclick="remoteToggleMusicPlay()" class="bg-pink-500 text-white font-black px-2.5 py-1 rounded-lg text-xs">${liveState.musicPlaying ? '⏸️ Dừng' : '▶️ Phát'}</button>
+            <button onclick="remoteToggleMusicTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.musicTimer}s)</button>
+            <button onclick="remoteRevealMusic()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🎉 Đáp Án</button>
+            <button onclick="remoteNextMusic()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Bài Sau</button>
+          </div>
+        `;
       } else if (g.startsWith('custom:')) {
         gameActions = `
           <div class="flex flex-wrap items-center gap-1.5">
@@ -3731,6 +4313,7 @@
         { key: 'game4', label: '🎡 4. Vòng Quay' },
         { key: 'game5', label: '🖼️ 5. Đuổi Hình' },
         { key: 'game6', label: '👑 6. Vua Tiếng Việt' },
+        { key: 'game7', label: '🎵 7. Nhạc Hiệu' },
         ...(dbData.customGames || []).map(cg => ({ key: `custom:${cg.id}`, label: `${cg.icon} ${cg.title}` }))
       ];
       document.getElementById('remoteGameSelectorList').innerHTML = gameBtns.map(b => `
@@ -3739,7 +4322,7 @@
         </button>
       `).join('');
 
-      ['rm-panel-lobby', 'rm-panel-game1', 'rm-panel-game2', 'rm-panel-game3', 'rm-panel-game4', 'rm-panel-game5', 'rm-panel-game6', 'rm-panel-custom'].forEach(id => {
+      ['rm-panel-lobby', 'rm-panel-game1', 'rm-panel-game2', 'rm-panel-game3', 'rm-panel-game4', 'rm-panel-game5', 'rm-panel-game6', 'rm-panel-game7', 'rm-panel-custom'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -3855,6 +4438,30 @@
           document.getElementById('rmVtvHint').textContent = `💡 ${item.hint}`;
           document.getElementById('rmVtvTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.vtvTimer}s)`;
         }
+      } else if (g === 'game7') {
+        document.getElementById('rm-panel-game7').classList.remove('hidden');
+        const list = dbData.musicItems || [];
+        const sel = document.getElementById('rmMusicSelect');
+        if (sel) {
+          sel.innerHTML = list.map((m, i) => `<option value="${i}" ${i === liveState.musicIndex ? 'selected' : ''}>Bản nhạc ${i + 1}: ${m.answer}</option>`).join('');
+        }
+        const item = list[liveState.musicIndex] || list[0];
+        if (item) {
+          const parsed = parseMediaSourceInfo(item.mediaUrl);
+          const srcLabel = parsed.type === 'youtube' ? '▶️ YOUTUBE' : (parsed.type.startsWith('tiktok') ? '🎵 TIKTOK' : (parsed.type === 'audio' ? '🎧 FILE AUDIO' : '🎹 NHẠC MẪU'));
+          document.getElementById('rmMusicSourceType').textContent = `${srcLabel} • Giây thứ ${item.startSec || 0}s`;
+          document.getElementById('rmMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
+          document.getElementById('rmMusicSecretAnswer').textContent = `👁️ ĐÁP ÁN: ${item.answer}`;
+          document.getElementById('rmMusicHint').textContent = `💡 ${item.hint}`;
+          document.getElementById('rmMusicTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.musicTimer}s)`;
+          const playBtn = document.getElementById('rmMusicPlayBtn');
+          if (playBtn) {
+            playBtn.textContent = liveState.musicPlaying ? '⏸️ TẠM DỪNG NHẠC TRÊN TV' : '▶️ PHÁT NHẠC TRÊN TV';
+            playBtn.className = liveState.musicPlaying
+              ? 'col-span-2 remote-btn bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-base shadow-lg'
+              : 'col-span-2 remote-btn bg-pink-500 hover:bg-pink-400 text-white font-black py-3.5 rounded-2xl text-base shadow-lg';
+          }
+        }
       } else if (g.startsWith('custom:')) {
         document.getElementById('rm-panel-custom').classList.remove('hidden');
         const cg = (dbData.customGames || []).find(x => x.id === liveState.cgGameId) || (dbData.customGames || [])[0];
@@ -3873,7 +4480,7 @@
     ====================================================================== */
     function switchAdminTab(tab) {
       document.querySelectorAll('.adm-tab').forEach(b => {
-        b.classList.remove('bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-400', 'text-white', 'text-slate-950');
+        b.classList.remove('bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-400', 'bg-pink-500', 'text-white', 'text-slate-950');
         b.classList.add('bg-slate-800', 'text-slate-200');
       });
       const active = document.getElementById(`admTab-${tab}`);
@@ -3885,6 +4492,8 @@
           active.classList.add('bg-rose-500', 'text-white');
         } else if (tab === 'vtv') {
           active.classList.add('bg-amber-400', 'text-slate-950');
+        } else if (tab === 'music') {
+          active.classList.add('bg-pink-500', 'text-white');
         } else {
           active.classList.add('bg-emerald-500', 'text-slate-950');
         }
@@ -4033,6 +4642,205 @@
           </div>
         `).join('');
       }
+
+      const musicList = dbData.musicItems || [];
+      const musicCountEl = document.getElementById('admMusicCount');
+      if (musicCountEl) musicCountEl.textContent = musicList.length;
+      const musicListEl = document.getElementById('admMusicList');
+      if (musicListEl) {
+        musicListEl.innerHTML = musicList.map((m, idx) => {
+          const parsed = parseMediaSourceInfo(m.mediaUrl);
+          const badge = parsed.type === 'youtube'
+            ? '<span class="bg-rose-500/20 text-rose-300 border border-rose-400/40 px-2 py-0.5 rounded text-[10px] font-black">▶️ YouTube</span>'
+            : (parsed.type.startsWith('tiktok')
+              ? '<span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎵 TikTok</span>'
+              : (parsed.type === 'audio'
+                ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎧 File Audio</span>'
+                : '<span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎹 Nhạc mẫu</span>'));
+          return `
+            <div class="bg-slate-800/95 border border-slate-700 hover:border-pink-400/50 p-3 rounded-2xl flex items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs font-black text-pink-300">#${idx + 1}</span>
+                  ${badge}
+                  <span class="text-[11px] text-slate-400 font-bold">Bắt đầu: ${m.startSec || 0}s</span>
+                </div>
+                <div class="font-black text-amber-300 text-sm truncate">${m.answer}</div>
+                <div class="text-xs text-slate-300 truncate mt-0.5">${m.hint}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="admStartEditMusicItem(${idx})" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs">✏️ Sửa</button>
+                <button onclick="admDeleteMusicItem(${idx})" class="bg-rose-600/85 hover:bg-rose-500 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // --- ADMIN QUẢN LÝ NHẠC HIỆU CHƯƠNG TRÌNH ---
+    let admMusicPendingFile = null;
+
+    function admHandleMusicUrlInput(val) {
+      const clean = (val || '').trim();
+      if (clean) {
+        admMusicPendingFile = null;
+        const fileInp = document.getElementById('admMusicFile');
+        if (fileInp) fileInp.value = '';
+        const badge = document.getElementById('admMusicFileBadge');
+        const parsed = parseMediaSourceInfo(clean);
+        if (badge) {
+          badge.textContent = parsed.type === 'youtube'
+            ? '✅ Đã nhận diện link YouTube'
+            : (parsed.type.startsWith('tiktok') ? '✅ Đã nhận diện link TikTok' : '✅ Đã nhận diện link âm thanh trực tiếp');
+        }
+        const testAudio = document.getElementById('admMusicTestAudio');
+        if (testAudio) {
+          if (parsed.type === 'audio') {
+            testAudio.src = clean;
+            testAudio.classList.remove('hidden');
+          } else {
+            testAudio.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    function admHandleMusicFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      admMusicPendingFile = file;
+      const urlInp = document.getElementById('admMusicUrl');
+      if (urlInp) urlInp.value = '';
+      const badge = document.getElementById('admMusicFileBadge');
+      if (badge) badge.textContent = `🎵 Đã chọn file: ${file.name}`;
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (testAudio) {
+        testAudio.src = URL.createObjectURL(file);
+        testAudio.classList.remove('hidden');
+      }
+    }
+
+    async function admStartEditMusicItem(idx) {
+      const item = (dbData.musicItems || [])[idx];
+      if (!item) return;
+      admMusicPendingFile = null;
+      document.getElementById('admMusicEditIdx').value = String(idx);
+      document.getElementById('admMusicAnswer').value = item.answer || '';
+      document.getElementById('admMusicHint').value = item.hint || '';
+      document.getElementById('admMusicStartSec').value = item.startSec || 0;
+      document.getElementById('admMusicFile').value = '';
+      document.getElementById('admMusicUrl').value = (item.mediaUrl && item.mediaUrl.startsWith('http')) ? item.mediaUrl : '';
+
+      const badge = document.getElementById('admMusicFileBadge');
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (item.mediaUrl && !item.mediaUrl.startsWith('http')) {
+        if (badge) badge.textContent = '🎧 Đang dùng file âm thanh đã lưu sẵn';
+        if (testAudio) {
+          testAudio.src = await resolveImageSrc(item.mediaUrl);
+          testAudio.classList.remove('hidden');
+        }
+      } else {
+        if (badge) badge.textContent = item.mediaUrl ? '🔗 Đang dùng link YouTube / TikTok / URL' : '🎹 Đang dùng nhạc hiệu mẫu';
+        if (testAudio) testAudio.classList.add('hidden');
+      }
+
+      document.getElementById('admMusicFormHeading').textContent = `✏️ Sửa Bản Nhạc #${idx + 1}`;
+      document.getElementById('admMusicSubmitBtn').textContent = '💾 Cập Nhật Nhạc Hiệu & Đồng Bộ Cloud';
+      document.getElementById('admMusicSubmitBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
+      document.getElementById('admMusicCancelBtn').classList.remove('hidden');
+    }
+
+    function admCancelEditMusicItem() {
+      admMusicPendingFile = null;
+      document.getElementById('admMusicEditIdx').value = '';
+      document.getElementById('admMusicUrl').value = '';
+      document.getElementById('admMusicFile').value = '';
+      document.getElementById('admMusicAnswer').value = '';
+      document.getElementById('admMusicHint').value = '';
+      document.getElementById('admMusicStartSec').value = 0;
+      const badge = document.getElementById('admMusicFileBadge');
+      if (badge) badge.textContent = 'Chưa chọn file nhạc từ máy';
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (testAudio) {
+        testAudio.pause();
+        testAudio.src = '';
+        testAudio.classList.add('hidden');
+      }
+      document.getElementById('admMusicFormHeading').textContent = '🎵 Thêm / Sửa Nhạc Hiệu Chương Trình';
+      document.getElementById('admMusicSubmitBtn').textContent = '💾 Lưu Nhạc Hiệu & Đồng Bộ Cloud';
+      document.getElementById('admMusicSubmitBtn').className = 'w-full bg-pink-500 hover:bg-pink-400 text-white font-black py-3 rounded-xl text-sm shadow-lg';
+      document.getElementById('admMusicCancelBtn').classList.add('hidden');
+    }
+
+    async function admSaveMusicItem() {
+      const editIdxRaw = document.getElementById('admMusicEditIdx').value.trim();
+      const answer = document.getElementById('admMusicAnswer').value.trim().toUpperCase();
+      const hint = document.getElementById('admMusicHint').value.trim() || 'Lắng nghe giai điệu quen thuộc trên sóng truyền hình!';
+      const urlVal = document.getElementById('admMusicUrl').value.trim();
+      const startSec = Math.max(0, parseInt(document.getElementById('admMusicStartSec').value, 10) || 0);
+
+      if (!answer) return showToast('⚠️ Vui lòng nhập Tên Chương Trình / Đáp Án!');
+
+      let newMediaRef = '';
+      if (admMusicPendingFile) {
+        const audioKey = 'ms-blob-' + Date.now();
+        await idbSet(STORE_IMAGES, audioKey, admMusicPendingFile);
+        newMediaRef = audioKey;
+      } else if (urlVal) {
+        newMediaRef = urlVal;
+      }
+
+      if (!Array.isArray(dbData.musicItems)) dbData.musicItems = [];
+
+      if (editIdxRaw !== '') {
+        const idx = parseInt(editIdxRaw, 10);
+        const existing = dbData.musicItems[idx];
+        if (existing) {
+          if (newMediaRef && existing.mediaUrl && existing.mediaUrl.startsWith('ms-blob-')) {
+            await idbDelete(STORE_IMAGES, existing.mediaUrl);
+          }
+          dbData.musicItems[idx] = {
+            ...existing,
+            answer,
+            hint,
+            startSec,
+            mediaUrl: newMediaRef || existing.mediaUrl || ''
+          };
+          await saveAllDataToIDB();
+          admCancelEditMusicItem();
+          renderAdminStudio();
+          showToast(`✅ Đã cập nhật & đồng bộ Cloud Bản Nhạc #${idx + 1}!`);
+          return;
+        }
+      }
+
+      if (!newMediaRef) return showToast('⚠️ Vui lòng dán link YouTube/TikTok hoặc chọn file âm thanh tải lên!');
+
+      dbData.musicItems.push({
+        id: 'ms-' + Date.now(),
+        answer,
+        hint,
+        sourceType: parseMediaSourceInfo(newMediaRef).type,
+        mediaUrl: newMediaRef,
+        startSec
+      });
+      await saveAllDataToIDB();
+      admCancelEditMusicItem();
+      renderAdminStudio();
+      showToast('🎵 Đã thêm nhạc hiệu mới & đồng bộ lên Cloud!');
+    }
+
+    async function admDeleteMusicItem(idx) {
+      if ((dbData.musicItems || []).length <= 1) return showToast('⚠️ Cần giữ lại ít nhất 1 bản nhạc trong kho!');
+      const item = dbData.musicItems[idx];
+      if (item.mediaUrl && item.mediaUrl.startsWith('ms-blob-')) {
+        await idbDelete(STORE_IMAGES, item.mediaUrl);
+      }
+      dbData.musicItems.splice(idx, 1);
+      admCancelEditMusicItem();
+      await saveAllDataToIDB();
+      renderAdminStudio();
     }
 
     async function admAddVtvItem() {
