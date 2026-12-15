@@ -297,6 +297,9 @@
           <span id="hdrCloudDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
           <span>☁️ #<span class="room-pin-badge">8888</span></span>
         </button>
+        <button onclick="pullDbDataFromCloudNow(true)" title="Tải ngay dữ liệu mới nhất từ Cloud" class="bg-emerald-600/30 hover:bg-emerald-500 hover:text-slate-950 text-emerald-200 font-extrabold px-2.5 py-1.5 rounded-xl text-xs border border-emerald-400/50 transition">
+          🔄 Cập Nhật Cloud
+        </button>
         <button onclick="openLauncher()" class="bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-100 font-extrabold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600 transition">
           ⇄ Chế Độ
         </button>
@@ -2259,22 +2262,31 @@
       }
 
       let pushedOk = false;
+      let errorDetail = '';
       const cleanUrl = getCleanFirebaseUrl();
 
       // 1. Đẩy trực tiếp lên Firebase Realtime Database (URL gắn cứng)
       if (cleanUrl) {
         try {
-          const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ data: syncableDb, timestamp: dbTs, senderId: CLIENT_DEVICE_ID })
-          });
-          if (res.ok) {
-            pushedOk = true;
-            updateCloudSyncStatusBadge(`☁️ Đã lưu lên Firebase Cloud (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+          const payloadStr = JSON.stringify({ data: syncableDb, timestamp: dbTs, senderId: CLIENT_DEVICE_ID });
+          if (payloadStr.length > 8 * 1024 * 1024) {
+            errorDetail = 'Dung lượng file ảnh/nhạc vượt quá 8MB! Hãy dùng link YouTube/TikTok hoặc ảnh nhẹ hơn.';
+          } else {
+            const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: payloadStr
+            });
+            if (res.ok) {
+              pushedOk = true;
+              updateCloudSyncStatusBadge(`☁️ Đã lưu lên Firebase Cloud (Phòng #${syncConfig.pin}) lúc ${new Date().toLocaleTimeString('vi-VN')}`, true);
+            } else {
+              errorDetail = `Firebase từ chối lưu (HTTP ${res.status} - Kiểm tra Rules Read/Write = true)`;
+            }
           }
         } catch (err) {
           console.warn('Firebase RTDB push error:', err);
+          errorDetail = 'Lỗi kết nối mạng tới Firebase Realtime Database';
         }
       }
 
@@ -2288,8 +2300,11 @@
       }
 
       if (!pushedOk) {
-        updateCloudSyncStatusBadge(`⚠️ Lỗi mạng khi đẩy Cloud (Phòng #${syncConfig.pin}) - Kiểm tra Internet`, false);
+        const msg = errorDetail || `Lỗi mạng khi đẩy Cloud (Phòng #${syncConfig.pin})`;
+        updateCloudSyncStatusBadge(`⚠️ ${msg}`, false);
+        showToast(`⚠️ Chưa lưu được lên Cloud: ${msg}`);
       }
+      return pushedOk;
     }
 
     async function pullDbDataFromCloudNow(notifyUser = false) {
@@ -2323,7 +2338,12 @@
       const cleanUrl = getCleanFirebaseUrl();
       if (!cleanUrl) return;
       try {
-        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json`, { cache: 'no-store' });
+        const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}/dbData.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          updateCloudSyncStatusBadge(`⚠️ Lỗi đọc Firebase (HTTP ${res.status})`, false);
+          if (notifyUser) showToast(`⚠️ Lỗi đọc Firebase (HTTP ${res.status})`);
+          return;
+        }
         const payload = await res.json();
         if (payload && payload.data && (!payload.timestamp || payload.timestamp > lastDbTimestamp || notifyUser)) {
           lastDbTimestamp = payload.timestamp || Date.now();
@@ -2334,7 +2354,7 @@
           liveState.team2Name = dbData.team2Name;
           renderCurrentModeUI();
           updateCloudSyncStatusBadge(`☁️ Đã đồng bộ Firebase Cloud (Phòng #${syncConfig.pin})`, true);
-          if (notifyUser) showToast('✅ Đã tải dữ liệu từ Firebase Cloud thành công!');
+          if (notifyUser) showToast('✅ Đã tải dữ liệu mới nhất từ Firebase Cloud!');
         } else if (notifyUser) {
           showToast('ℹ️ Dữ liệu trên máy đã là bản mới nhất trên Firebase!');
         }
@@ -2376,12 +2396,12 @@
       // 2. Đồng bộ thời gian thực qua Firebase Realtime Database (URL gắn cứng)
       const cleanUrl = getCleanFirebaseUrl();
       if (cleanUrl) {
-        updateCloudSyncStatusBadge(`☁️ Đã kết nối Firebase Cloud (Phòng #${syncConfig.pin})`, true);
-        pullDbDataFromFirebaseOnce(false);
+        updateCloudSyncStatusBadge(`☁️ Đang đồng bộ Firebase Cloud (Phòng #${syncConfig.pin})...`, true);
+        await pullDbDataFromFirebaseOnce(false);
 
         const pollFirebaseRoom = async () => {
           try {
-            const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}.json`, { cache: 'no-store' });
+            const res = await fetch(`${cleanUrl}/rooms/${syncConfig.pin}.json?t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) {
               updateCloudSyncStatusBadge(`⚠️ Firebase trả về lỗi HTTP ${res.status}`, false);
               return;
@@ -2390,13 +2410,13 @@
             updateCloudSyncStatusBadge(`☁️ Đã kết nối Firebase Cloud (Phòng #${syncConfig.pin})`, true);
             if (!roomObj) return;
 
-            if (roomObj.dbData && roomObj.dbData.data && roomObj.dbData.timestamp > lastDbTimestamp && roomObj.dbData.senderId !== CLIENT_DEVICE_ID) {
+            if (roomObj.dbData && roomObj.dbData.data && (roomObj.dbData.timestamp || 0) > lastDbTimestamp && roomObj.dbData.senderId !== CLIENT_DEVICE_ID) {
               lastDbTimestamp = roomObj.dbData.timestamp;
               dbData = mergeWithDefaultDb(roomObj.dbData.data);
               await idbSet(STORE_STATE, 'main_data', dbData);
               saveTextBackupToLocal(dbData);
               renderCurrentModeUI();
-              showToast('☁️ Đã nhận bộ câu hỏi mới từ thiết bị khác!');
+              showToast('☁️ Đã tự động cập nhật bộ câu hỏi mới từ Cloud!');
             }
 
             if (roomObj.live && roomObj.live.timestamp && roomObj.live.timestamp > lastRemoteTimestamp && roomObj.live.senderId !== CLIENT_DEVICE_ID) {
@@ -3575,7 +3595,7 @@
 
     async function renderTvView() {
       try {
-        const subViews = ['tv-lobby', 'tv-waiting', 'tv-select-stage', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-game4', 'tv-game5', 'tv-game6', 'tv-custom'];
+        const subViews = ['tv-lobby', 'tv-waiting', 'tv-select-stage', 'tv-game1', 'tv-game2', 'tv-game3', 'tv-game4', 'tv-game5', 'tv-game6', 'tv-game7', 'tv-custom'];
         subViews.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
