@@ -1487,11 +1487,11 @@
   </script>
 
   <!-- =====================================================================
-       SCRIPT HOÀN CHỈNH: INDEXEDDB, ĐỒNG BỘ, 6 TRÒ CHƠI + CUSTOM + ADMIN AUTH
+       SCRIPT HOÀN CHỈNH: INDEXEDDB, ĐỒNG BỘ, 7 TRÒ CHƠI + CUSTOM + ADMIN AUTH
   ====================================================================== -->
   <script>
     /* =====================================================================
-       1. INDEXEDDB STORAGE ENGINE
+1. INDEXEDDB STORAGE ENGINE
     ====================================================================== */
     const DB_NAME = 'TourGameHubPro_IDB';
     const DB_VERSION = 1;
@@ -1580,7 +1580,7 @@
     }
 
     /* =====================================================================
-       2. HỆ THỐNG ÂM THANH WEB AUDIO API
+2. HỆ THỐNG ÂM THANH WEB AUDIO API
     ====================================================================== */
     let audioCtx = null;
     let isMuted = false;
@@ -1670,7 +1670,7 @@
     }
 
     /* =====================================================================
-       3. DỮ LIỆU TRÒ CHƠI & METADATA LUẬT CHƠI
+3. DỮ LIỆU TRÒ CHƠI & METADATA LUẬT CHƠI
     ====================================================================== */
     const GAME_INTRO_METADATA = {
       game1: {
@@ -2083,6 +2083,15 @@
       }
     }
 
+    function blobToDataURL(blob) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result || '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(blob);
+      });
+    }
+
     async function buildSyncableDbPayload() {
       const clone = JSON.parse(JSON.stringify(dbData));
       for (const z of (clone.zoomItems || [])) {
@@ -2190,7 +2199,7 @@
     }
 
     /* =====================================================================
-       4. TRẠNG THÁI LIVE GAME & ĐỒNG BỘ CLOUD THỜI GIAN THỰC
+4. TRẠNG THÁI LIVE GAME & ĐỒNG BỘ CLOUD THỜI GIAN THỰC
     ====================================================================== */
     let liveState = {
       scores: { 1: 0, 2: 0 },
@@ -2284,7 +2293,6 @@
       let errorDetail = '';
       const cleanUrl = getCleanFirebaseUrl();
 
-      // 1. Đẩy trực tiếp lên Firebase Realtime Database (URL gắn cứng)
       if (cleanUrl) {
         try {
           const payloadStr = JSON.stringify({ data: syncableDb, timestamp: dbTs, senderId: CLIENT_DEVICE_ID });
@@ -2309,7 +2317,6 @@
         }
       }
 
-      // 2. Đồng bộ dự phòng qua Cloud Bridge tích hợp sẵn (Firestore Real-time)
       if (!pushedOk && window.__cloudBridge && window.__cloudBridge.ready) {
         const ok = await window.__cloudBridge.pushDb(syncConfig.pin, syncableDb, dbTs, CLIENT_DEVICE_ID);
         if (ok) {
@@ -2394,7 +2401,6 @@
       if (pinInp) pinInp.value = syncConfig.pin;
       if (fbInp) fbInp.value = getCleanFirebaseUrl();
 
-      // 1. Kênh đồng bộ nội bộ giữa các tab cùng máy
       if (bcChannel) bcChannel.close();
       bcChannel = new BroadcastChannel(`TOURGAME_PRO_ROOM_${syncConfig.pin}`);
       bcChannel.onmessage = async (event) => {
@@ -2416,7 +2422,6 @@
 
       if (firebasePollTimer) clearInterval(firebasePollTimer);
 
-      // 2. Đồng bộ thời gian thực qua Firebase Realtime Database (URL gắn cứng)
       const cleanUrl = getCleanFirebaseUrl();
       if (cleanUrl) {
         updateCloudSyncStatusBadge(`☁️ Đang đồng bộ Firebase Cloud (Phòng #${syncConfig.pin})...`, true);
@@ -2464,7 +2469,6 @@
         return;
       }
 
-      // 3. Dự phòng Firestore Real-time nếu không có RTDB URL
       if (window.__cloudBridge) {
         if (!window.__cloudBridge.ready) {
           await window.__cloudBridge.init();
@@ -2585,7 +2589,7 @@
     }
 
     /* =====================================================================
-       5. ĐIỀU HƯỚNG CÁC CHẾ ĐỘ & BẢO MẬT ADMIN STUDIO
+5. ĐIỀU HƯỚNG CÁC CHẾ ĐỘ & BẢO MẬT ADMIN STUDIO
     ====================================================================== */
     let currentAppMode = 'launcher';
     let isAdminUnlocked = false;
@@ -2728,7 +2732,7 @@
     }
 
     /* =====================================================================
-       6. LOGIC ĐIỀU KHIỂN CÁC GAME (REMOTE + MÀN HÌNH CHỜ + SOLO)
+6. LOGIC ĐIỀU KHIỂN CÁC GAME (REMOTE + MÀN HÌNH CHỜ + SOLO)
     ====================================================================== */
     let rmCwTimerInterval = null;
     let rmHuTimerInterval = null;
@@ -3319,18 +3323,23 @@
     let lastHandledMusicRestartNonce = 0;
     const resolvedTikTokAudioCache = {};
 
+    function stopSynthMelody() {
+      if (synthMelodyTimer) {
+        clearInterval(synthMelodyTimer);
+        synthMelodyTimer = null;
+      }
+    }
+
     function parseMediaSourceInfo(url) {
       const clean = (url || '').trim();
       if (!clean) return { type: 'synth', embedUrl: '' };
       if (clean.startsWith('data:audio') || clean.startsWith('ms-blob-')) {
         return { type: 'audio', embedUrl: clean };
       }
-      // YouTube (watch, youtu.be, shorts, embed)
       const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,15})/);
       if (ytMatch && ytMatch[1]) {
         return { type: 'youtube', videoId: ytMatch[1] };
       }
-      // TikTok (mọi định dạng: tiktok.com/@.../video/ID, vt.tiktok.com/..., vm.tiktok.com/..., m.tiktok.com/...)
       const ttMatch = clean.match(/tiktok\.com\/.*\/(?:video|photo)\/(\d+)/);
       if (ttMatch && ttMatch[1]) {
         return { type: 'tiktok', videoId: ttMatch[1], rawUrl: clean };
@@ -3565,7 +3574,7 @@
     }
 
     /* =====================================================================
-       7. RENDER GIAO DIỆN TV & CHẾ ĐỘ CHƠI 1 MÁY
+7. RENDER GIAO DIỆN TV & CHẾ ĐỘ CHƠI 1 MÁY
     ====================================================================== */
     function getGameStageList(gameKey) {
       if (gameKey === 'game1') {
@@ -3660,7 +3669,6 @@
           stopAllTvMusicPlayback();
         }
 
-        // Chế độ TV chỉ là màn chiếu -> Ẩn các nút thao tác trực tiếp trên TV
         const backStageBtn = document.getElementById('tvBackStageBtn');
         if (backStageBtn) {
           backStageBtn.classList.toggle('hidden', isTvOnly || !isPlayingInGame);
@@ -3785,643 +3793,531 @@
             { key: 'game4', icon: '🎡', title: 'Vòng Quay May Mắn', desc: 'Quay thưởng điểm số & thử thách bất ngờ', borderCls: 'border-rose-400/60', titleCls: 'text-rose-300', badgeCls: 'bg-rose-500/20 text-rose-200' },
             { key: 'game5', icon: '🖼️', title: 'Đuổi Hình Bắt Chữ', desc: 'Nhìn hình đoán ca dao tục ngữ & thành ngữ', borderCls: 'border-cyan-400/60', titleCls: 'text-cyan-300', badgeCls: 'bg-cyan-500/20 text-cyan-200' },
             { key: 'game6', icon: '👑', title: 'Vua Tiếng Việt', desc: 'Ghép chữ cái, soi chính tả & hoàn thiện thành ngữ', borderCls: 'border-yellow-400/70', titleCls: 'text-yellow-300', badgeCls: 'bg-yellow-500/20 text-yellow-200' },
-            { key: 'game7', icon: '🎵', title: 'Nghe Nhạc Hiệu Đoán Chương Trình', desc: 'Lắng nghe giai điệu từ YouTube, TikTok & Audio đoán tên chương trình', borderCls: 'border-pink-400/70', titleCls: 'text-pink-300', badgeCls: 'bg-pink-500/20 text-pink-200' },
+            { key: 'game7', icon: '🎵', title: 'Nghe Nhạc Hiệu Đoán Chương Trình', desc: 'Lắng nghe nhạc hiệu quen thuộc đoán tên gameshow/phim', borderCls: 'border-pink-400/70', titleCls: 'text-pink-300', badgeCls: 'bg-pink-500/20 text-pink-200' },
             ...customGames.map(cg => ({
               key: `custom:${cg.id}`,
               icon: cg.icon || '🎯',
               title: cg.title,
-              desc: cg.rule || 'Trò chơi đặc biệt trên xe',
+              desc: `${(cg.questions || []).length} câu hỏi • ${cg.rule || 'Trò chơi đặc biệt'}`,
               borderCls: 'border-purple-400/60',
               titleCls: 'text-purple-300',
               badgeCls: 'bg-purple-500/20 text-purple-200'
             }))
           ];
 
-          document.getElementById('tvLobbyGameCards').innerHTML = cards.map(c => `
-            <div onclick="handleLobbyCardClick('${c.key}')" class="group tv-panel rounded-3xl p-5 border-2 ${c.borderCls} ${isTvOnly ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1.5 active:scale-95'} transition-all flex flex-col justify-between gap-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="text-4xl md:text-5xl bg-slate-950/80 w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center border border-slate-700">${c.icon}</div>
-                <span class="px-3 py-1 rounded-xl text-xs font-black ${c.badgeCls}">${isTvOnly ? '📺 MÀN CHIẾU' : 'CHƠI NGAY ▶'}</span>
+          document.getElementById('tvLobbyGameCards').innerHTML = cards.map((c, idx) => {
+            const gameNum = idx + 1;
+            const stageCount = getGameStageList(c.key).length;
+            const clickAttr = isTvOnly ? '' : `onclick="handleLobbyCardClick('${c.key}')"`;
+            const interactiveCls = isTvOnly ? 'cursor-default' : 'hover:border-amber-400 hover:-translate-y-1 active:scale-95 cursor-pointer';
+            return `
+              <div ${clickAttr} class="text-left tv-panel rounded-3xl p-5 border-2 ${c.borderCls} ${interactiveCls} flex items-center gap-4 transition-all">
+                <div class="relative text-4xl md:text-5xl bg-slate-900 w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center shrink-0 border border-slate-700">
+                  <span>${c.icon}</span>
+                  <span class="absolute -top-2 -left-2 bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-lg shadow">Game ${gameNum}</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-md ${c.badgeCls}">Trò chơi #${gameNum}</span>
+                    <span class="text-[11px] font-bold text-slate-300">${stageCount} phần</span>
+                  </div>
+                  <div class="font-black text-lg md:text-xl ${c.titleCls} leading-tight">${gameNum}. ${c.title}</div>
+                  <p class="text-slate-200 text-xs md:text-sm mt-1 line-clamp-2">${c.desc}</p>
+                </div>
               </div>
-              <div>
-                <h3 class="text-lg md:text-2xl font-black ${c.titleCls} mb-1">${c.title}</h3>
-                <p class="text-slate-200 text-xs md:text-sm leading-relaxed">${c.desc}</p>
-              </div>
-            </div>
-          `).join('');
-        } else if (g === 'game1') {
+            `;
+          }).join('');
+        }
+        else if (g === 'game1') {
           const el = document.getElementById('tv-game1');
-          el.classList.remove('hidden');
-          el.classList.add('grid');
-          renderTvCrossword();
-        } else if (g === 'game2') {
-          const el = document.getElementById('tv-game2');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          renderTvHeadsUp();
-        } else if (g === 'game3') {
-          const el = document.getElementById('tv-game3');
-          el.classList.remove('hidden');
-          el.classList.add('grid');
-          await renderTvZoom();
-        } else if (g === 'game4') {
-          const el = document.getElementById('tv-game4');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          const wheelCenterBtn = document.getElementById('tvWheelCenterBtn');
-          if (wheelCenterBtn) {
-            wheelCenterBtn.classList.toggle('pointer-events-none', isTvOnly);
-          }
-          drawWheelCanvas(liveState.wheelAngle || 0);
-          document.getElementById('tvWheelResult').textContent = liveState.wheelResult || (isTvOnly ? 'Chờ bấm QUAY từ Điện thoại...' : 'Bấm QUAY để thử vận may!');
-        } else if (g === 'game5') {
-          const el = document.getElementById('tv-game5');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          renderTvDhbc();
-        } else if (g === 'game6') {
-          const el = document.getElementById('tv-game6');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          renderTvVuaTiengViet();
-        } else if (g === 'game7') {
-          const el = document.getElementById('tv-game7');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          await renderTvMusicGame();
-        } else if (g.startsWith('custom:')) {
-          const el = document.getElementById('tv-custom');
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-          await renderTvCustomGame();
-        }
-      } catch (err) {
-        console.error('Lỗi renderTvView:', err);
-      }
+          el.classList.remove('hidden'); el.classList.add('grid');
+          const cwSet = dbData.crosswordSets[liveState.cwSetIdx] || dbData.crosswordSets[0];
+          document.getElementById('tvCwTitle').textContent = cwSet.title;
+          document.getElementById('tvCwRowLabel').textContent = `HÀNG SỐ ${liveState.cwActiveRow + 1}`;
+          document.getElementById('tvCwTimer').textContent = `⏱️ ${liveState.cwTimer}s`;
+          const curRow = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
+          document.getElementById('tvCwClue').textContent = curRow ? curRow.clue : '';
 
-      if (currentAppMode === 'solo') {
-        renderSoloControlDock();
-      }
-    }
+          const kwBanner = document.getElementById('tvCwKeywordBanner');
+          kwBanner.classList.toggle('hidden', !liveState.cwKeywordSolved);
+          kwBanner.textContent = `🏆 TỪ KHÓA: ${cwSet.keyword}`;
 
-    function renderTvCrossword() {
-      const cwSet = dbData.crosswordSets[liveState.cwSetIdx] || dbData.crosswordSets[0];
-      document.getElementById('tvCwTitle').textContent = cwSet.title;
+          const kwChars = cwSet.keyword.toUpperCase().split('');
+          let maxLeft = 0;
+          const rowModels = cwSet.rows.map((r, rIdx) => {
+            const ans = r.answer.toUpperCase();
+            const targetChar = kwChars[rIdx] || '';
+            let keyIdx = ans.indexOf(targetChar);
+            if (keyIdx === -1) keyIdx = 0;
+            if (keyIdx > maxLeft) maxLeft = keyIdx;
+            return { ans, keyIdx, revealed: !!(liveState.cwRevealedRows && liveState.cwRevealedRows[rIdx]) };
+          });
 
-      const keyword = cwSet.keyword.toUpperCase().replace(/\s+/g, '');
-      const computedRows = cwSet.rows.map((r, idx) => {
-        const cleanAns = r.answer.toUpperCase().replace(/\s+/g, '');
-        const targetChar = keyword[idx] || cleanAns[0];
-        let pivotIdx = cleanAns.indexOf(targetChar);
-        if (pivotIdx === -1) pivotIdx = 0;
-        return { ...r, cleanAns, pivotIdx };
-      });
-      const maxLeft = Math.max(...computedRows.map(r => r.pivotIdx));
-      const maxRight = Math.max(...computedRows.map(r => r.cleanAns.length - r.pivotIdx));
-      const totalCols = maxLeft + maxRight;
-
-      document.getElementById('tvCwGrid').innerHTML = computedRows.map((row, rIdx) => {
-        const isSelected = rIdx === liveState.cwActiveRow;
-        const isRevealed = liveState.cwRevealedRows[rIdx];
-        const offsetLeft = maxLeft - row.pivotIdx;
-        let cells = `<div class="w-9 h-9 md:w-11 md:h-11 rounded-xl flex items-center justify-center font-black text-base mr-1 ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-200'}">${rIdx + 1}</div>`;
-        for (let c = 0; c < totalCols; c++) {
-          const charIdx = c - offsetLeft;
-          const isKeywordCol = c === maxLeft;
-          if (charIdx >= 0 && charIdx < row.cleanAns.length) {
-            const showChar = isRevealed || (liveState.cwKeywordSolved && isKeywordCol);
-            let cls = 'bg-slate-800 border-slate-600 text-transparent';
-            if (isKeywordCol && !showChar) cls = 'bg-amber-500/25 border-amber-400 text-transparent';
-            else if (showChar && isKeywordCol) cls = 'bg-amber-400 border-yellow-200 text-slate-950 revealed shadow-lg';
-            else if (showChar) cls = 'bg-sky-100 border-sky-400 text-slate-950 revealed';
-            cells += `<div class="cw-cell w-9 h-9 md:w-11 md:h-11 rounded-xl border-2 flex items-center justify-center font-black text-xl ${cls}">${showChar ? row.cleanAns[charIdx] : ''}</div>`;
-          } else {
-            cells += `<div class="w-9 h-9 md:w-11 md:h-11"></div>`;
-          }
-        }
-        return `<div ${currentAppMode === 'solo' ? `onclick="remoteSelectCwRow(${rIdx})"` : ''} class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl ${currentAppMode === 'solo' ? 'cursor-pointer' : ''} ${isSelected ? 'bg-sky-500/20 ring-2 ring-sky-400' : ''}">${cells}</div>`;
-      }).join('');
-
-      const activeRowObj = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
-      document.getElementById('tvCwRowLabel').textContent = `HÀNG NGANG SỐ ${liveState.cwActiveRow + 1}`;
-      document.getElementById('tvCwTimer').textContent = `⏱️ ${liveState.cwTimer}s`;
-      document.getElementById('tvCwClue').textContent = activeRowObj.clue;
-
-      const kwBanner = document.getElementById('tvCwKeywordBanner');
-      if (liveState.cwKeywordSolved) {
-        kwBanner.classList.remove('hidden');
-        kwBanner.textContent = `🏆 TỪ KHÓA BÍ MẬT: ${keyword}`;
-      } else {
-        kwBanner.classList.add('hidden');
-      }
-    }
-
-    function renderTvHeadsUp() {
-      const pct = Math.max(0, (liveState.huTimeLeft / (liveState.huDuration || 60)) * 100);
-      const bar = document.getElementById('tvHuProgress');
-      const timerTxt = document.getElementById('tvHuTimer');
-      const card = document.getElementById('tvHuCard');
-
-      document.getElementById('tvHuCatBadge').textContent = `📌 ${liveState.huActiveCat}`;
-      document.getElementById('tvHuCorrectCount').textContent = liveState.huHistory.filter(h => h.status === 'correct').length;
-      timerTxt.textContent = `${liveState.huTimeLeft}s`;
-      bar.style.width = `${pct}%`;
-
-      if (liveState.huTimeLeft <= 10 && liveState.huStatus === 'playing') {
-        bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
-        timerTxt.className = 'text-2xl md:text-4xl text-rose-400 font-black';
-        card.classList.add('urgent-pulse');
-      } else {
-        bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
-        timerTxt.className = 'text-2xl md:text-4xl text-emerald-400 font-black';
-        card.classList.remove('urgent-pulse');
-      }
-
-      document.getElementById('tvHuReadyMsg').classList.toggle('hidden', liveState.huStatus !== 'ready');
-      document.getElementById('tvHuWordDisplay').classList.toggle('hidden', liveState.huStatus !== 'playing');
-      document.getElementById('tvHuSummaryDisplay').classList.toggle('hidden', liveState.huStatus !== 'summary');
-
-      if (liveState.huStatus === 'playing') {
-        document.getElementById('tvHuWordDisplay').textContent = liveState.huCurrentWord;
-      } else if (liveState.huStatus === 'summary') {
-        document.getElementById('tvHuSummaryGrid').innerHTML = liveState.huHistory.map(h => `
-          <div class="px-3 py-2 rounded-xl font-extrabold text-base flex items-center gap-2 ${h.status === 'correct' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">
-            <span>${h.status === 'correct' ? '✅' : '⏭️'}</span>
-            <span class="truncate">${h.word}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    async function renderTvZoom() {
-      const item = dbData.zoomItems[liveState.zmIndex] || dbData.zoomItems[0];
-      const steps = buildZoomStepsForItem(item);
-      const step = steps[liveState.zmStepIdx] || steps[0];
-      const imgEl = document.getElementById('tvZoomImg');
-      imgEl.src = await resolveImageSrc(item.img);
-      imgEl.style.transformOrigin = `${item.originX || 50}% ${item.originY || 50}%`;
-      imgEl.style.transform = `scale(${step.scale})`;
-
-      document.getElementById('tvZoomLevelBadge').textContent = `🔍 Phóng đại: ${step.label}`;
-      document.getElementById('tvZoomPointsBadge').textContent = `💎 +${step.points} Điểm`;
-      document.getElementById('tvZoomCounter').textContent = `Ảnh ${liveState.zmIndex + 1} / ${dbData.zoomItems.length}`;
-      document.getElementById('tvZoomHint').textContent = item.hint;
-
-      const ansEl = document.getElementById('tvZoomAnswer');
-      if (liveState.zmRevealed) {
-        ansEl.textContent = item.answer;
-        ansEl.className = 'text-2xl md:text-3xl font-black text-amber-300';
-      } else {
-        ansEl.textContent = '? ? ? ? ? ?';
-        ansEl.className = 'text-2xl md:text-3xl font-black text-slate-500';
-      }
-    }
-
-    function renderTvDhbc() {
-      const list = dbData.dhbcItems || [];
-      const item = list[liveState.dhbcIndex] || list[0];
-      if (!item) return;
-
-      const timeLeft = Math.max(0, liveState.dhbcTimer ?? 20);
-      const pct = Math.max(0, Math.min(100, (timeLeft / 20) * 100));
-      const timerEl = document.getElementById('tvDhbcTimer');
-      const progressEl = document.getElementById('tvDhbcProgress');
-      const cardEl = document.getElementById('tvDhbcCard');
-
-      document.getElementById('tvDhbcCounter').textContent = `Câu ${liveState.dhbcIndex + 1}/${list.length}`;
-      if (timerEl) {
-        timerEl.textContent = timeLeft > 0 ? `⏱️ ${timeLeft}s` : '⏰ HẾT GIỜ!';
-        if (timeLeft <= 5 && !liveState.dhbcRevealed) {
-          timerEl.className = 'bg-rose-950 border-2 border-rose-500 text-rose-400 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-pulse';
-        } else {
-          timerEl.className = 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
-        }
-      }
-
-      if (progressEl) {
-        progressEl.style.width = `${pct}%`;
-        progressEl.className = (timeLeft <= 5 && !liveState.dhbcRevealed)
-          ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
-          : 'h-full bg-cyan-400 rounded-full transition-all duration-300';
-      }
-
-      if (cardEl) {
-        cardEl.classList.toggle('urgent-pulse', timeLeft > 0 && timeLeft <= 5 && !liveState.dhbcRevealed);
-      }
-
-      document.getElementById('tvDhbcEmojis').textContent = item.emojis;
-      document.getElementById('tvDhbcHint').textContent = `💡 Gợi ý: ${item.hint}`;
-      const ansBox = document.getElementById('tvDhbcAnswerBox');
-      if (liveState.dhbcRevealed) {
-        ansBox.textContent = `🎉 ${item.answer}`;
-        ansBox.className = 'w-full py-3 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-amber-400 text-slate-950 shadow-lg';
-      } else {
-        ansBox.textContent = '🎯 ? ? ? ? ? ? ? ?';
-        ansBox.className = 'w-full py-3 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/90 text-slate-400 border border-slate-700 cursor-pointer';
-      }
-    }
-
-    function renderTvVuaTiengViet() {
-      const list = dbData.vuaTiengVietItems || [];
-      const item = list[liveState.vtvIndex] || list[0];
-      if (!item) return;
-
-      const timeLeft = Math.max(0, liveState.vtvTimer ?? 25);
-      const pct = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
-      const timerEl = document.getElementById('tvVtvTimer');
-      const progressEl = document.getElementById('tvVtvProgress');
-      const cardEl = document.getElementById('tvVtvCard');
-
-      document.getElementById('tvVtvCounter').textContent = `Câu ${liveState.vtvIndex + 1}/${list.length}`;
-      document.getElementById('tvVtvModeBadge').textContent = `👑 ${item.category || 'VUA TIẾNG VIỆT'}`;
-
-      if (timerEl) {
-        timerEl.textContent = timeLeft > 0 ? `⏱️ ${timeLeft}s` : '⏰ HẾT GIỜ!';
-        if (timeLeft <= 5 && !liveState.vtvRevealed) {
-          timerEl.className = 'bg-rose-950 border-2 border-rose-500 text-rose-400 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-pulse';
-        } else {
-          timerEl.className = 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
-        }
-      }
-
-      if (progressEl) {
-        progressEl.style.width = `${pct}%`;
-        progressEl.className = (timeLeft <= 5 && !liveState.vtvRevealed)
-          ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
-          : 'h-full bg-amber-400 rounded-full transition-all duration-300';
-      }
-
-      if (cardEl) {
-        cardEl.classList.toggle('urgent-pulse', timeLeft > 0 && timeLeft <= 5 && !liveState.vtvRevealed);
-      }
-
-      const tilesBox = document.getElementById('tvVtvTilesBox');
-      const promptEl = document.getElementById('tvVtvPrompt');
-
-      if (item.scrambled && item.scrambled.includes('/')) {
-        promptEl.textContent = 'Sắp xếp các chữ cái sau thành từ / cụm từ có nghĩa:';
-        const letters = item.scrambled.split('/').map(s => s.trim()).filter(Boolean);
-        tilesBox.innerHTML = letters.map(ch => `
-          <div class="vtv-tile w-12 h-14 sm:w-16 sm:h-20 md:w-20 md:h-24 rounded-2xl flex items-center justify-center font-black text-2xl sm:text-4xl md:text-5xl uppercase select-none">
-            ${ch}
-          </div>
-        `).join('');
-      } else {
-        promptEl.textContent = item.scrambled || 'Giải mã câu đố Tiếng Việt sau:';
-        tilesBox.innerHTML = '';
-      }
-
-      document.getElementById('tvVtvHint').textContent = `💡 Gợi ý: ${item.hint || 'Vận dụng vốn từ Tiếng Việt phong phú'}`;
-
-      const ansBox = document.getElementById('tvVtvAnswerBox');
-      if (liveState.vtvRevealed) {
-        ansBox.textContent = `👑 ĐÁP ÁN: ${item.answer}`;
-        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-2xl md:text-4xl tracking-wider bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-xl';
-      } else {
-        ansBox.textContent = '👑 ĐÁP ÁN: ? ? ? ? ? ? ?';
-        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer';
-      }
-    }
-
-    async function renderTvMusicGame() {
-      const list = dbData.musicItems || [];
-      const item = list[liveState.musicIndex] || list[0];
-      if (!item) return;
-
-      const timeLeft = Math.max(0, liveState.musicTimer ?? 25);
-      const pct = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
-      const timerEl = document.getElementById('tvMusicTimer');
-      const progressEl = document.getElementById('tvMusicProgress');
-      const cardEl = document.getElementById('tvMusicCard');
-      const eqBox = document.getElementById('tvMusicEqBox');
-      const discEl = document.getElementById('tvMusicDisc');
-      const statusEl = document.getElementById('tvMusicStatusLabel');
-
-      document.getElementById('tvMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
-
-      if (timerEl) {
-        timerEl.textContent = timeLeft > 0 ? `⏱️ ${timeLeft}s` : '⏰ HẾT GIỜ!';
-        if (timeLeft <= 5 && !liveState.musicRevealed) {
-          timerEl.className = 'bg-rose-950 border-2 border-rose-500 text-rose-400 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-pulse';
-        } else {
-          timerEl.className = 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
-        }
-      }
-
-      if (progressEl) {
-        progressEl.style.width = `${pct}%`;
-      }
-      if (cardEl) {
-        cardEl.classList.toggle('urgent-pulse', timeLeft > 0 && timeLeft <= 5 && !liveState.musicRevealed);
-      }
-
-      const isPlaying = !!liveState.musicPlaying;
-      if (eqBox) eqBox.classList.toggle('eq-paused', !isPlaying);
-      if (discEl) discEl.classList.toggle('animate-spin', isPlaying);
-      if (statusEl) {
-        statusEl.textContent = isPlaying
-          ? '🔊 ĐANG PHÁT NHẠC HIỆU — LẮNG NGHE VÀ GIƠ TAY ĐOÁN TÊN!'
-          : '⏸️ Nhạc đang tạm dừng — Chờ MC bấm phát nhạc!';
-      }
-
-      const parsed = parseMediaSourceInfo(item.mediaUrl);
-      const sourceBadge = document.getElementById('tvMusicSourceBadge');
-      if (sourceBadge) {
-        if (parsed.type === 'youtube') sourceBadge.textContent = '▶️ NGUỒN YOUTUBE';
-        else if (parsed.type === 'tiktok' || parsed.type === 'tiktok_link') sourceBadge.textContent = '🎵 NGUỒN TIKTOK';
-        else if (parsed.type === 'audio') sourceBadge.textContent = '🎧 FILE ÂM THANH';
-        else sourceBadge.textContent = '🎹 NHẠC HIỆU MẪU';
-      }
-
-      const audioEl = document.getElementById('tvMusicAudioEl');
-      const embedWrap = document.getElementById('tvMusicEmbedWrap');
-      const iframeEl = document.getElementById('tvMusicIframe');
-      const embedShield = document.getElementById('tvMusicEmbedShield');
-
-      const trackKey = `${item.id || liveState.musicIndex}_${item.mediaUrl || item.synthPreset}`;
-      const needRestart = (liveState.musicRestartNonce || 0) !== lastHandledMusicRestartNonce;
-      if (needRestart) {
-        lastHandledMusicRestartNonce = liveState.musicRestartNonce || 0;
-      }
-
-      if (parsed.type === 'youtube' || parsed.type === 'tiktok') {
-        stopSynthMelody();
-
-        // Nếu là link TikTok (cả link rút gọn vt.tiktok.com lẫn link đầy đủ), ưu tiên lấy luồng âm thanh MP3 trực tiếp
-        if (parsed.type === 'tiktok') {
-          const ttResolved = await resolveTikTokAudioStream(parsed.rawUrl);
-          if (ttResolved && ttResolved.audioUrl) {
-            if (embedWrap) embedWrap.classList.add('hidden');
-            if (iframeEl && iframeEl.src) iframeEl.src = '';
-            if (audioEl) {
-              if (currentLoadedTvMusicKey !== trackKey) {
-                currentLoadedTvMusicKey = trackKey;
-                audioEl.src = ttResolved.audioUrl;
-                audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
-              } else if (needRestart) {
-                audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
-              }
-              if (isPlaying) {
-                audioEl.play().catch(() => {
-                  if (statusEl) statusEl.textContent = '🔇 Hãy chạm vào màn hình TV 1 lần để trình duyệt cho phép phát âm thanh!';
-                });
+          const cellSize = cwSet.rows.length > 7 ? 'w-8 h-8 md:w-10 md:h-10 text-base md:text-xl' : 'w-9 h-9 md:w-11 md:h-11 text-lg md:text-2xl';
+          document.getElementById('tvCwGrid').innerHTML = rowModels.map((rm, rIdx) => {
+            const padCount = maxLeft - rm.keyIdx;
+            const isSelected = rIdx === liveState.cwActiveRow;
+            let cells = `<button ${isTvOnly ? '' : `onclick="remoteSelectCwRow(${rIdx})"`} class="w-8 h-8 rounded-lg font-black text-xs mr-1.5 shrink-0 ${isTvOnly ? 'cursor-default' : 'cursor-pointer'} ${isSelected ? 'bg-amber-400 text-slate-950 scale-110' : 'bg-slate-800 text-slate-200'}">${rIdx + 1}</button>`;
+            for (let p = 0; p < padCount; p++) cells += `<div class="${cellSize} shrink-0"></div>`;
+            for (let c = 0; c < rm.ans.length; c++) {
+              const isKeyCol = (c === rm.keyIdx);
+              const showChar = rm.revealed || liveState.cwKeywordSolved;
+              let cls = `${cellSize} cw-cell rounded-xl flex items-center justify-center font-black border-2 shrink-0 `;
+              if (showChar) {
+                cls += isKeyCol ? 'revealed bg-amber-400 border-amber-200 text-slate-950 shadow-md' : 'revealed bg-sky-500 border-sky-200 text-slate-950';
               } else {
-                audioEl.pause();
+                cls += isKeyCol ? 'bg-amber-500/25 border-amber-400 text-transparent' : 'bg-slate-900 border-slate-600 text-transparent';
+              }
+              if (isSelected && !showChar) cls += ' ring-2 ring-sky-300';
+              cells += `<div class="${cls}">${showChar ? rm.ans[c] : '•'}</div>`;
+            }
+            return `<div class="flex items-center gap-1">${cells}</div>`;
+          }).join('');
+        }
+        else if (g === 'game2') {
+          const el = document.getElementById('tv-game2');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          document.getElementById('tvHuCatBadge').textContent = liveState.huActiveCat || 'Tổng hợp';
+          const correctCount = (liveState.huHistory || []).filter(h => h.status === 'correct').length;
+          document.getElementById('tvHuCorrectCount').textContent = correctCount;
+          document.getElementById('tvHuTimer').textContent = `${liveState.huTimeLeft}s`;
+          const pct = Math.max(0, Math.min(100, (liveState.huTimeLeft / (liveState.huDuration || 60)) * 100));
+          document.getElementById('tvHuProgress').style.width = `${pct}%`;
+
+          const card = document.getElementById('tvHuCard');
+          card.classList.toggle('urgent-pulse', liveState.huStatus === 'playing' && liveState.huTimeLeft <= 10);
+
+          document.getElementById('tvHuReadyMsg').classList.toggle('hidden', liveState.huStatus !== 'ready');
+          document.getElementById('tvHuWordDisplay').classList.toggle('hidden', liveState.huStatus !== 'playing');
+          document.getElementById('tvHuSummaryDisplay').classList.toggle('hidden', liveState.huStatus !== 'summary');
+
+          if (liveState.huStatus === 'playing') {
+            document.getElementById('tvHuWordDisplay').textContent = liveState.huCurrentWord;
+          } else if (liveState.huStatus === 'summary') {
+            document.getElementById('tvHuSummaryGrid').innerHTML = (liveState.huHistory || []).map(h => `
+              <div class="p-2.5 rounded-xl font-extrabold text-sm ${h.status === 'correct' ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200' : 'bg-rose-500/25 border border-rose-400 text-rose-200'}">
+                ${h.status === 'correct' ? '✅' : '⏭️'} ${h.word}
+              </div>
+            `).join('');
+          }
+        }
+        else if (g === 'game3') {
+          const el = document.getElementById('tv-game3');
+          el.classList.remove('hidden'); el.classList.add('grid');
+          const list = dbData.zoomItems || [];
+          const item = list[liveState.zmIndex] || list[0];
+          const steps = buildZoomStepsForItem(item);
+          const step = steps[liveState.zmStepIdx] || steps[0];
+
+          document.getElementById('tvZoomCounter').textContent = `Câu ${liveState.zmIndex + 1} / ${list.length}`;
+          document.getElementById('tvZoomLevelBadge').textContent = `🔍 Phóng đại: ${step.label}`;
+          document.getElementById('tvZoomPointsBadge').textContent = `💎 +${step.points} Điểm`;
+          document.getElementById('tvZoomHint').textContent = item.hint;
+
+          const imgEl = document.getElementById('tvZoomImg');
+          const resolvedUrl = await resolveImageSrc(item.img);
+          if (imgEl.dataset.curRef !== item.img) {
+            imgEl.dataset.curRef = item.img;
+            imgEl.src = resolvedUrl;
+          }
+          imgEl.style.transformOrigin = `${item.originX || 50}% ${item.originY || 50}%`;
+          imgEl.style.transform = `scale(${step.scale})`;
+
+          const ansEl = document.getElementById('tvZoomAnswer');
+          if (liveState.zmRevealed) {
+            ansEl.textContent = `🎉 ${item.answer}`;
+            ansEl.className = 'text-2xl md:text-3xl font-black text-emerald-400';
+          } else {
+            ansEl.textContent = '? ? ? ? ? ?';
+            ansEl.className = 'text-2xl md:text-3xl font-black text-slate-500';
+          }
+        }
+        else if (g === 'game4') {
+          const el = document.getElementById('tv-game4');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          drawWheelCanvas(liveState.wheelAngle || 0);
+          document.getElementById('tvWheelResult').textContent = liveState.wheelResult || (isTvOnly ? 'Đang chờ MC bấm QUAY trên Điện thoại / iPad!' : 'Bấm QUAY để thử vận may!');
+          const wheelBtn = document.getElementById('tvWheelCenterBtn');
+          if (wheelBtn) wheelBtn.classList.toggle('cursor-default', isTvOnly);
+        }
+        else if (g === 'game5') {
+          const el = document.getElementById('tv-game5');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          const list = dbData.dhbcItems || [];
+          const item = list[liveState.dhbcIndex] || list[0];
+          const timeLeft = typeof liveState.dhbcTimer === 'number' ? liveState.dhbcTimer : 20;
+
+          document.getElementById('tvDhbcCounter').textContent = `Câu ${liveState.dhbcIndex + 1}/${list.length}`;
+          document.getElementById('tvDhbcEmojis').textContent = item.emojis;
+          document.getElementById('tvDhbcHint').textContent = `💡 Gợi ý: ${item.hint}`;
+
+          const timerEl = document.getElementById('tvDhbcTimer');
+          const progEl = document.getElementById('tvDhbcProgress');
+          const cardEl = document.getElementById('tvDhbcCard');
+          if (timerEl) {
+            timerEl.textContent = `⏱️ ${timeLeft}s`;
+            timerEl.className = timeLeft <= 5 && !liveState.dhbcRevealed
+              ? 'bg-rose-950 border-2 border-rose-400 text-rose-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-bounce'
+              : 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
+          }
+          if (progEl) {
+            const pct = Math.max(0, Math.min(100, (timeLeft / 20) * 100));
+            progEl.style.width = `${pct}%`;
+            progEl.className = timeLeft <= 5 && !liveState.dhbcRevealed
+              ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+              : 'h-full bg-cyan-400 rounded-full transition-all duration-300';
+          }
+          if (cardEl) {
+            cardEl.classList.toggle('urgent-pulse', !liveState.dhbcRevealed && timeLeft > 0 && timeLeft <= 5);
+          }
+
+          const box = document.getElementById('tvDhbcAnswerBox');
+          box.classList.toggle('cursor-pointer', !isTvOnly);
+          if (liveState.dhbcRevealed) {
+            box.textContent = `🎉 ${item.answer}`;
+            box.className = `w-full py-3.5 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-xl ${isTvOnly ? '' : 'cursor-pointer'}`;
+          } else {
+            box.textContent = '🎯 ? ? ? ? ? ? ? ?';
+            box.className = `w-full py-3 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/90 text-slate-400 border border-slate-700 ${isTvOnly ? '' : 'cursor-pointer'}`;
+          }
+        }
+        else if (g === 'game6') {
+          const el = document.getElementById('tv-game6');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          const list = dbData.vuaTiengVietItems || [];
+          const item = list[liveState.vtvIndex] || list[0];
+          const timeLeft = typeof liveState.vtvTimer === 'number' ? liveState.vtvTimer : 25;
+
+          document.getElementById('tvVtvCounter').textContent = `Câu ${liveState.vtvIndex + 1}/${list.length}`;
+          document.getElementById('tvVtvModeBadge').textContent = `👑 ${item.category || 'VUA TIẾNG VIỆT'}`;
+          document.getElementById('tvVtvHint').textContent = `💡 Gợi ý: ${item.hint || 'Suy nghĩ thật nhanh!'}`;
+
+          const timerEl = document.getElementById('tvVtvTimer');
+          const progEl = document.getElementById('tvVtvProgress');
+          const cardEl = document.getElementById('tvVtvCard');
+          if (timerEl) {
+            timerEl.textContent = `⏱️ ${timeLeft}s`;
+            timerEl.className = timeLeft <= 5 && !liveState.vtvRevealed
+              ? 'bg-rose-950 border-2 border-rose-400 text-rose-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-bounce'
+              : 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
+          }
+          if (progEl) {
+            const pct = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
+            progEl.style.width = `${pct}%`;
+            progEl.className = timeLeft <= 5 && !liveState.vtvRevealed
+              ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+              : 'h-full bg-amber-400 rounded-full transition-all duration-300';
+          }
+          if (cardEl) {
+            cardEl.classList.toggle('urgent-pulse', !liveState.vtvRevealed && timeLeft > 0 && timeLeft <= 5);
+          }
+
+          const promptEl = document.getElementById('tvVtvPrompt');
+          const tilesBox = document.getElementById('tvVtvTilesBox');
+          const rawScrambled = (item.scrambled || '').trim();
+
+          if (rawScrambled.includes('/')) {
+            promptEl.textContent = 'Sắp xếp các chữ cái sau thành từ / cụm từ có nghĩa:';
+            const letters = rawScrambled.split('/').map(s => s.trim()).filter(Boolean);
+            tilesBox.classList.remove('hidden');
+            tilesBox.innerHTML = letters.map(ch => `
+              <div class="vtv-tile w-12 h-14 sm:w-14 sm:h-16 md:w-16 md:h-20 rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl uppercase select-none">
+                ${ch}
+              </div>
+            `).join('');
+          } else {
+            promptEl.textContent = rawScrambled || 'Thử thách Vua Tiếng Việt!';
+            tilesBox.classList.add('hidden');
+            tilesBox.innerHTML = '';
+          }
+
+          const box = document.getElementById('tvVtvAnswerBox');
+          box.classList.toggle('cursor-pointer', !isTvOnly);
+          if (liveState.vtvRevealed) {
+            box.textContent = `👑 ĐÁP ÁN: ${item.answer}`;
+            box.className = `w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-slate-950 shadow-xl ${isTvOnly ? '' : 'cursor-pointer'}`;
+          } else {
+            box.textContent = '👑 ĐÁP ÁN: ? ? ? ? ? ? ?';
+            box.className = `w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 ${isTvOnly ? '' : 'cursor-pointer'}`;
+          }
+        }
+        else if (g === 'game7') {
+          const el = document.getElementById('tv-game7');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          const list = dbData.musicItems || [];
+          const item = list[liveState.musicIndex] || list[0];
+          const timeLeft = typeof liveState.musicTimer === 'number' ? liveState.musicTimer : 25;
+          const isPlaying = !!liveState.musicPlaying && !liveState.musicRevealed;
+
+          document.getElementById('tvMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
+          document.getElementById('tvMusicHint').textContent = `💡 Gợi ý: ${item.hint || 'Lắng nghe giai điệu mở đầu chương trình!'}`;
+
+          const timerEl = document.getElementById('tvMusicTimer');
+          const progEl = document.getElementById('tvMusicProgress');
+          const cardEl = document.getElementById('tvMusicCard');
+          if (timerEl) {
+            timerEl.textContent = `⏱️ ${timeLeft}s`;
+            timerEl.className = timeLeft <= 5 && !liveState.musicRevealed
+              ? 'bg-rose-950 border-2 border-rose-400 text-rose-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg animate-bounce'
+              : 'bg-slate-950 border-2 border-amber-400 text-amber-300 font-black px-4 py-1.5 rounded-2xl text-2xl md:text-4xl shadow-lg';
+          }
+          if (progEl) {
+            const pct = Math.max(0, Math.min(100, (timeLeft / 25) * 100));
+            progEl.style.width = `${pct}%`;
+          }
+          if (cardEl) {
+            cardEl.classList.toggle('urgent-pulse', !liveState.musicRevealed && timeLeft > 0 && timeLeft <= 5);
+          }
+
+          const discEl = document.getElementById('tvMusicDisc');
+          const eqBox = document.getElementById('tvMusicEqBox');
+          const statusLbl = document.getElementById('tvMusicStatusLabel');
+          if (discEl) discEl.classList.toggle('animate-spin', isPlaying);
+          if (eqBox) eqBox.classList.toggle('eq-paused', !isPlaying);
+
+          const mediaInfo = parseMediaSourceInfo(item.mediaUrl);
+          const audioEl = document.getElementById('tvMusicAudioEl');
+          const embedWrap = document.getElementById('tvMusicEmbedWrap');
+          const iframeEl = document.getElementById('tvMusicIframe');
+          const musicKey = `${liveState.musicIndex}:${item.mediaUrl || item.synthPreset}`;
+          const restartTriggered = (liveState.musicRestartNonce || 0) !== lastHandledMusicRestartNonce;
+          if (restartTriggered) lastHandledMusicRestartNonce = liveState.musicRestartNonce || 0;
+
+          if (!isPlaying) {
+            stopSynthMelody();
+            if (audioEl && !audioEl.paused) audioEl.pause();
+            if (iframeEl && iframeEl.src) {
+              iframeEl.src = '';
+              currentLoadedTvMusicKey = '';
+            }
+            if (embedWrap) embedWrap.classList.add('hidden');
+            if (statusLbl) {
+              statusLbl.textContent = liveState.musicRevealed
+                ? '🎉 Đã mở đáp án chương trình!'
+                : '⏸️ Đang tạm dừng nhạc hiệu — Chờ MC bấm phát nhạc!';
+            }
+          } else {
+            if (statusLbl) statusLbl.textContent = '🔊 Đang phát nhạc hiệu bí mật... Hãy lắng nghe!';
+            if (mediaInfo.type === 'synth') {
+              if (embedWrap) embedWrap.classList.add('hidden');
+              if (!synthMelodyTimer || restartTriggered) {
+                startSynthMelody(item.synthPreset || 'thoisu');
+              }
+            } else if (mediaInfo.type === 'audio') {
+              stopSynthMelody();
+              if (embedWrap) embedWrap.classList.add('hidden');
+              if (audioEl) {
+                if (currentLoadedTvMusicKey !== musicKey || restartTriggered) {
+                  currentLoadedTvMusicKey = musicKey;
+                  const resolvedAudio = await resolveImageSrc(item.mediaUrl);
+                  audioEl.src = resolvedAudio;
+                  audioEl.currentTime = parseInt(item.startSec, 10) || 0;
+                }
+                audioEl.muted = isMuted;
+                audioEl.play().catch(() => {
+                  if (statusLbl) statusLbl.textContent = '⚠️ Trình duyệt chặn tự phát âm thanh: Hãy chạm vào màn hình TV 1 lần!';
+                });
+              }
+            } else {
+              stopSynthMelody();
+              if (audioEl && !audioEl.paused) audioEl.pause();
+              const startSec = parseInt(item.startSec, 10) || 0;
+
+              if (mediaInfo.type === 'tiktok') {
+                if (currentLoadedTvMusicKey !== musicKey || restartTriggered) {
+                  currentLoadedTvMusicKey = musicKey;
+                  if (statusLbl) statusLbl.textContent = '⏳ Đang trích xuất âm thanh từ TikTok...';
+                  const ttData = await resolveTikTokAudioStream(mediaInfo.rawUrl);
+                  if (ttData && ttData.audioUrl && audioEl) {
+                    if (embedWrap) embedWrap.classList.add('hidden');
+                    audioEl.src = ttData.audioUrl;
+                    audioEl.currentTime = startSec;
+                    audioEl.muted = isMuted;
+                    audioEl.play().then(() => {
+                      if (statusLbl) statusLbl.textContent = '🔊 Đang phát âm thanh từ TikTok!';
+                    }).catch(() => {
+                      if (statusLbl) statusLbl.textContent = '⚠️ Chạm vào màn hình TV để cho phép phát nhạc TikTok!';
+                    });
+                  } else if (embedWrap && iframeEl) {
+                    const vidId = (ttData && ttData.videoId) || mediaInfo.videoId;
+                    if (vidId) {
+                      embedWrap.classList.remove('hidden');
+                      iframeEl.src = `https://www.tiktok.com/player/v1/${vidId}?autoplay=1&music_info=0&description=0&rel=0`;
+                      const unblockBtn = document.getElementById('tvMusicUnblockBtn');
+                      if (unblockBtn) unblockBtn.classList.remove('hidden');
+                    } else if (statusLbl) {
+                      statusLbl.textContent = '⚠️ Không trích xuất được audio từ link TikTok rút gọn này. Hãy dán link video đầy đủ (tiktok.com/@.../video/...)!';
+                    }
+                  }
+                } else if (audioEl && audioEl.src && audioEl.paused) {
+                  audioEl.muted = isMuted;
+                  audioEl.play().catch(() => {});
+                }
+              } else if (embedWrap && iframeEl) {
+                embedWrap.classList.remove('hidden');
+                if (currentLoadedTvMusicKey !== musicKey || restartTriggered) {
+                  currentLoadedTvMusicKey = musicKey;
+                  iframeEl.src = `https://www.youtube.com/embed/${mediaInfo.videoId}?autoplay=1&start=${startSec}&controls=0&rel=0&playsinline=1&enablejsapi=1`;
+                }
               }
             }
-            document.getElementById('tvMusicHint').textContent = `💡 Gợi ý: ${item.hint || 'Lắng nghe giai điệu quen thuộc!'}`;
-            const ansBox = document.getElementById('tvMusicAnswerBox');
-            if (liveState.musicRevealed) {
-              ansBox.textContent = `🎵 ĐÁP ÁN: ${item.answer}`;
-              ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-2xl md:text-4xl tracking-wider bg-gradient-to-r from-pink-500 via-amber-400 to-yellow-300 text-slate-950 shadow-xl';
-            } else {
-              ansBox.textContent = '🎵 ĐÁP ÁN: ? ? ? ? ? ? ?';
-              ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer';
-            }
-            return;
-          }
-          if (ttResolved && ttResolved.videoId && !parsed.videoId) {
-            parsed.videoId = ttResolved.videoId;
-          }
-        }
-
-        if (audioEl) { try { audioEl.pause(); } catch (e) {} }
-        if (embedWrap) embedWrap.classList.remove('hidden');
-        if (embedShield) {
-          embedShield.classList.toggle('hidden', !!liveState.musicRevealed);
-          embedShield.classList.remove('pointer-events-none');
-        }
-        const unblockBtn = document.getElementById('tvMusicUnblockBtn');
-
-        if (isPlaying) {
-          const startSec = Math.max(0, parseInt(item.startSec, 10) || 0);
-          const targetSrc = parsed.type === 'youtube'
-            ? `https://www.youtube.com/embed/${parsed.videoId}?autoplay=1&start=${startSec}&controls=0&rel=0`
-            : (parsed.videoId ? `https://www.tiktok.com/player/v1/${parsed.videoId}?autoplay=1&controls=0&description=0&music_info=0` : '');
-          if (targetSrc && iframeEl && (currentLoadedTvMusicKey !== trackKey || needRestart || !iframeEl.src)) {
-            currentLoadedTvMusicKey = trackKey;
-            iframeEl.src = targetSrc;
-            if (unblockBtn && parsed.type === 'tiktok') unblockBtn.classList.remove('hidden');
-          } else if (!targetSrc && statusEl) {
-            statusEl.textContent = '⚠️ Không thể tải luồng TikTok này — Hãy thử dán link TikTok đầy đủ hoặc tải file MP3 lên!';
-          }
-        } else {
-          if (iframeEl && iframeEl.src) {
-            iframeEl.src = '';
-            currentLoadedTvMusicKey = '';
-          }
-        }
-      } else if (parsed.type === 'audio') {
-        stopSynthMelody();
-        if (embedWrap) embedWrap.classList.add('hidden');
-        if (iframeEl && iframeEl.src) iframeEl.src = '';
-
-        if (audioEl) {
-          if (currentLoadedTvMusicKey !== trackKey) {
-            currentLoadedTvMusicKey = trackKey;
-            const resolvedSrc = await resolveImageSrc(item.mediaUrl);
-            audioEl.src = resolvedSrc;
-            audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
-          } else if (needRestart) {
-            audioEl.currentTime = Math.max(0, parseInt(item.startSec, 10) || 0);
           }
 
-          if (isPlaying) {
-            audioEl.play().catch(() => {});
+          const box = document.getElementById('tvMusicAnswerBox');
+          box.classList.toggle('cursor-pointer', !isTvOnly);
+          if (liveState.musicRevealed) {
+            box.textContent = `🎵 ĐÁP ÁN: ${item.answer}`;
+            box.className = `w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 shadow-xl ${isTvOnly ? '' : 'cursor-pointer'}`;
           } else {
-            audioEl.pause();
+            box.textContent = '🎵 ĐÁP ÁN: ? ? ? ? ? ? ?';
+            box.className = `w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 ${isTvOnly ? '' : 'cursor-pointer'}`;
           }
         }
-      } else {
-        // Nhạc hiệu tổng hợp tích hợp sẵn (không cần mạng vẫn phát chuẩn)
-        if (embedWrap) embedWrap.classList.add('hidden');
-        if (iframeEl && iframeEl.src) iframeEl.src = '';
-        if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+        else if (g === 'custom') {
+          const el = document.getElementById('tv-custom');
+          el.classList.remove('hidden'); el.classList.add('flex');
+          const cg = (dbData.customGames || []).find(x => x.id === liveState.cgGameId) || (dbData.customGames || [])[0];
+          if (!cg) return;
+          document.getElementById('tvCustomIcon').textContent = cg.icon || '🎯';
+          document.getElementById('tvCustomTitle').textContent = cg.title;
+          document.getElementById('tvCustomRule').textContent = cg.rule || '';
+          const qs = cg.questions || [];
+          const q = qs[liveState.cgQIndex] || { text: 'Chưa có câu hỏi', options: [], answer: '', img: '' };
+          document.getElementById('tvCustomCounter').textContent = `Câu ${(liveState.cgQIndex || 0) + 1}/${qs.length}`;
+          document.getElementById('tvCustomTimer').textContent = `⏱️ ${liveState.cgTimer}s`;
+          document.getElementById('tvCustomQuestion').textContent = q.text;
 
-        if (isPlaying) {
-          if (!synthMelodyTimer || currentLoadedTvMusicKey !== trackKey || needRestart) {
-            currentLoadedTvMusicKey = trackKey;
-            startSynthMelody(item.synthPreset || 'thoisu');
+          const imgWrap = document.getElementById('tvCustomImgWrap');
+          const imgEl = document.getElementById('tvCustomImg');
+          if (q.img) {
+            imgWrap.classList.remove('hidden');
+            imgEl.src = await resolveImageSrc(q.img);
+          } else {
+            imgWrap.classList.add('hidden');
           }
-        } else {
-          stopSynthMelody();
+
+          const optBox = document.getElementById('tvCustomOptions');
+          if (q.options && q.options.length) {
+            optBox.innerHTML = q.options.map(opt => {
+              const isCorrect = liveState.cgAnswerRevealed && opt.trim().toLowerCase() === q.answer.trim().toLowerCase();
+              return `<div class="p-3 rounded-xl font-extrabold text-base md:text-lg border-2 ${isCorrect ? 'bg-emerald-500 text-slate-950 border-white shadow-lg' : 'bg-slate-900 text-white border-slate-700'}">${opt}</div>`;
+            }).join('');
+          } else {
+            optBox.innerHTML = '';
+          }
+
+          const ansBox = document.getElementById('tvCustomAnswerBox');
+          ansBox.classList.toggle('hidden', !liveState.cgAnswerRevealed);
+          ansBox.textContent = `✅ ĐÁP ÁN: ${q.answer}`;
         }
-      }
 
-      document.getElementById('tvMusicHint').textContent = `💡 Gợi ý: ${item.hint || 'Lắng nghe giai điệu quen thuộc!'}`;
-
-      const ansBox = document.getElementById('tvMusicAnswerBox');
-      if (liveState.musicRevealed) {
-        ansBox.textContent = `🎵 ĐÁP ÁN: ${item.answer}`;
-        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-2xl md:text-4xl tracking-wider bg-gradient-to-r from-pink-500 via-amber-400 to-yellow-300 text-slate-950 shadow-xl';
-      } else {
-        ansBox.textContent = '🎵 ĐÁP ÁN: ? ? ? ? ? ? ?';
-        ansBox.className = 'w-full py-3.5 px-4 rounded-2xl font-black text-xl md:text-3xl tracking-wider bg-slate-950/95 text-slate-400 border-2 border-slate-700 cursor-pointer';
+        if (currentAppMode === 'solo') renderSoloControlDock();
+      } catch (err) {
+        console.error('renderTvView error:', err);
       }
     }
 
-    async function renderTvCustomGame() {
-      const cg = (dbData.customGames || []).find(g => g.id === liveState.cgGameId) || (dbData.customGames || [])[0];
-      if (!cg) return;
-      const q = cg.questions[liveState.cgQIndex] || { text: 'Chưa có câu hỏi trong game này', options: [], answer: '' };
-
-      document.getElementById('tvCustomIcon').textContent = cg.icon;
-      document.getElementById('tvCustomTitle').textContent = cg.title;
-      document.getElementById('tvCustomRule').textContent = cg.rule;
-      document.getElementById('tvCustomCounter').textContent = `Câu ${liveState.cgQIndex + 1} / ${Math.max(1, cg.questions.length)}`;
-      document.getElementById('tvCustomTimer').textContent = `⏱️ ${liveState.cgTimer}s`;
-      document.getElementById('tvCustomQuestion').textContent = q.text;
-
-      const imgWrap = document.getElementById('tvCustomImgWrap');
-      if (q.img) {
-        imgWrap.classList.remove('hidden');
-        document.getElementById('tvCustomImg').src = await resolveImageSrc(q.img);
-      } else {
-        imgWrap.classList.add('hidden');
-      }
-
-      document.getElementById('tvCustomOptions').innerHTML = (q.options || []).map(opt => `
-        <div class="bg-slate-800/90 border border-slate-600 px-4 py-2.5 rounded-xl font-extrabold text-base md:text-lg text-sky-200">${opt}</div>
-      `).join('');
-
-      const ansBox = document.getElementById('tvCustomAnswerBox');
-      if (liveState.cgAnswerRevealed) {
-        ansBox.classList.remove('hidden');
-        ansBox.textContent = `✅ ĐÁP ÁN: ${q.answer}`;
-      } else {
-        ansBox.classList.add('hidden');
-      }
-    }
-
+    /* =====================================================================
+8. THANH ĐIỀU KHIỂN DÀNH CHO CHẾ ĐỘ CHƠI 1 MÁY (SOLO DOCK)
+    ====================================================================== */
     function renderSoloControlDock() {
       const dock = document.getElementById('soloControlDock');
       if (!dock) return;
       const g = liveState.activeGame || 'lobby';
-      let gameActions = '';
 
-      if (liveState.isWaitingScreen && g !== 'lobby') {
-        gameActions = `
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-amber-300 hidden sm:inline">📢 Bước 1: Giới thiệu luật chơi</span>
-            <button onclick="remoteGoToStageSelect()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs shadow">📋 Chọn Phần Chơi / Câu Hỏi →</button>
-          </div>
+      const scoreBar = `
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-xs font-black text-sky-300">T1:</span>
+          <button onclick="remoteAdjustScore(1, 10)" class="bg-emerald-500 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(1, -10)" class="bg-rose-600 text-white font-black px-2 py-1 rounded-lg text-xs">-10</button>
+          <span class="text-xs font-black text-amber-300 ml-1">T2:</span>
+          <button onclick="remoteAdjustScore(2, 10)" class="bg-emerald-500 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
+          <button onclick="remoteAdjustScore(2, -10)" class="bg-rose-600 text-white font-black px-2 py-1 rounded-lg text-xs">-10</button>
+        </div>
+      `;
+
+      let gameBtns = '';
+      if (liveState.isWaitingScreen) {
+        gameBtns = `
+          <button onclick="remoteGoToStageSelect()" class="bg-amber-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xs">📋 Sang Bước 2: Chọn Câu Hỏi</button>
+          <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xs">🚀 Vào Ngay Câu 1</button>
         `;
-      } else if (liveState.isSelectingStage && g !== 'lobby') {
-        gameActions = `
-          <div class="flex items-center gap-2">
-            <button onclick="remoteBackToWaitingRules()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-amber-400/40">📜 Luật Chơi</button>
-            <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs shadow">🚀 Vào Câu 1</button>
-          </div>
+      } else if (liveState.isSelectingStage) {
+        gameBtns = `
+          <button onclick="remoteBackToWaitingRules()" class="bg-slate-800 text-amber-300 font-bold px-3 py-1.5 rounded-xl text-xs border border-amber-400/50">📜 Xem Luật Chơi</button>
+          <button onclick="remoteStartSelectedStage(0)" class="bg-emerald-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xs">🚀 Vào Câu 1</button>
         `;
       } else if (g === 'lobby') {
-        gameActions = `<span class="text-xs font-bold text-slate-200">👆 Chạm vào thẻ trò chơi phía trên để bắt đầu!</span>`;
+        gameBtns = `<span class="text-xs text-slate-300 font-bold">👆 Chọn trò chơi phía trên để bắt đầu</span>`;
       } else if (g === 'game1') {
-        const cwSet = (dbData.crosswordSets || [])[liveState.cwSetIdx] || (dbData.crosswordSets || [])[0];
-        const rowBtns = cwSet ? cwSet.rows.map((_, i) => `
-          <button onclick="remoteSelectCwRow(${i})" class="px-2 py-1 rounded-lg text-xs font-black ${i === liveState.cwActiveRow ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">H${i + 1}</button>
-        `).join('') : '';
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1">
-            ${rowBtns}
-            <button onclick="remoteToggleCwTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.cwTimer}s)</button>
-            <button onclick="remoteRevealCwRow()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Mở Hàng</button>
-            <button onclick="remoteSolveCwKeyword()" class="bg-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🏆 Từ Khóa</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteRevealCwRow()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">✅ Mở Hàng</button>
+          <button onclick="remoteNextCwRow()" class="bg-sky-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Hàng Sau</button>
+          <button onclick="remoteSolveCwKeyword()" class="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">🏆 Từ Khóa</button>
+          <button onclick="remoteToggleCwTimer()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">⏱️ 20s</button>
         `;
       } else if (g === 'game2') {
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="remoteStartOrPauseHu()" class="bg-sky-500 text-slate-950 font-black px-3 py-1 rounded-lg text-xs">▶️ Chạy / Tạm Dừng</button>
-            <button onclick="remoteHuSkip()" class="bg-amber-500 text-slate-950 font-black px-3 py-1 rounded-lg text-xs">⏭️ Bỏ Qua</button>
-            <button onclick="remoteHuCorrect()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-lg text-xs">✅ Đúng (+10đ)</button>
-            <button onclick="remotePrepareHu()" class="bg-slate-800 text-slate-200 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">🔄 Vòng Mới</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteStartOrPauseHu()" class="bg-sky-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">▶️ Chạy/Dừng</button>
+          <button onclick="remoteHuCorrect()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">✅ Đúng</button>
+          <button onclick="remoteHuSkip()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Bỏ Qua</button>
+          <button onclick="remotePrepareHu()" class="bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">🔄 Mới</button>
         `;
       } else if (g === 'game3') {
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="remoteZoomOut()" class="bg-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🔭 Thu Nhỏ</button>
-            <button onclick="remoteRevealZoom()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🎉 Mở Đáp Án</button>
-            <button onclick="remoteNextZoom()" class="bg-slate-800 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Ảnh Sau</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteZoomOut()" class="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">🔭 Thu Nhỏ</button>
+          <button onclick="remoteRevealZoom()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">🎉 Mở Đáp Án</button>
+          <button onclick="remoteNextZoom()" class="bg-sky-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Ảnh Sau</button>
         `;
       } else if (g === 'game4') {
-        gameActions = `
-          <div class="flex items-center gap-1.5">
-            <button onclick="remoteSpinWheel()" class="bg-rose-500 hover:bg-rose-400 text-white font-black px-3.5 py-1 rounded-lg text-xs">🎡 Quay Vòng Quay May Mắn</button>
-          </div>
-        `;
+        gameBtns = `<button onclick="remoteSpinWheel()" class="bg-rose-500 text-white font-black px-4 py-1.5 rounded-xl text-xs">🎡 QUAY VÒNG MAY MẮN</button>`;
       } else if (g === 'game5') {
-        const list = dbData.dhbcItems || [];
-        const dhOpts = list.map((d, i) => `<option value="${i}" ${i === liveState.dhbcIndex ? 'selected' : ''}>Câu ${i + 1}: ${d.emojis}</option>`).join('');
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1">
-            <select onchange="remoteLoadDhbc(this.value)" class="bg-slate-800 border border-cyan-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs">${dhOpts}</select>
-            <button onclick="remoteToggleDhbcTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.dhbcTimer}s)</button>
-            <button onclick="remoteRevealDhbc()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Đáp Án</button>
-            <button onclick="remoteNextDhbc()" class="bg-slate-800 text-cyan-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Câu Sau</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteRevealDhbc()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">✅ Mở Đáp Án</button>
+          <button onclick="remoteNextDhbc()" class="bg-cyan-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Câu Sau</button>
+          <button onclick="remoteToggleDhbcTimer()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">⏱️ 20s</button>
         `;
       } else if (g === 'game6') {
-        const list = dbData.vuaTiengVietItems || [];
-        const vtvOpts = list.map((v, i) => `<option value="${i}" ${i === liveState.vtvIndex ? 'selected' : ''}>Câu ${i + 1}</option>`).join('');
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1">
-            <select onchange="remoteLoadVtv(this.value)" class="bg-slate-800 border border-amber-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs">${vtvOpts}</select>
-            <button onclick="remoteToggleVtvTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.vtvTimer}s)</button>
-            <button onclick="remoteRevealVtv()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">👑 Đáp Án</button>
-            <button onclick="remoteNextVtv()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Câu Sau</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteRevealVtv()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">👑 Mở Đáp Án</button>
+          <button onclick="remoteNextVtv()" class="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Câu Sau</button>
+          <button onclick="remoteToggleVtvTimer()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">⏱️ 25s</button>
         `;
       } else if (g === 'game7') {
-        const list = dbData.musicItems || [];
-        const mOpts = list.map((m, i) => `<option value="${i}" ${i === liveState.musicIndex ? 'selected' : ''}>Bài ${i + 1}</option>`).join('');
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1">
-            <select onchange="remoteLoadMusic(this.value)" class="bg-slate-800 border border-pink-400/50 text-white font-bold px-2 py-1 rounded-lg text-xs">${mOpts}</select>
-            <button onclick="remoteToggleMusicPlay()" class="bg-pink-500 text-white font-black px-2.5 py-1 rounded-lg text-xs">${liveState.musicPlaying ? '⏸️ Dừng' : '▶️ Phát'}</button>
-            <button onclick="remoteToggleMusicTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.musicTimer}s)</button>
-            <button onclick="remoteRevealMusic()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">🎉 Đáp Án</button>
-            <button onclick="remoteNextMusic()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Bài Sau</button>
-          </div>
+        gameBtns = `
+          <button onclick="remoteToggleMusicPlay()" class="bg-pink-500 text-white font-black px-3 py-1.5 rounded-xl text-xs">${liveState.musicPlaying ? '⏸️ Tạm Dừng' : '▶️ Phát Nhạc'}</button>
+          <button onclick="remoteRevealMusic()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">🎉 Mở Đáp Án</button>
+          <button onclick="remoteNextMusic()" class="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Bài Sau</button>
+          <button onclick="remoteToggleMusicTimer()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">⏱️ 25s</button>
         `;
-      } else if (g.startsWith('custom:')) {
-        gameActions = `
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="remoteToggleCustomTimer()" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-xs">⏱️ Giờ (${liveState.cgTimer}s)</button>
-            <button onclick="remoteRevealCustomAnswer()" class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✅ Mở Đáp Án</button>
-            <button onclick="remoteNextCustomQuestion()" class="bg-slate-800 text-purple-300 font-bold px-2.5 py-1 rounded-lg text-xs border border-slate-600">⏭️ Câu Sau</button>
-          </div>
+      } else if (g === 'custom') {
+        gameBtns = `
+          <button onclick="remoteRevealCustomAnswer()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">✅ Mở Đáp Án</button>
+          <button onclick="remoteNextCustomQuestion()" class="bg-purple-500 text-white font-black px-3 py-1.5 rounded-xl text-xs">⏭️ Câu Sau</button>
+          <button onclick="remoteToggleCustomTimer()" class="bg-slate-800 text-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">⏱️ Giờ</button>
         `;
       }
 
       dock.innerHTML = `
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1">
-            <span class="text-xs font-black text-sky-300">Đ1:</span>
-            <button onclick="remoteAdjustScore(1, 10)" class="bg-emerald-500 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
-            <button onclick="remoteAdjustScore(1, -10)" class="bg-rose-600 text-white font-black px-2 py-1 rounded-lg text-xs">-10</button>
-            <span class="text-xs font-black text-amber-300 ml-2">Đ2:</span>
-            <button onclick="remoteAdjustScore(2, 10)" class="bg-emerald-500 text-slate-950 font-black px-2 py-1 rounded-lg text-xs">+10</button>
-            <button onclick="remoteAdjustScore(2, -10)" class="bg-rose-600 text-white font-black px-2 py-1 rounded-lg text-xs">-10</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="remoteSelectGame('lobby')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs border border-slate-600">🏠 Sảnh</button>
+            ${gameBtns}
           </div>
-          <div>${gameActions}</div>
-          <div class="flex items-center gap-1">
-            <button onclick="triggerSoundEffect('correct')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold px-2 py-1 rounded-lg text-xs">🔔</button>
-            <button onclick="triggerSoundEffect('wrong')" class="bg-rose-500/20 border border-rose-400/50 text-rose-300 font-bold px-2 py-1 rounded-lg text-xs">🚨</button>
-            <button onclick="triggerSoundEffect('victory')" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold px-2 py-1 rounded-lg text-xs">🎉</button>
-            ${(g !== 'lobby' && !liveState.isWaitingScreen && !liveState.isSelectingStage) ? `<button onclick="remoteGoToStageSelect()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">📋 Chọn Câu</button>` : ''}
-            <button onclick="remoteSelectGame('lobby')" class="bg-slate-800 border border-slate-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs">🏠 Sảnh</button>
-          </div>
+          ${scoreBar}
         </div>
       `;
     }
 
     /* =====================================================================
-       8. RENDER GIAO DIỆN REMOTE CONTROLLER (IPAD)
+9. RENDER GIAO DIỆN REMOTE CONTROLLER (IPAD / ĐIỆN THOẠI)
     ====================================================================== */
     async function renderRemoteView() {
-      const gameBtns = [
+      const g = liveState.activeGame || 'lobby';
+      const customGames = dbData.customGames || [];
+
+      const tabs = [
+        { key: 'lobby', label: '🏠 Sảnh TV' },
         { key: 'game1', label: '🧩 1. Ô Chữ' },
         { key: 'game2', label: '🎭 2. Heads Up' },
         { key: 'game3', label: '🔍 3. Zoom Ảnh' },
@@ -4429,363 +4325,347 @@
         { key: 'game5', label: '🖼️ 5. Đuổi Hình' },
         { key: 'game6', label: '👑 6. Vua Tiếng Việt' },
         { key: 'game7', label: '🎵 7. Nhạc Hiệu' },
-        ...(dbData.customGames || []).map(cg => ({ key: `custom:${cg.id}`, label: `${cg.icon} ${cg.title}` }))
+        ...customGames.map(cg => ({ key: `custom:${cg.id}`, label: `${cg.icon || '🎯'} ${cg.title}`, isCustomId: cg.id }))
       ];
-      document.getElementById('remoteGameSelectorList').innerHTML = gameBtns.map(b => `
-        <button onclick="remoteSelectGame('${b.key}')" class="remote-btn shrink-0 px-3.5 py-2 rounded-xl font-black text-xs md:text-sm ${liveState.activeGame === b.key ? 'bg-amber-400 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
-          ${b.label}
-        </button>
-      `).join('');
 
-      ['rm-panel-lobby', 'rm-panel-game1', 'rm-panel-game2', 'rm-panel-game3', 'rm-panel-game4', 'rm-panel-game5', 'rm-panel-game6', 'rm-panel-game7', 'rm-panel-custom'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
+      document.getElementById('remoteGameSelectorList').innerHTML = tabs.map(t => {
+        const isActive = (t.key === g) || (g === 'custom' && t.isCustomId === liveState.cgGameId);
+        return `<button onclick="remoteSelectGame('${t.key}', false)" class="remote-btn shrink-0 px-3.5 py-2 rounded-xl font-extrabold text-xs md:text-sm ${isActive ? 'bg-amber-400 text-slate-950 shadow-md' : 'bg-slate-800 text-slate-200 border border-slate-600'}">${t.label}</button>`;
+      }).join('');
 
-      const g = liveState.activeGame;
       const waitBanner = document.getElementById('rmWaitingNoticeBanner');
-      const waitNoticeText = document.getElementById('rmWaitingNoticeText');
-      const toStageBtn = document.getElementById('rmToStageSelectBtn');
-      const backToRulesBtn = document.getElementById('rmBackToRulesBtn');
-      const stageGridWrap = document.getElementById('rmStageGridWrap');
-      const stageSelectorGrid = document.getElementById('rmStageSelectorGrid');
-      if (waitBanner) {
-        const isPreGame = g !== 'lobby' && (liveState.isWaitingScreen || liveState.isSelectingStage);
-        waitBanner.classList.toggle('hidden', !isPreGame);
-        if (isPreGame && waitNoticeText && toStageBtn) {
-          if (liveState.isWaitingScreen) {
-            waitNoticeText.textContent = '📢 Bước 1: TV đang hiện màn hình giới thiệu luật chơi!';
-            toStageBtn.classList.remove('hidden');
-            if (backToRulesBtn) backToRulesBtn.classList.add('hidden');
-            if (stageGridWrap) stageGridWrap.classList.add('hidden');
-          } else {
-            waitNoticeText.textContent = '📋 Bước 2: TV đang hiện danh sách chọn câu hỏi bí mật!';
-            toStageBtn.classList.add('hidden');
-            if (backToRulesBtn) backToRulesBtn.classList.remove('hidden');
-            if (stageGridWrap && stageSelectorGrid) {
-              stageGridWrap.classList.remove('hidden');
-              const stageItems = getGameStageList(g);
-              const playedMap = liveState.playedStages || {};
-              stageSelectorGrid.innerHTML = stageItems.map((item, idx) => {
-                const isPlayed = !!playedMap[`${g}:${idx}`];
-                const numFormatted = String(item.num).padStart(2, '0');
-                return `
-                  <button onclick="remoteStartSelectedStage(${idx})" class="remote-btn p-2 rounded-xl border text-center flex flex-col items-center justify-center ${isPlayed ? 'bg-slate-900/70 border-slate-700 text-slate-400 opacity-60' : 'bg-slate-800 border-amber-400/60 text-white hover:bg-amber-400 hover:text-slate-950'}">
-                    <span class="font-black text-base">${numFormatted}</span>
-                    <span class="text-[10px] truncate w-full">${isPlayed ? '✓ Đã mở' : item.label}</span>
-                  </button>
-                `;
-              }).join('');
-            }
+      const isWaitOrStage = g !== 'lobby' && (liveState.isWaitingScreen || liveState.isSelectingStage);
+      waitBanner.classList.toggle('hidden', !isWaitOrStage);
+
+      if (isWaitOrStage) {
+        const noticeTxt = document.getElementById('rmWaitingNoticeText');
+        const backRulesBtn = document.getElementById('rmBackToRulesBtn');
+        const toStageBtn = document.getElementById('rmToStageSelectBtn');
+        const stageGridWrap = document.getElementById('rmStageGridWrap');
+        const stageGrid = document.getElementById('rmStageSelectorGrid');
+
+        if (liveState.isWaitingScreen) {
+          if (noticeTxt) noticeTxt.textContent = '📢 TV đang hiện Bước 1: Giới thiệu Luật Chơi!';
+          if (backRulesBtn) backRulesBtn.classList.add('hidden');
+          if (toStageBtn) toStageBtn.classList.remove('hidden');
+          if (stageGridWrap) stageGridWrap.classList.add('hidden');
+        } else if (liveState.isSelectingStage) {
+          if (noticeTxt) noticeTxt.textContent = '📋 TV đang hiện Bước 2: Chọn Ô Số Câu Hỏi!';
+          if (backRulesBtn) backRulesBtn.classList.remove('hidden');
+          if (toStageBtn) toStageBtn.classList.add('hidden');
+          if (stageGridWrap && stageGrid) {
+            stageGridWrap.classList.remove('hidden');
+            const stages = getGameStageList(g);
+            const playedMap = liveState.playedStages || {};
+            stageGrid.innerHTML = stages.map((st, idx) => {
+              const isPlayed = !!playedMap[`${g}:${idx}`];
+              const btnCls = isPlayed
+                ? 'opacity-45 bg-slate-950 border-slate-700 text-slate-400'
+                : 'bg-slate-900 hover:bg-amber-400 hover:text-slate-950 border-sky-400/50 text-white';
+              return `
+                <button onclick="remoteStartSelectedStage(${idx})" class="remote-btn ${btnCls} border rounded-xl p-2 text-center shadow">
+                  <div class="font-black text-base ${isPlayed ? 'text-slate-400' : 'text-amber-300'}">#${String(st.num).padStart(2, '0')}</div>
+                  <div class="text-[10px] font-bold truncate">${isPlayed ? '✓ Đã chơi' : st.label}</div>
+                </button>
+              `;
+            }).join('');
           }
         }
       }
 
-      if (g === 'lobby') {
-        document.getElementById('rm-panel-lobby').classList.remove('hidden');
-      } else if (g === 'game1') {
-        document.getElementById('rm-panel-game1').classList.remove('hidden');
-        const sel = document.getElementById('rmCwSetSelect');
-        sel.innerHTML = dbData.crosswordSets.map((s, i) => `<option value="${i}" ${i === liveState.cwSetIdx ? 'selected' : ''}>${s.title}</option>`).join('');
-        const cwSet = dbData.crosswordSets[liveState.cwSetIdx] || dbData.crosswordSets[0];
+      ['lobby', 'game1', 'game2', 'game3', 'game4', 'game5', 'game6', 'game7', 'custom'].forEach(p => {
+        const el = document.getElementById(`rm-panel-${p}`);
+        if (el) el.classList.toggle('hidden', p !== g);
+      });
+
+      if (g === 'game1') {
+        const sets = dbData.crosswordSets || [];
+        document.getElementById('rmCwSetSelect').innerHTML = sets.map((s, idx) => `<option value="${idx}" ${idx === liveState.cwSetIdx ? 'selected' : ''}>${s.title}</option>`).join('');
+        const cwSet = sets[liveState.cwSetIdx] || sets[0];
         const row = cwSet.rows[liveState.cwActiveRow] || cwSet.rows[0];
-        document.getElementById('rmCwSecretKeyword').textContent = `Từ khóa dọc: ${cwSet.keyword}`;
-        document.getElementById('rmCwSecretAnswer').textContent = `ĐÁP ÁN: ${row.answer}`;
-        document.getElementById('rmCwSecretClue').textContent = row.clue;
-        document.getElementById('rmCwTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.cwTimer}s)`;
-        document.getElementById('rmCwRowButtons').innerHTML = cwSet.rows.map((r, i) => `
-          <button onclick="remoteSelectCwRow(${i})" class="remote-btn py-2 rounded-xl font-black text-sm ${i === liveState.cwActiveRow ? 'bg-sky-400 text-slate-950' : (liveState.cwRevealedRows[i] ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300')}">
-            Hàng ${i + 1}
-          </button>
-        `).join('');
-      } else if (g === 'game2') {
-        document.getElementById('rm-panel-game2').classList.remove('hidden');
+        document.getElementById('rmCwSecretKeyword').textContent = `Từ khóa: ${cwSet.keyword}`;
+        document.getElementById('rmCwSecretAnswer').textContent = `ĐÁP ÁN: ${row ? row.answer : ''}`;
+        document.getElementById('rmCwSecretClue').textContent = row ? row.clue : '';
+        document.getElementById('rmCwTimerBtn').textContent = rmCwTimerInterval ? `⏸️ Dừng (${liveState.cwTimer}s)` : `⏱️ Bấm Giờ (${liveState.cwTimer}s)`;
+        document.getElementById('rmCwRowButtons').innerHTML = cwSet.rows.map((r, idx) => {
+          const rev = liveState.cwRevealedRows && liveState.cwRevealedRows[idx];
+          const act = idx === liveState.cwActiveRow;
+          return `<button onclick="remoteSelectCwRow(${idx})" class="remote-btn py-2 rounded-xl font-black text-xs border-2 ${act ? 'bg-amber-400 text-slate-950 border-white' : (rev ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-slate-800 text-slate-200 border-slate-600')}">Hàng ${idx + 1}</button>`;
+        }).join('');
+      }
+      else if (g === 'game2') {
+        const cats = [...new Set((dbData.headsUpWords || []).map(w => w.category))];
         const catSel = document.getElementById('rmHuCatSelect');
-        const cats = [...new Set(dbData.headsUpWords.map(w => w.category))];
-        catSel.innerHTML = `<option value="ALL">🎲 Tất cả (${dbData.headsUpWords.length})</option>` +
-          cats.map(c => `<option value="${c}" ${c === liveState.huCategory ? 'selected' : ''}>${c}</option>`).join('');
-        document.getElementById('rmHuCurrentWord').textContent = liveState.huStatus === 'playing' ? liveState.huCurrentWord : 'BẤM BẮT ĐẦU ĐỂ HIỆN TỪ';
+        if (catSel && catSel.options.length !== cats.length + 1) {
+          catSel.innerHTML = `<option value="ALL">Tất cả chủ đề</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+        if (catSel && liveState.huCategory) catSel.value = liveState.huCategory;
+        document.getElementById('rmHuCurrentWord').textContent = liveState.huStatus === 'playing' ? liveState.huCurrentWord : (liveState.huStatus === 'summary' ? 'HẾT GIỜ!' : 'SẴN SÀNG');
         document.getElementById('rmHuTimerText').textContent = `${liveState.huTimeLeft}s`;
-        document.getElementById('rmHuCorrectText').textContent = liveState.huHistory.filter(h => h.status === 'correct').length;
-      } else if (g === 'game3') {
-        document.getElementById('rm-panel-game3').classList.remove('hidden');
-        const item = dbData.zoomItems[liveState.zmIndex] || dbData.zoomItems[0];
+        document.getElementById('rmHuCorrectText').textContent = (liveState.huHistory || []).filter(h => h.status === 'correct').length;
+      }
+      else if (g === 'game3') {
+        const list = dbData.zoomItems || [];
+        const item = list[liveState.zmIndex] || list[0];
         const steps = buildZoomStepsForItem(item);
         const step = steps[liveState.zmStepIdx] || steps[0];
         document.getElementById('rmZoomThumb').src = await resolveImageSrc(item.img);
         document.getElementById('rmZoomSecretAnswer').textContent = item.answer;
-        document.getElementById('rmZoomStatus').textContent = `Mức Zoom: ${step.label} (+${step.points}đ) • Ảnh ${liveState.zmIndex + 1}/${dbData.zoomItems.length}`;
-      } else if (g === 'game4') {
-        document.getElementById('rm-panel-game4').classList.remove('hidden');
+        document.getElementById('rmZoomStatus').textContent = `Câu ${liveState.zmIndex + 1}/${list.length} • Zoom: ${step.label} (+${step.points}đ)`;
+      }
+      else if (g === 'game4') {
         document.getElementById('rmWheelResultText').textContent = liveState.wheelResult || 'Sẵn sàng quay...';
-        const inp = document.getElementById('rmWheelItemsInput');
-        if (inp && document.activeElement !== inp) {
-          inp.value = (dbData.wheelItems || []).join('\n');
-        }
-      } else if (g === 'game5') {
-        document.getElementById('rm-panel-game5').classList.remove('hidden');
+        const txt = document.getElementById('rmWheelItemsInput');
+        if (txt && document.activeElement !== txt) txt.value = (dbData.wheelItems || []).join('\n');
+      }
+      else if (g === 'game5') {
         const list = dbData.dhbcItems || [];
-        const sel = document.getElementById('rmDhbcSelect');
-        if (sel) {
-          sel.innerHTML = list.map((d, i) => `<option value="${i}" ${i === liveState.dhbcIndex ? 'selected' : ''}>Câu ${i + 1}: ${d.answer}</option>`).join('');
-        }
         const item = list[liveState.dhbcIndex] || list[0];
-        if (item) {
-          document.getElementById('rmDhbcCounter').textContent = `Câu ${liveState.dhbcIndex + 1}/${list.length}`;
-          document.getElementById('rmDhbcEmojis').textContent = item.emojis;
-          document.getElementById('rmDhbcSecretAnswer').textContent = item.answer;
-          document.getElementById('rmDhbcHint').textContent = `💡 ${item.hint}`;
-          document.getElementById('rmDhbcTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.dhbcTimer}s)`;
+        const selEl = document.getElementById('rmDhbcSelect');
+        if (selEl) {
+          selEl.innerHTML = list.map((it, idx) => `<option value="${idx}" ${idx === liveState.dhbcIndex ? 'selected' : ''}>Câu ${idx + 1}: ${it.emojis} — ${it.answer}</option>`).join('');
         }
-      } else if (g === 'game6') {
-        document.getElementById('rm-panel-game6').classList.remove('hidden');
+        document.getElementById('rmDhbcCounter').textContent = `Câu ${liveState.dhbcIndex + 1}/${list.length}`;
+        document.getElementById('rmDhbcEmojis').textContent = item.emojis;
+        document.getElementById('rmDhbcSecretAnswer').textContent = item.answer;
+        document.getElementById('rmDhbcHint').textContent = `💡 Gợi ý: ${item.hint}`;
+        const dhbcTimerBtn = document.getElementById('rmDhbcTimerBtn');
+        if (dhbcTimerBtn) {
+          dhbcTimerBtn.textContent = rmDhbcTimerInterval ? `⏸️ Dừng (${liveState.dhbcTimer}s)` : `⏱️ Bấm Giờ (${liveState.dhbcTimer}s)`;
+        }
+      }
+      else if (g === 'game6') {
         const list = dbData.vuaTiengVietItems || [];
-        const sel = document.getElementById('rmVtvSelect');
-        if (sel) {
-          sel.innerHTML = list.map((v, i) => `<option value="${i}" ${i === liveState.vtvIndex ? 'selected' : ''}>Câu ${i + 1}: ${v.answer}</option>`).join('');
-        }
         const item = list[liveState.vtvIndex] || list[0];
-        if (item) {
-          document.getElementById('rmVtvCategory').textContent = `👑 ${item.category || 'VUA TIẾNG VIỆT'}`;
-          document.getElementById('rmVtvCounter').textContent = `Câu ${liveState.vtvIndex + 1}/${list.length}`;
-          document.getElementById('rmVtvScrambled').textContent = `Đề: ${item.scrambled}`;
-          document.getElementById('rmVtvSecretAnswer').textContent = `👁️ ĐÁP ÁN: ${item.answer}`;
-          document.getElementById('rmVtvHint').textContent = `💡 ${item.hint}`;
-          document.getElementById('rmVtvTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.vtvTimer}s)`;
+        const selEl = document.getElementById('rmVtvSelect');
+        if (selEl) {
+          selEl.innerHTML = list.map((it, idx) => `<option value="${idx}" ${idx === liveState.vtvIndex ? 'selected' : ''}>Câu ${idx + 1}: ${it.answer}</option>`).join('');
         }
-      } else if (g === 'game7') {
-        document.getElementById('rm-panel-game7').classList.remove('hidden');
+        document.getElementById('rmVtvCounter').textContent = `Câu ${liveState.vtvIndex + 1}/${list.length}`;
+        document.getElementById('rmVtvCategory').textContent = `👑 ${item.category || 'VUA TIẾNG VIỆT'}`;
+        document.getElementById('rmVtvScrambled').textContent = `Đề bài: ${item.scrambled}`;
+        document.getElementById('rmVtvSecretAnswer').textContent = `👁️ ĐÁP ÁN: ${item.answer}`;
+        document.getElementById('rmVtvHint').textContent = `💡 Gợi ý: ${item.hint}`;
+        const vtvTimerBtn = document.getElementById('rmVtvTimerBtn');
+        if (vtvTimerBtn) {
+          vtvTimerBtn.textContent = rmVtvTimerInterval ? `⏸️ Dừng (${liveState.vtvTimer}s)` : `⏱️ Bấm Giờ (${liveState.vtvTimer}s)`;
+        }
+      }
+      else if (g === 'game7') {
         const list = dbData.musicItems || [];
-        const sel = document.getElementById('rmMusicSelect');
-        if (sel) {
-          sel.innerHTML = list.map((m, i) => `<option value="${i}" ${i === liveState.musicIndex ? 'selected' : ''}>Bản nhạc ${i + 1}: ${m.answer}</option>`).join('');
-        }
         const item = list[liveState.musicIndex] || list[0];
-        if (item) {
-          const parsed = parseMediaSourceInfo(item.mediaUrl);
-          const srcLabel = parsed.type === 'youtube' ? '▶️ YOUTUBE' : (parsed.type.startsWith('tiktok') ? '🎵 TIKTOK' : (parsed.type === 'audio' ? '🎧 FILE AUDIO' : '🎹 NHẠC MẪU'));
-          document.getElementById('rmMusicSourceType').textContent = `${srcLabel} • Giây thứ ${item.startSec || 0}s`;
-          document.getElementById('rmMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
-          document.getElementById('rmMusicSecretAnswer').textContent = `👁️ ĐÁP ÁN: ${item.answer}`;
-          document.getElementById('rmMusicHint').textContent = `💡 ${item.hint}`;
-          document.getElementById('rmMusicTimerBtn').textContent = `⏱️ Bấm Giờ (${liveState.musicTimer}s)`;
-          const playBtn = document.getElementById('rmMusicPlayBtn');
-          if (playBtn) {
-            playBtn.textContent = liveState.musicPlaying ? '⏸️ TẠM DỪNG NHẠC TRÊN TV' : '▶️ PHÁT NHẠC TRÊN TV';
-            playBtn.className = liveState.musicPlaying
-              ? 'col-span-2 remote-btn bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-base shadow-lg'
-              : 'col-span-2 remote-btn bg-pink-500 hover:bg-pink-400 text-white font-black py-3.5 rounded-2xl text-base shadow-lg';
-          }
+        const selEl = document.getElementById('rmMusicSelect');
+        if (selEl) {
+          selEl.innerHTML = list.map((it, idx) => `<option value="${idx}" ${idx === liveState.musicIndex ? 'selected' : ''}>Bài ${idx + 1}: ${it.answer}</option>`).join('');
         }
-      } else if (g.startsWith('custom:')) {
-        document.getElementById('rm-panel-custom').classList.remove('hidden');
-        const cg = (dbData.customGames || []).find(x => x.id === liveState.cgGameId) || (dbData.customGames || [])[0];
-        if (cg) {
-          const q = cg.questions[liveState.cgQIndex] || { text: 'Chưa có câu hỏi', answer: '' };
-          document.getElementById('rmCustomGameName').textContent = `${cg.icon} ${cg.title}`;
-          document.getElementById('rmCustomQCounter').textContent = `Câu ${liveState.cgQIndex + 1}/${Math.max(1, cg.questions.length)}`;
-          document.getElementById('rmCustomQuestionText').textContent = q.text;
-          document.getElementById('rmCustomSecretAnswer').textContent = `👁️ Đáp án: ${q.answer}`;
+        const info = parseMediaSourceInfo(item.mediaUrl);
+        const typeLabel = info.type === 'youtube' ? '▶️ YOUTUBE' : (info.type === 'tiktok' ? '🎵 TIKTOK' : (info.type === 'audio' ? '🎧 FILE AUDIO' : '🎹 NHẠC HIỆU MẪU'));
+        document.getElementById('rmMusicSourceType').textContent = typeLabel;
+        document.getElementById('rmMusicCounter').textContent = `Bản nhạc ${liveState.musicIndex + 1}/${list.length}`;
+        document.getElementById('rmMusicSecretAnswer').textContent = `👁️ ĐÁP ÁN: ${item.answer}`;
+        document.getElementById('rmMusicHint').textContent = `💡 Gợi ý: ${item.hint}`;
+
+        const playBtn = document.getElementById('rmMusicPlayBtn');
+        if (playBtn) {
+          playBtn.textContent = liveState.musicPlaying ? '⏸️ TẠM DỪNG NHẠC' : '▶️ PHÁT NHẠC TRÊN TV';
         }
+        const timerBtn = document.getElementById('rmMusicTimerBtn');
+        if (timerBtn) {
+          timerBtn.textContent = rmMusicTimerInterval ? `⏸️ Dừng (${liveState.musicTimer}s)` : `⏱️ Bấm Giờ (${liveState.musicTimer}s)`;
+        }
+      }
+      else if (g === 'custom') {
+        const cg = customGames.find(x => x.id === liveState.cgGameId) || customGames[0];
+        if (!cg) return;
+        const qs = cg.questions || [];
+        const q = qs[liveState.cgQIndex] || { text: 'Chưa có câu hỏi', answer: '' };
+        document.getElementById('rmCustomGameName').textContent = `${cg.icon || '🎯'} ${cg.title}`;
+        document.getElementById('rmCustomQCounter').textContent = `Câu ${(liveState.cgQIndex || 0) + 1}/${qs.length}`;
+        document.getElementById('rmCustomQuestionText').textContent = q.text;
+        document.getElementById('rmCustomSecretAnswer').textContent = `👁️ Đáp án: ${q.answer}`;
       }
     }
 
     /* =====================================================================
-       9. RENDER ADMIN STUDIO
+10. ADMIN STUDIO: QUẢN LÝ & SỬA TRỰC TIẾP GAME TÙY CHỈNH + 6 GAME CHÍNH
     ====================================================================== */
+    let currentAdminTab = 'custom';
+
     function switchAdminTab(tab) {
-      document.querySelectorAll('.adm-tab').forEach(b => {
-        b.classList.remove('bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-400', 'bg-pink-500', 'text-white', 'text-slate-950');
-        b.classList.add('bg-slate-800', 'text-slate-200');
+      currentAdminTab = tab;
+      document.querySelectorAll('.adm-tab').forEach(btn => {
+        btn.className = 'adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-slate-800 text-slate-200';
       });
-      const active = document.getElementById(`admTab-${tab}`);
-      if (active) {
-        active.classList.remove('bg-slate-800', 'text-slate-200');
-        if (tab === 'custom') {
-          active.classList.add('bg-purple-500', 'text-white');
-        } else if (tab === 'wheel') {
-          active.classList.add('bg-rose-500', 'text-white');
-        } else if (tab === 'vtv') {
-          active.classList.add('bg-amber-400', 'text-slate-950');
-        } else if (tab === 'music') {
-          active.classList.add('bg-pink-500', 'text-white');
-        } else {
-          active.classList.add('bg-emerald-500', 'text-slate-950');
-        }
-      }
+      const activeBtn = document.getElementById(`admTab-${tab}`);
+      if (activeBtn) activeBtn.className = 'adm-tab px-4 py-2 rounded-xl font-black text-xs md:text-sm bg-emerald-400 text-slate-950 shadow-md';
 
       document.querySelectorAll('.adm-panel').forEach(p => {
         p.classList.add('hidden');
         p.classList.remove('grid');
       });
-      const panel = document.getElementById(`admPanel-${tab}`);
-      if (panel) {
-        panel.classList.remove('hidden');
-        panel.classList.add('grid');
+      const activePanel = document.getElementById(`admPanel-${tab}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('grid');
       }
+      renderAdminStudio();
     }
 
     async function renderAdminStudio() {
+      const cgs = dbData.customGames || [];
       const cgSel = document.getElementById('cgTargetGameSelect');
-      const prevSelectedCg = cgSel ? cgSel.value : '';
       if (cgSel) {
-        cgSel.innerHTML = (dbData.customGames || []).map(g => `<option value="${g.id}">${g.icon} ${g.title} (${g.questions.length} câu)</option>`).join('');
-        if (prevSelectedCg && (dbData.customGames || []).some(g => g.id === prevSelectedCg)) {
-          cgSel.value = prevSelectedCg;
-        }
+        const curSel = cgSel.value;
+        cgSel.innerHTML = cgs.map(cg => `<option value="${cg.id}">${cg.icon || '🎯'} ${cg.title}</option>`).join('');
+        if (curSel && cgs.some(x => x.id === curSel)) cgSel.value = curSel;
       }
 
-      document.getElementById('admCustomGamesList').innerHTML = (dbData.customGames || []).map((g, gIdx) => `
-        <div class="bg-slate-800/95 border border-purple-500/30 rounded-2xl p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <div class="font-black text-base text-purple-300">${g.icon} ${g.title} <span class="text-xs text-slate-300">(${g.questions.length} câu • ${g.timer}s)</span></div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="startEditCustomGame(${gIdx})" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs">✏️ Sửa Game</button>
-              <button onclick="deleteCustomGame(${gIdx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
+      const cgListEl = document.getElementById('admCustomGamesList');
+      if (cgListEl) {
+        cgListEl.innerHTML = cgs.map((cg, idx) => `
+          <div class="bg-slate-800/90 border border-purple-500/40 p-3.5 rounded-2xl">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <div class="font-black text-purple-300 text-base">${cg.icon || '🎯'} ${cg.title} <span class="text-xs text-slate-300">(${(cg.questions || []).length} câu • ${cg.timer || 20}s)</span></div>
+              <div class="flex gap-1.5">
+                <button onclick="editCustomGameMeta('${cg.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-1 rounded-lg">✏️ Sửa Game</button>
+                <button onclick="deleteCustomGame(${idx})" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Xóa</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-200 mb-2">Luật: ${cg.rule || 'Chưa có mô tả'}</div>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+              ${(cg.questions || []).map((q, qIdx) => `
+                <div class="bg-slate-950/90 px-2.5 py-2 rounded-xl text-xs flex justify-between items-center gap-2 border border-slate-700/80">
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate">Câu ${qIdx + 1}: ${q.text}</div>
+                    <div class="text-emerald-400 font-extrabold truncate">✅ Đáp án: ${q.answer}</div>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="editCustomQuestion('${cg.id}', ${qIdx})" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-2 py-1 rounded-lg">Sửa</button>
+                    <button onclick="deleteCustomQuestion('${cg.id}', ${qIdx})" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-2 py-1 rounded-lg">Xóa</button>
+                  </div>
+                </div>
+              `).join('')}
             </div>
           </div>
-          <div class="text-xs text-slate-300 mb-2 italic">📜 ${g.rule || 'Trả lời đúng ghi điểm'}</div>
-          <div class="space-y-1.5 max-h-48 overflow-y-auto">
-            ${g.questions.map((q, qIdx) => `
-              <div class="bg-slate-900/90 px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2">
-                <span class="text-slate-100 truncate"><strong>Q${qIdx + 1}:</strong> ${q.text} → <span class="text-emerald-400 font-bold">${q.answer}</span></span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="startEditCustomQuestion(${gIdx}, ${qIdx})" class="bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 font-bold px-2 py-0.5 rounded text-[11px]">✏️ Sửa</button>
-                  <button onclick="deleteCustomQuestion(${gIdx}, ${qIdx})" class="text-rose-400 font-black px-1">×</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
       const vtvList = dbData.vuaTiengVietItems || [];
-      const vtvCountEl = document.getElementById('admVtvCount');
-      if (vtvCountEl) vtvCountEl.textContent = vtvList.length;
+      const vtvCount = document.getElementById('admVtvCount');
       const vtvListEl = document.getElementById('admVtvList');
+      if (vtvCount) vtvCount.textContent = vtvList.length;
       if (vtvListEl) {
         vtvListEl.innerHTML = vtvList.map((v, idx) => `
-          <div class="bg-slate-800 border border-slate-700 p-3 rounded-xl flex items-center justify-between gap-2">
-            <div class="min-w-0">
+          <div class="bg-slate-800/90 border border-slate-600 p-3 rounded-xl flex justify-between items-center gap-2">
+            <div>
               <div class="text-[11px] font-black text-amber-300 uppercase">${v.category || 'VUA TIẾNG VIỆT'}</div>
-              <div class="text-sm font-black text-white truncate">${v.scrambled} → <span class="text-emerald-400">${v.answer}</span></div>
-              <div class="text-xs text-slate-300 truncate">${v.hint}</div>
+              <div class="font-bold text-white text-sm">${v.scrambled}</div>
+              <div class="font-black text-emerald-400 text-xs mt-0.5">✅ Đáp án: ${v.answer} <span class="text-slate-300 font-normal">(${v.hint || ''})</span></div>
             </div>
-            <button onclick="admDeleteVtvItem(${idx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs shrink-0">Xóa</button>
+            <button onclick="admDeleteVtv(${idx})" class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0">Xóa</button>
           </div>
         `).join('');
       }
 
-      const wheelItems = dbData.wheelItems || [];
-      const wheelCountEl = document.getElementById('admWheelCount');
-      if (wheelCountEl) wheelCountEl.textContent = wheelItems.length;
-      const wheelBulkEl = document.getElementById('admWheelBulkText');
-      if (wheelBulkEl && document.activeElement !== wheelBulkEl) {
-        wheelBulkEl.value = wheelItems.join('\n');
-      }
-      const wheelListEl = document.getElementById('admWheelList');
-      if (wheelListEl) {
-        wheelListEl.innerHTML = wheelItems.map((item, idx) => `
-          <div class="bg-slate-800 border border-slate-700 p-2.5 rounded-xl flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
-            <input type="text" value="${item.replace(/"/g, '&quot;')}" onchange="admUpdateWheelItem(${idx}, this.value)"
-              class="flex-1 min-w-0 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-3 py-1.5 text-white font-bold text-xs outline-none">
-            <button onclick="admMoveWheelItem(${idx}, -1)" title="Đưa lên" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2 py-1 rounded-lg text-xs">↑</button>
-            <button onclick="admMoveWheelItem(${idx}, 1)" title="Đưa xuống" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-2 py-1 rounded-lg text-xs">↓</button>
-            <button onclick="admDeleteWheelItem(${idx})" class="bg-rose-600/80 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs shrink-0">Xóa</button>
+      const cwListEl = document.getElementById('admCwList');
+      if (cwListEl) {
+        cwListEl.innerHTML = (dbData.crosswordSets || []).map((s, idx) => `
+          <div class="bg-slate-800/90 border border-slate-600 p-3 rounded-xl flex justify-between items-center">
+            <div>
+              <div class="font-black text-white text-sm">${s.title} <span class="text-amber-300">(${s.keyword})</span></div>
+              <div class="text-xs text-slate-200">${s.rows.length} hàng ngang</div>
+            </div>
+            <button onclick="admDeleteCw(${idx})" class="bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Xóa</button>
           </div>
         `).join('');
       }
 
-      document.getElementById('admCwList').innerHTML = dbData.crosswordSets.map((s, idx) => `
-        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex items-center justify-between">
-          <div>
-            <div class="font-black text-white text-sm">${s.title} <span class="text-amber-400">[${s.keyword}]</span></div>
-            <div class="text-xs text-slate-300">${s.rows.length} hàng ngang</div>
-          </div>
-          <button onclick="admDeleteCw(${idx})" class="bg-rose-600/80 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Xóa</button>
-        </div>
-      `).join('');
-
-      document.getElementById('admHuCount').textContent = dbData.headsUpWords.length;
-      document.getElementById('admHuList').innerHTML = dbData.headsUpWords.map((w, idx) => `
-        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
-          <span class="text-amber-300">${w.word}</span>
-          <span class="text-slate-300">(${w.category})</span>
-          <button onclick="admDeleteHu(${idx})" class="text-rose-400 font-black ml-1">×</button>
-        </div>
-      `).join('');
-
-      document.getElementById('admZmCount').textContent = dbData.zoomItems.length;
-      const zmHtml = await Promise.all(dbData.zoomItems.map(async (z, idx) => {
-        const src = await resolveImageSrc(z.img);
-        const ox = z.originX || 50;
-        const oy = z.originY || 50;
-        const maxZoom = z.maxZoomPct || 550;
-        return `
-          <div class="bg-slate-800/95 border border-slate-700 hover:border-emerald-400/50 rounded-2xl overflow-hidden flex flex-col shadow-md transition">
-            <div class="relative w-full h-36 bg-slate-950 flex items-center justify-center overflow-hidden border-b border-slate-700">
-              <img src="${src}" alt="${z.answer}" class="w-full h-full object-contain">
-              <span class="absolute top-2 left-2 bg-slate-950/90 text-amber-300 font-black text-[11px] px-2 py-0.5 rounded-lg border border-amber-400/40">#${idx + 1}</span>
-              <span class="absolute top-2 right-2 bg-emerald-500/90 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-lg">🔍 ${maxZoom}%</span>
-              <span class="absolute bottom-2 right-2 bg-slate-950/90 text-emerald-300 font-bold text-[10px] px-2 py-0.5 rounded-lg border border-slate-700">🎯 Tâm: ${ox}%, ${oy}%</span>
-            </div>
-            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
-              <div>
-                <div class="font-black text-amber-300 text-sm truncate">${z.answer}</div>
-                <div class="text-xs text-slate-300 line-clamp-2 mt-0.5">${z.hint}</div>
-              </div>
-              <div class="flex items-center gap-2 pt-1 border-t border-slate-700/80">
-                <button onclick="admStartEditZoomItem(${idx})" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-1.5 rounded-xl text-xs">✏️ Sửa Ảnh / Zoom</button>
-                <button onclick="admDeleteZm(${idx})" class="bg-rose-600/85 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">Xóa</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }));
-      document.getElementById('admZmList').innerHTML = zmHtml.join('');
-
-      const dhList = document.getElementById('admDhbcList');
-      if (dhList) {
-        dhList.innerHTML = (dbData.dhbcItems || []).map((d, idx) => `
-          <div class="bg-slate-800 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-lg">${d.emojis} <span class="text-sm font-black text-emerald-400 ml-2">${d.answer}</span></div>
-              <div class="text-xs text-slate-300 truncate">${d.hint}</div>
-            </div>
-            <button onclick="admDeleteDhbcItem(${idx})" class="bg-rose-600/80 text-white font-bold px-2.5 py-1 rounded-lg text-xs shrink-0">Xóa</button>
-          </div>
+      const huCountEl = document.getElementById('admHuCount');
+      const huListEl = document.getElementById('admHuList');
+      if (huCountEl) huCountEl.textContent = (dbData.headsUpWords || []).length;
+      if (huListEl) {
+        huListEl.innerHTML = (dbData.headsUpWords || []).map((w, idx) => `
+          <span class="bg-slate-800 border border-slate-600 px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white">
+            ${w.word} <button onclick="admDeleteHu(${idx})" class="text-rose-400 font-black">×</button>
+          </span>
         `).join('');
       }
 
-      const musicList = dbData.musicItems || [];
-      const musicCountEl = document.getElementById('admMusicCount');
-      if (musicCountEl) musicCountEl.textContent = musicList.length;
-      const musicListEl = document.getElementById('admMusicList');
-      if (musicListEl) {
-        musicListEl.innerHTML = musicList.map((m, idx) => {
-          const parsed = parseMediaSourceInfo(m.mediaUrl);
-          const badge = parsed.type === 'youtube'
-            ? '<span class="bg-rose-500/20 text-rose-300 border border-rose-400/40 px-2 py-0.5 rounded text-[10px] font-black">▶️ YouTube</span>'
-            : (parsed.type.startsWith('tiktok')
-              ? '<span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎵 TikTok</span>'
-              : (parsed.type === 'audio'
-                ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎧 File Audio</span>'
-                : '<span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded text-[10px] font-black">🎹 Nhạc mẫu</span>'));
+      const zmCountEl = document.getElementById('admZmCount');
+      const zmListEl = document.getElementById('admZmList');
+      if (zmCountEl) zmCountEl.textContent = (dbData.zoomItems || []).length;
+      if (zmListEl) {
+        const cards = await Promise.all((dbData.zoomItems || []).map(async (z, idx) => {
+          const thumbSrc = await resolveImageSrc(z.img);
+          const zoomPct = Math.min(1000, Math.max(200, parseInt(z.maxZoomPct, 10) || 550));
           return `
-            <div class="bg-slate-800/95 border border-slate-700 hover:border-pink-400/50 p-3 rounded-2xl flex items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-xs font-black text-pink-300">#${idx + 1}</span>
-                  ${badge}
-                  <span class="text-[11px] text-slate-400 font-bold">Bắt đầu: ${m.startSec || 0}s</span>
-                </div>
-                <div class="font-black text-amber-300 text-sm truncate">${m.answer}</div>
-                <div class="text-xs text-slate-300 truncate mt-0.5">${m.hint}</div>
+            <div class="bg-slate-800/95 border border-slate-600 hover:border-emerald-400/60 p-3 rounded-2xl flex flex-col gap-2.5 shadow-md transition">
+              <div class="relative w-full h-32 rounded-xl overflow-hidden bg-slate-950 border border-slate-700">
+                <img src="${thumbSrc}" alt="${z.answer}" class="w-full h-full object-contain">
+                <span class="absolute top-1.5 left-1.5 bg-slate-950/90 text-amber-300 font-black px-2 py-0.5 rounded-lg text-[11px] border border-amber-400/40">#${idx + 1}</span>
+                <span class="absolute top-1.5 right-1.5 bg-emerald-500/95 text-slate-950 font-black px-2 py-0.5 rounded-lg text-[10px]">🔍 ${zoomPct}%</span>
+                <span class="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-sky-300 font-bold px-2 py-0.5 rounded-lg text-[10px]">Tâm: ${z.originX || 50}%, ${z.originY || 50}%</span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="admStartEditMusicItem(${idx})" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs">✏️ Sửa</button>
-                <button onclick="admDeleteMusicItem(${idx})" class="bg-rose-600/85 hover:bg-rose-500 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs">Xóa</button>
+              <div class="min-w-0 flex-1">
+                <div class="font-black text-emerald-400 text-sm truncate">${z.answer}</div>
+                <div class="text-xs text-slate-200 line-clamp-2 mt-0.5">${z.hint || 'Chưa có gợi ý'}</div>
+              </div>
+              <div class="flex gap-1.5 pt-1 border-t border-slate-700/80">
+                <button onclick="admEditZoomItem(${idx})" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black py-1.5 rounded-xl">✏️ Sửa Ảnh / Zoom</button>
+                <button onclick="admDeleteZoom(${idx})" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Xóa</button>
+              </div>
+            </div>
+          `;
+        }));
+        zmListEl.innerHTML = cards.join('');
+      }
+
+      const wItems = dbData.wheelItems || [];
+      const wCountEl = document.getElementById('admWheelCount');
+      const wListEl = document.getElementById('admWheelList');
+      const wBulkEl = document.getElementById('admWheelBulkText');
+      if (wCountEl) wCountEl.textContent = wItems.length;
+      if (wBulkEl && document.activeElement !== wBulkEl) wBulkEl.value = wItems.join('\n');
+      if (wListEl) {
+        wListEl.innerHTML = wItems.map((item, idx) => `
+          <div class="bg-slate-800/90 border border-slate-600 p-2.5 rounded-xl flex justify-between items-center gap-2">
+            <span class="font-extrabold text-white text-sm"><span class="text-rose-400 mr-1.5">#${idx + 1}</span> ${item}</span>
+            <button onclick="admDeleteWheelItem(${idx})" class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Xóa</button>
+          </div>
+        `).join('');
+      }
+
+      const dhbcEl = document.getElementById('admDhbcList');
+      if (dhbcEl) {
+        dhbcEl.innerHTML = (dbData.dhbcItems || []).map((d, idx) => `
+          <div class="bg-slate-800/90 border border-slate-600 p-2.5 rounded-xl flex justify-between items-center">
+            <div class="text-xs font-bold text-white"><span class="text-xl mr-2">${d.emojis}</span> <strong class="text-emerald-400">${d.answer}</strong></div>
+            <button onclick="admDeleteDhbc(${idx})" class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Xóa</button>
+          </div>
+        `).join('');
+      }
+
+      const musList = dbData.musicItems || [];
+      const musCount = document.getElementById('admMusicCount');
+      const musListEl = document.getElementById('admMusicList');
+      if (musCount) musCount.textContent = musList.length;
+      if (musListEl) {
+        musListEl.innerHTML = musList.map((m, idx) => {
+          const info = parseMediaSourceInfo(m.mediaUrl);
+          const badge = info.type === 'youtube' ? '▶️ YouTube' : (info.type === 'tiktok' ? '🎵 TikTok' : (info.type === 'audio' ? '🎧 File Audio' : '🎹 Nhạc mẫu'));
+          return `
+            <div class="bg-slate-800/90 border border-slate-600 p-3 rounded-xl flex justify-between items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 border border-pink-400/40">${badge}</span>
+                  <span class="text-[11px] font-bold text-amber-300">Từ giây ${m.startSec || 0}s</span>
+                </div>
+                <div class="font-black text-emerald-400 text-sm mt-1 truncate">🎵 ${m.answer}</div>
+                <div class="text-xs text-slate-300 truncate">${m.hint || ''}</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="admEditMusicItem(${idx})" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-1.5 rounded-lg">✏️ Sửa</button>
+                <button onclick="admDeleteMusic(${idx})" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">Xóa</button>
               </div>
             </div>
           `;
@@ -4793,221 +4673,21 @@
       }
     }
 
-    // --- ADMIN QUẢN LÝ NHẠC HIỆU CHƯƠNG TRÌNH ---
-    let admMusicPendingFile = null;
-
-    function admHandleMusicUrlInput(val) {
-      const clean = (val || '').trim();
-      if (clean) {
-        admMusicPendingFile = null;
-        const fileInp = document.getElementById('admMusicFile');
-        if (fileInp) fileInp.value = '';
-        const badge = document.getElementById('admMusicFileBadge');
-        const parsed = parseMediaSourceInfo(clean);
-        if (badge) {
-          badge.textContent = parsed.type === 'youtube'
-            ? '✅ Đã nhận diện link YouTube'
-            : (parsed.type.startsWith('tiktok') ? '✅ Đã nhận diện link TikTok' : '✅ Đã nhận diện link âm thanh trực tiếp');
-        }
-        const testAudio = document.getElementById('admMusicTestAudio');
-        if (testAudio) {
-          if (parsed.type === 'audio') {
-            testAudio.src = clean;
-            testAudio.classList.remove('hidden');
-          } else {
-            testAudio.classList.add('hidden');
-          }
-        }
-      }
-    }
-
-    function admHandleMusicFileSelect(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      admMusicPendingFile = file;
-      const urlInp = document.getElementById('admMusicUrl');
-      if (urlInp) urlInp.value = '';
-      const badge = document.getElementById('admMusicFileBadge');
-      if (badge) badge.textContent = `🎵 Đã chọn file: ${file.name}`;
-      const testAudio = document.getElementById('admMusicTestAudio');
-      if (testAudio) {
-        testAudio.src = URL.createObjectURL(file);
-        testAudio.classList.remove('hidden');
-      }
-    }
-
-    async function admStartEditMusicItem(idx) {
-      const item = (dbData.musicItems || [])[idx];
-      if (!item) return;
-      admMusicPendingFile = null;
-      document.getElementById('admMusicEditIdx').value = String(idx);
-      document.getElementById('admMusicAnswer').value = item.answer || '';
-      document.getElementById('admMusicHint').value = item.hint || '';
-      document.getElementById('admMusicStartSec').value = item.startSec || 0;
-      document.getElementById('admMusicFile').value = '';
-      document.getElementById('admMusicUrl').value = (item.mediaUrl && item.mediaUrl.startsWith('http')) ? item.mediaUrl : '';
-
-      const badge = document.getElementById('admMusicFileBadge');
-      const testAudio = document.getElementById('admMusicTestAudio');
-      if (item.mediaUrl && !item.mediaUrl.startsWith('http')) {
-        if (badge) badge.textContent = '🎧 Đang dùng file âm thanh đã lưu sẵn';
-        if (testAudio) {
-          testAudio.src = await resolveImageSrc(item.mediaUrl);
-          testAudio.classList.remove('hidden');
-        }
-      } else {
-        if (badge) badge.textContent = item.mediaUrl ? '🔗 Đang dùng link YouTube / TikTok / URL' : '🎹 Đang dùng nhạc hiệu mẫu';
-        if (testAudio) testAudio.classList.add('hidden');
-      }
-
-      document.getElementById('admMusicFormHeading').textContent = `✏️ Sửa Bản Nhạc #${idx + 1}`;
-      document.getElementById('admMusicSubmitBtn').textContent = '💾 Cập Nhật Nhạc Hiệu & Đồng Bộ Cloud';
-      document.getElementById('admMusicSubmitBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
-      document.getElementById('admMusicCancelBtn').classList.remove('hidden');
-    }
-
-    function admCancelEditMusicItem() {
-      admMusicPendingFile = null;
-      document.getElementById('admMusicEditIdx').value = '';
-      document.getElementById('admMusicUrl').value = '';
-      document.getElementById('admMusicFile').value = '';
-      document.getElementById('admMusicAnswer').value = '';
-      document.getElementById('admMusicHint').value = '';
-      document.getElementById('admMusicStartSec').value = 0;
-      const badge = document.getElementById('admMusicFileBadge');
-      if (badge) badge.textContent = 'Chưa chọn file nhạc từ máy';
-      const testAudio = document.getElementById('admMusicTestAudio');
-      if (testAudio) {
-        testAudio.pause();
-        testAudio.src = '';
-        testAudio.classList.add('hidden');
-      }
-      document.getElementById('admMusicFormHeading').textContent = '🎵 Thêm / Sửa Nhạc Hiệu Chương Trình';
-      document.getElementById('admMusicSubmitBtn').textContent = '💾 Lưu Nhạc Hiệu & Đồng Bộ Cloud';
-      document.getElementById('admMusicSubmitBtn').className = 'w-full bg-pink-500 hover:bg-pink-400 text-white font-black py-3 rounded-xl text-sm shadow-lg';
-      document.getElementById('admMusicCancelBtn').classList.add('hidden');
-    }
-
-    async function admSaveMusicItem() {
-      const editIdxRaw = document.getElementById('admMusicEditIdx').value.trim();
-      const answer = document.getElementById('admMusicAnswer').value.trim().toUpperCase();
-      const hint = document.getElementById('admMusicHint').value.trim() || 'Lắng nghe giai điệu quen thuộc trên sóng truyền hình!';
-      const urlVal = document.getElementById('admMusicUrl').value.trim();
-      const startSec = Math.max(0, parseInt(document.getElementById('admMusicStartSec').value, 10) || 0);
-
-      if (!answer) return showToast('⚠️ Vui lòng nhập Tên Chương Trình / Đáp Án!');
-
-      let newMediaRef = '';
-      if (admMusicPendingFile) {
-        const audioKey = 'ms-blob-' + Date.now();
-        await idbSet(STORE_IMAGES, audioKey, admMusicPendingFile);
-        newMediaRef = audioKey;
-      } else if (urlVal) {
-        newMediaRef = urlVal;
-      }
-
-      if (!Array.isArray(dbData.musicItems)) dbData.musicItems = [];
-
-      if (editIdxRaw !== '') {
-        const idx = parseInt(editIdxRaw, 10);
-        const existing = dbData.musicItems[idx];
-        if (existing) {
-          if (newMediaRef && existing.mediaUrl && existing.mediaUrl.startsWith('ms-blob-')) {
-            await idbDelete(STORE_IMAGES, existing.mediaUrl);
-          }
-          dbData.musicItems[idx] = {
-            ...existing,
-            answer,
-            hint,
-            startSec,
-            mediaUrl: newMediaRef || existing.mediaUrl || ''
-          };
-          await saveAllDataToIDB();
-          admCancelEditMusicItem();
-          renderAdminStudio();
-          showToast(`✅ Đã cập nhật & đồng bộ Cloud Bản Nhạc #${idx + 1}!`);
-          return;
-        }
-      }
-
-      if (!newMediaRef) return showToast('⚠️ Vui lòng dán link YouTube/TikTok hoặc chọn file âm thanh tải lên!');
-
-      dbData.musicItems.push({
-        id: 'ms-' + Date.now(),
-        answer,
-        hint,
-        sourceType: parseMediaSourceInfo(newMediaRef).type,
-        mediaUrl: newMediaRef,
-        startSec
-      });
-      await saveAllDataToIDB();
-      admCancelEditMusicItem();
-      renderAdminStudio();
-      showToast('🎵 Đã thêm nhạc hiệu mới & đồng bộ lên Cloud!');
-    }
-
-    async function admDeleteMusicItem(idx) {
-      if ((dbData.musicItems || []).length <= 1) return showToast('⚠️ Cần giữ lại ít nhất 1 bản nhạc trong kho!');
-      const item = dbData.musicItems[idx];
-      if (item.mediaUrl && item.mediaUrl.startsWith('ms-blob-')) {
-        await idbDelete(STORE_IMAGES, item.mediaUrl);
-      }
-      dbData.musicItems.splice(idx, 1);
-      admCancelEditMusicItem();
-      await saveAllDataToIDB();
-      renderAdminStudio();
-    }
-
-    async function admAddVtvItem() {
-      const category = document.getElementById('admVtvCat').value;
-      const answer = document.getElementById('admVtvAnswer').value.trim().toUpperCase();
-      let scrambled = document.getElementById('admVtvScrambled').value.trim();
-      const hint = document.getElementById('admVtvHint').value.trim() || 'Thử tài ngôn ngữ Tiếng Việt';
-
-      if (!answer) return showToast('⚠️ Nhập đáp án Vua Tiếng Việt!');
-
-      if (!scrambled) {
-        const chars = answer.replace(/\s+/g, '').split('');
-        for (let i = chars.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [chars[i], chars[j]] = [chars[j], chars[i]];
-        }
-        scrambled = chars.join(' / ');
-      }
-
-      if (!Array.isArray(dbData.vuaTiengVietItems)) dbData.vuaTiengVietItems = [];
-      dbData.vuaTiengVietItems.push({ category, scrambled, answer, hint });
-      await saveAllDataToIDB();
-
-      document.getElementById('admVtvScrambled').value = '';
-      document.getElementById('admVtvAnswer').value = '';
-      document.getElementById('admVtvHint').value = '';
-      renderAdminStudio();
-      showToast('👑 Đã thêm & đồng bộ Cloud câu hỏi Vua Tiếng Việt!');
-    }
-
-    async function admDeleteVtvItem(idx) {
-      if ((dbData.vuaTiengVietItems || []).length <= 1) return;
-      dbData.vuaTiengVietItems.splice(idx, 1);
-      await saveAllDataToIDB();
-      renderAdminStudio();
-    }
-
-    function startEditCustomGame(gIdx) {
-      const g = (dbData.customGames || [])[gIdx];
-      if (!g) return;
-      document.getElementById('cgEditGameId').value = g.id;
-      document.getElementById('cgIcon').value = g.icon || '🎯';
-      document.getElementById('cgTitle').value = g.title || '';
-      document.getElementById('cgTemplate').value = g.template || 'quiz';
-      document.getElementById('cgTimer').value = g.timer || 20;
-      document.getElementById('cgRule').value = g.rule || '';
-      document.getElementById('cgFormHeading').textContent = `✏️ Đang Sửa Game: ${g.title}`;
+    // --- HÀM SỬA / TẠO GAME TÙY CHỈNH ---
+    function editCustomGameMeta(gameId) {
+      const cg = (dbData.customGames || []).find(g => g.id === gameId);
+      if (!cg) return;
+      document.getElementById('cgEditGameId').value = cg.id;
+      document.getElementById('cgIcon').value = cg.icon || '🎯';
+      document.getElementById('cgTitle').value = cg.title || '';
+      document.getElementById('cgTemplate').value = cg.template || 'quiz';
+      document.getElementById('cgTimer').value = cg.timer || 20;
+      document.getElementById('cgRule').value = cg.rule || '';
+      document.getElementById('cgFormHeading').textContent = `✏️ Đang Sửa Game: ${cg.title}`;
       document.getElementById('cgSubmitGameBtn').textContent = '💾 Cập Nhật Thông Tin Game';
-      document.getElementById('cgSubmitGameBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-sm';
       document.getElementById('cgCancelEditBtn').classList.remove('hidden');
       const sel = document.getElementById('cgTargetGameSelect');
-      if (sel) sel.value = g.id;
+      if (sel) sel.value = cg.id;
     }
 
     function cancelEditCustomGame() {
@@ -5018,7 +4698,6 @@
       document.getElementById('cgRule').value = '';
       document.getElementById('cgFormHeading').textContent = '✨ Thiết Kế Mini-Game Mới';
       document.getElementById('cgSubmitGameBtn').textContent = '➕ Tạo Game Mới Này';
-      document.getElementById('cgSubmitGameBtn').className = 'w-full bg-purple-500 hover:bg-purple-400 text-white font-black py-2.5 rounded-xl text-sm';
       document.getElementById('cgCancelEditBtn').classList.add('hidden');
     }
 
@@ -5028,45 +4707,40 @@
       const title = document.getElementById('cgTitle').value.trim();
       const template = document.getElementById('cgTemplate').value;
       const timer = parseInt(document.getElementById('cgTimer').value, 10) || 20;
-      const rule = document.getElementById('cgRule').value.trim() || 'Trả lời đúng ghi điểm';
-
-      if (!title) return showToast('⚠️ Nhập tên game!');
+      const rule = document.getElementById('cgRule').value.trim() || 'Trả lời đúng nhận +10 điểm';
+      if (!title) return showToast('⚠️ Vui lòng nhập Tên Game!');
+      dbData.customGames = dbData.customGames || [];
 
       if (editId) {
-        const existing = (dbData.customGames || []).find(g => g.id === editId);
-        if (existing) {
-          existing.icon = icon;
-          existing.title = title;
-          existing.template = template;
-          existing.timer = timer;
-          existing.rule = rule;
-          await saveAllDataToIDB();
+        const idx = dbData.customGames.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          dbData.customGames[idx] = { ...dbData.customGames[idx], icon, title, template, timer, rule };
           cancelEditCustomGame();
+          await saveAllDataToIDB();
           renderAdminStudio();
-          showToast(`✅ Đã cập nhật & đồng bộ Cloud game "${title}"!`);
-          return;
+          showToast(`✅ Đã cập nhật game "${title}" & đồng bộ Cloud!`);
         }
+      } else {
+        const newId = 'cg-' + Date.now();
+        dbData.customGames.push({ id: newId, icon, title, template, timer, rule, questions: [] });
+        cancelEditCustomGame();
+        await saveAllDataToIDB();
+        renderAdminStudio();
+        showToast(`🎉 Đã tạo game "${title}" & đồng bộ Cloud!`);
       }
-
-      dbData.customGames.push({ id: 'cg-' + Date.now(), icon, title, template, timer, rule, questions: [] });
-      await saveAllDataToIDB();
-      cancelEditCustomGame();
-      renderAdminStudio();
-      showToast(`✨ Đã tạo & đồng bộ Cloud game "${title}"!`);
     }
 
-    function startEditCustomQuestion(gIdx, qIdx) {
-      const g = (dbData.customGames || [])[gIdx];
-      if (!g || !g.questions[qIdx]) return;
-      const q = g.questions[qIdx];
-      document.getElementById('cgTargetGameSelect').value = g.id;
+    function editCustomQuestion(gameId, qIdx) {
+      const cg = (dbData.customGames || []).find(g => g.id === gameId);
+      if (!cg || !cg.questions[qIdx]) return;
+      const q = cg.questions[qIdx];
+      document.getElementById('cgTargetGameSelect').value = gameId;
       document.getElementById('cgEditQIdx').value = String(qIdx);
       document.getElementById('cgQText').value = q.text || '';
       document.getElementById('cgQOptions').value = (q.options || []).join(' | ');
       document.getElementById('cgQAnswer').value = q.answer || '';
-      document.getElementById('cgQFormHeading').textContent = `✏️ Sửa Câu ${qIdx + 1} (${g.title}):`;
+      document.getElementById('cgQFormHeading').textContent = `✏️ Đang Sửa Câu Hỏi #${qIdx + 1}:`;
       document.getElementById('cgSubmitQBtn').textContent = '💾 Cập Nhật Câu Hỏi Này';
-      document.getElementById('cgSubmitQBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-xs';
       document.getElementById('cgCancelEditQBtn').classList.remove('hidden');
     }
 
@@ -5078,110 +4752,384 @@
       document.getElementById('cgQImageFile').value = '';
       document.getElementById('cgQFormHeading').textContent = 'Thêm Câu Hỏi Vào Game Tùy Chỉnh:';
       document.getElementById('cgSubmitQBtn').textContent = '💾 Lưu Câu Hỏi Vào Game';
-      document.getElementById('cgSubmitQBtn').className = 'w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs';
       document.getElementById('cgCancelEditQBtn').classList.add('hidden');
     }
 
     async function saveQuestionToCustomGame() {
-      const cgId = document.getElementById('cgTargetGameSelect').value;
-      const editQIdxRaw = document.getElementById('cgEditQIdx').value.trim();
+      const targetId = document.getElementById('cgTargetGameSelect').value;
+      const editQIdxStr = document.getElementById('cgEditQIdx').value.trim();
       const text = document.getElementById('cgQText').value.trim();
       const optRaw = document.getElementById('cgQOptions').value.trim();
       const answer = document.getElementById('cgQAnswer').value.trim();
-      const fileInput = document.getElementById('cgQImageFile');
+      const fileInp = document.getElementById('cgQImageFile');
+      if (!targetId || !text || !answer) return showToast('⚠️ Nhập đủ câu hỏi và đáp án!');
 
-      if (!cgId || !text || !answer) return showToast('⚠️ Nhập đủ câu hỏi và đáp án!');
-
-      const cg = dbData.customGames.find(g => g.id === cgId);
+      const cg = (dbData.customGames || []).find(g => g.id === targetId);
       if (!cg) return;
+      cg.questions = cg.questions || [];
 
       let imgRef = '';
-      if (fileInput.files && fileInput.files[0]) {
-        const key = 'img-' + Date.now();
-        await idbSet(STORE_IMAGES, key, fileInput.files[0]);
-        imgRef = key;
+      if (editQIdxStr !== '') {
+        const idx = parseInt(editQIdxStr, 10);
+        if (cg.questions[idx]) imgRef = cg.questions[idx].img || '';
+      }
+      if (fileInp.files && fileInp.files[0]) {
+        imgRef = 'cg-img-' + Date.now();
+        await idbSet(STORE_IMAGES, imgRef, fileInp.files[0]);
       }
 
-      const optionsArr = optRaw ? optRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+      const options = optRaw ? optRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+      const qObj = { text, options, answer, img: imgRef };
 
-      if (editQIdxRaw !== '') {
-        const qIdx = parseInt(editQIdxRaw, 10);
-        if (cg.questions[qIdx]) {
-          cg.questions[qIdx] = {
-            text,
-            options: optionsArr,
-            answer,
-            img: imgRef || cg.questions[qIdx].img || ''
-          };
-          await saveAllDataToIDB();
-          cancelEditCustomQuestion();
-          renderAdminStudio();
-          showToast(`✅ Đã cập nhật Câu ${qIdx + 1}!`);
-          return;
-        }
+      if (editQIdxStr !== '') {
+        const idx = parseInt(editQIdxStr, 10);
+        cg.questions[idx] = qObj;
+        showToast('✅ Đã cập nhật câu hỏi & đồng bộ Cloud!');
+      } else {
+        cg.questions.push(qObj);
+        showToast('✅ Đã thêm câu hỏi & đồng bộ Cloud!');
       }
 
-      cg.questions.push({
-        text,
-        options: optionsArr,
-        answer,
-        img: imgRef
-      });
-      await saveAllDataToIDB();
-      cancelEditCustomQuestion();
-      renderAdminStudio();
-      showToast('✅ Đã lưu & đồng bộ Cloud câu hỏi!');
-    }
-
-    async function deleteCustomGame(gIdx) {
-      dbData.customGames.splice(gIdx, 1);
-      cancelEditCustomGame();
       cancelEditCustomQuestion();
       await saveAllDataToIDB();
       renderAdminStudio();
     }
 
-    async function deleteCustomQuestion(gIdx, qIdx) {
-      dbData.customGames[gIdx].questions.splice(qIdx, 1);
-      cancelEditCustomQuestion();
+    async function deleteCustomGame(idx) {
+      dbData.customGames.splice(idx, 1);
       await saveAllDataToIDB();
       renderAdminStudio();
     }
 
+    async function deleteCustomQuestion(gameId, qIdx) {
+      const cg = (dbData.customGames || []).find(g => g.id === gameId);
+      if (cg) {
+        cg.questions.splice(qIdx, 1);
+        await saveAllDataToIDB();
+        renderAdminStudio();
+      }
+    }
+
+    // --- HÀM VUA TIẾNG VIỆT ---
+    function scrambleVietnameseLetters(word) {
+      const chars = word.replace(/\s+/g, '').toUpperCase().split('');
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return chars.join(' / ');
+    }
+
+    async function admAddVtvItem() {
+      const category = document.getElementById('admVtvCat').value;
+      const answer = document.getElementById('admVtvAnswer').value.trim().toUpperCase();
+      let scrambled = document.getElementById('admVtvScrambled').value.trim();
+      const hint = document.getElementById('admVtvHint').value.trim() || 'Thử tài ngôn ngữ Tiếng Việt';
+      if (!answer) return showToast('⚠️ Nhập đáp án chuẩn Tiếng Việt!');
+      if (!scrambled) {
+        scrambled = scrambleVietnameseLetters(answer);
+      }
+      dbData.vuaTiengVietItems = dbData.vuaTiengVietItems || [];
+      dbData.vuaTiengVietItems.push({ category, scrambled, answer, hint });
+      document.getElementById('admVtvScrambled').value = '';
+      document.getElementById('admVtvAnswer').value = '';
+      document.getElementById('admVtvHint').value = '';
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('👑 Đã lưu câu hỏi Vua Tiếng Việt & đồng bộ Cloud!');
+    }
+
+    async function admDeleteVtv(idx) {
+      dbData.vuaTiengVietItems.splice(idx, 1);
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    // --- HÀM CÁC GAME KHÁC ---
+    async function admAddCrossword() {
+      const title = document.getElementById('admCwTitle').value.trim();
+      const keyword = document.getElementById('admCwKeyword').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+      const raw = document.getElementById('admCwRows').value.trim();
+      if (!title || !keyword || !raw) return showToast('⚠️ Nhập đủ thông tin!');
+      const rows = raw.split('\n').map(l => {
+        const p = l.split('|');
+        return p.length >= 2 ? { answer: p[0].trim().toUpperCase().replace(/[^A-Z]/g, ''), clue: p[1].trim() } : null;
+      }).filter(Boolean);
+      if (!rows.length) return;
+      dbData.crosswordSets.push({ id: 'cw-' + Date.now(), title, keyword, rows });
+      document.getElementById('admCwTitle').value = '';
+      document.getElementById('admCwKeyword').value = '';
+      document.getElementById('admCwRows').value = '';
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast('✅ Đã lưu bộ ô chữ & đồng bộ Cloud!');
+    }
+    async function admDeleteCw(idx) { dbData.crosswordSets.splice(idx, 1); await saveAllDataToIDB(); renderAdminStudio(); }
+
+    async function admAddHeadsUp() {
+      const cat = document.getElementById('admHuCat').value.trim() || 'Chung';
+      const words = document.getElementById('admHuWords').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!words.length) return;
+      words.forEach(w => dbData.headsUpWords.push({ word: w, category: cat }));
+      document.getElementById('admHuWords').value = '';
+      await saveAllDataToIDB();
+      renderAdminStudio();
+      showToast(`✅ Đã thêm ${words.length} từ & đồng bộ Cloud!`);
+    }
+    async function admDeleteHu(idx) { dbData.headsUpWords.splice(idx, 1); await saveAllDataToIDB(); renderAdminStudio(); }
+
+    let pendingZoomImageRef = '';
+    let isZoomPreviewTesting = false;
+
+    function buildZoomStepsSummaryText(maxPct) {
+      const fakeItem = { maxZoomPct: maxPct };
+      const steps = buildZoomStepsForItem(fakeItem);
+      return `Các nấc thu nhỏ trên TV: ${steps.map(s => s.scale === 1 ? '100%' : s.label).join(' → ')}`;
+    }
+
+    function admHandleZoomScaleSlider(val) {
+      const maxPct = Math.min(1000, Math.max(200, parseInt(val, 10) || 550));
+      const badge = document.getElementById('admZmMaxScaleVal');
+      const sumEl = document.getElementById('admZmStepsSummary');
+      if (badge) badge.textContent = `${maxPct}%`;
+      if (sumEl) sumEl.textContent = buildZoomStepsSummaryText(maxPct);
+      admApplyZoomPreviewTransform();
+    }
+
+    function admApplyZoomPreviewTransform() {
+      const img = document.getElementById('admZmPreviewImg');
+      const ch = document.getElementById('admZmCrosshair');
+      if (!img) return;
+      const ox = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
+      const oy = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
+      const maxPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale')?.value, 10) || 550));
+
+      img.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+      img.style.transformOrigin = `${ox}% ${oy}%`;
+      if (isZoomPreviewTesting) {
+        img.style.transform = `scale(${(maxPct / 100).toFixed(2)})`;
+        if (ch) ch.classList.add('hidden');
+      } else {
+        img.style.transform = 'scale(1)';
+        if (ch) ch.classList.remove('hidden');
+      }
+    }
+
+    function admToggleTestZoomPreview() {
+      isZoomPreviewTesting = !isZoomPreviewTesting;
+      const btn = document.getElementById('admZmTestZoomBtn');
+      if (btn) {
+        btn.textContent = isZoomPreviewTesting ? '🔙 Toàn Cảnh' : '👁️ Xem Thử Góc Zoom';
+        btn.className = isZoomPreviewTesting
+          ? 'bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-[11px]'
+          : 'bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/60 text-sky-300 font-extrabold px-2.5 py-0.5 rounded-lg text-[11px]';
+      }
+      admApplyZoomPreviewTransform();
+    }
+
+    function admUpdateZoomPreviewUI(srcUrl) {
+      const ph = document.getElementById('admZmPlaceholder');
+      const wrap = document.getElementById('admZmPreviewWrap');
+      const img = document.getElementById('admZmPreviewImg');
+      if (!ph || !wrap || !img) return;
+      if (srcUrl) {
+        img.src = srcUrl;
+        ph.classList.add('hidden');
+        wrap.classList.remove('hidden');
+        admSyncCrosshairFromInputs();
+      } else {
+        img.src = '';
+        ph.classList.remove('hidden');
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function admSyncCrosshairFromInputs() {
+      const ox = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
+      const oy = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
+      const ch = document.getElementById('admZmCrosshair');
+      if (ch) {
+        ch.style.left = `${ox}%`;
+        ch.style.top = `${oy}%`;
+      }
+      admApplyZoomPreviewTransform();
+    }
+
+    function admPickZoomOriginOnPreview(event) {
+      event.stopPropagation();
+      const wrap = document.getElementById('admZmPreviewWrap');
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const pctX = Math.min(95, Math.max(5, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const pctY = Math.min(95, Math.max(5, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      document.getElementById('admZmOriginX').value = pctX;
+      document.getElementById('admZmOriginY').value = pctY;
+      admSyncCrosshairFromInputs();
+      showToast(`🎯 Đã đặt tâm Zoom tại X=${pctX}%, Y=${pctY}%`);
+    }
+
+    async function admProcessZoomImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('⚠️ Vui lòng chọn đúng định dạng file ảnh (JPG, PNG, WEBP)!');
+        return;
+      }
+      const imgId = 'zm-hd-' + Date.now();
+      await idbSet(STORE_IMAGES, imgId, file);
+      pendingZoomImageRef = imgId;
+      document.getElementById('admZmImageUrl').value = '';
+      const previewUrl = await resolveImageSrc(imgId);
+      admUpdateZoomPreviewUI(previewUrl);
+      showToast('🖼️ Đã nạp ảnh mới! Chạm lên ảnh để chọn tâm Zoom.');
+    }
+
+    async function admHandleZoomFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) await admProcessZoomImageFile(file);
+    }
+
+    async function admHandleZoomDrop(event) {
+      event.preventDefault();
+      const dz = document.getElementById('admZmDropZone');
+      if (dz) dz.classList.remove('border-amber-400', 'bg-slate-800/90');
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) await admProcessZoomImageFile(file);
+    }
+
+    function admHandleZoomUrlInput(urlVal) {
+      const clean = (urlVal || '').trim();
+      if (clean.startsWith('http') || clean.startsWith('data:')) {
+        pendingZoomImageRef = clean;
+        admUpdateZoomPreviewUI(clean);
+      } else if (!clean && !pendingZoomImageRef.startsWith('zm-hd-')) {
+        admUpdateZoomPreviewUI('');
+      }
+    }
+
+    async function admEditZoomItem(idx) {
+      const item = (dbData.zoomItems || [])[idx];
+      if (!item) return;
+      document.getElementById('admZmEditIdx').value = String(idx);
+      document.getElementById('admZmAnswer').value = item.answer || '';
+      document.getElementById('admZmHint').value = item.hint || '';
+      document.getElementById('admZmOriginX').value = item.originX || 50;
+      document.getElementById('admZmOriginY').value = item.originY || 50;
+      const maxPct = Math.min(1000, Math.max(200, parseInt(item.maxZoomPct, 10) || 550));
+      document.getElementById('admZmMaxScale').value = maxPct;
+      admHandleZoomScaleSlider(maxPct);
+
+      pendingZoomImageRef = item.img || '';
+      document.getElementById('admZmImageUrl').value = (item.img && item.img.startsWith('http')) ? item.img : '';
+
+      document.getElementById('admZmFormHeading').textContent = `✏️ Đang Sửa Ảnh #${idx + 1}: ${item.answer}`;
+      document.getElementById('admZmSubmitBtn').textContent = '💾 Cập Nhật Ảnh & Đồng Bộ Cloud';
+      document.getElementById('admZmCancelEditBtn').classList.remove('hidden');
+
+      const previewUrl = await resolveImageSrc(item.img);
+      admUpdateZoomPreviewUI(previewUrl);
+    }
+
+    function admCancelEditZoomItem() {
+      document.getElementById('admZmEditIdx').value = '';
+      document.getElementById('admZmAnswer').value = '';
+      document.getElementById('admZmHint').value = '';
+      document.getElementById('admZmImageUrl').value = '';
+      document.getElementById('admZmFile').value = '';
+      document.getElementById('admZmOriginX').value = 50;
+      document.getElementById('admZmOriginY').value = 50;
+      document.getElementById('admZmMaxScale').value = 550;
+      isZoomPreviewTesting = false;
+      const testBtn = document.getElementById('admZmTestZoomBtn');
+      if (testBtn) {
+        testBtn.textContent = '👁️ Xem Thử Góc Zoom';
+        testBtn.className = 'bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/60 text-sky-300 font-extrabold px-2.5 py-0.5 rounded-lg text-[11px]';
+      }
+      admHandleZoomScaleSlider(550);
+      pendingZoomImageRef = '';
+      document.getElementById('admZmFormHeading').textContent = '🔍 Thêm / Chỉnh Sửa Ảnh Zoom';
+      document.getElementById('admZmSubmitBtn').textContent = '💾 Lưu Ảnh & Đồng Bộ Cloud';
+      document.getElementById('admZmCancelEditBtn').classList.add('hidden');
+      admUpdateZoomPreviewUI('');
+    }
+
+    async function admSaveZoomItem() {
+      const editIdxStr = document.getElementById('admZmEditIdx').value.trim();
+      const answer = document.getElementById('admZmAnswer').value.trim().toUpperCase();
+      const hint = document.getElementById('admZmHint').value.trim() || 'Đoán xem đây là gì?';
+      const originX = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX').value, 10) || 50));
+      const originY = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY').value, 10) || 50));
+      const maxZoomPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale').value, 10) || 550));
+      const urlField = document.getElementById('admZmImageUrl').value.trim();
+      const fileInp = document.getElementById('admZmFile');
+
+      if (!answer) return showToast('⚠️ Vui lòng nhập Tên đáp án!');
+
+      let finalImgRef = pendingZoomImageRef;
+      if (fileInp.files && fileInp.files[0]) {
+        finalImgRef = 'zm-hd-' + Date.now();
+        await idbSet(STORE_IMAGES, finalImgRef, fileInp.files[0]);
+      } else if (urlField) {
+        finalImgRef = urlField;
+      }
+
+      if (!finalImgRef) {
+        return showToast('⚠️ Vui lòng chọn file ảnh hoặc dán link ảnh!');
+      }
+
+      dbData.zoomItems = dbData.zoomItems || [];
+      if (editIdxStr !== '') {
+        const idx = parseInt(editIdxStr, 10);
+        const existing = dbData.zoomItems[idx] || {};
+        dbData.zoomItems[idx] = {
+          id: existing.id || ('zm-' + Date.now()),
+          answer,
+          hint,
+          originX,
+          originY,
+          maxZoomPct,
+          img: finalImgRef
+        };
+        showToast(`✅ Đã cập nhật ảnh "${answer}" (Zoom ${maxZoomPct}%) & đồng bộ Cloud!`);
+      } else {
+        dbData.zoomItems.push({
+          id: 'zm-' + Date.now(),
+          answer,
+          hint,
+          originX,
+          originY,
+          maxZoomPct,
+          img: finalImgRef
+        });
+        showToast(`✅ Đã lưu ảnh "${answer}" (Zoom ${maxZoomPct}%) & đồng bộ Cloud!`);
+      }
+
+      admCancelEditZoomItem();
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    async function admDeleteZoom(idx) {
+      const item = dbData.zoomItems[idx];
+      if (item && item.img && item.img.startsWith('zm-hd-')) await idbDelete(STORE_IMAGES, item.img);
+      dbData.zoomItems.splice(idx, 1);
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    // --- HÀM VÒNG QUAY MAY MẮN TRONG ADMIN ---
     async function admAddWheelItem() {
       const inp = document.getElementById('admWheelNewItem');
       const val = inp ? inp.value.trim() : '';
       if (!val) return showToast('⚠️ Nhập nội dung ô phần thưởng!');
-      if (!Array.isArray(dbData.wheelItems)) dbData.wheelItems = [];
+      dbData.wheelItems = dbData.wheelItems || [];
       dbData.wheelItems.push(val);
       inp.value = '';
       await saveAllDataToIDB();
       renderAdminStudio();
-      showToast('✅ Đã thêm ô vào Vòng Quay!');
-    }
-
-    async function admUpdateWheelItem(idx, newVal) {
-      const val = newVal.trim();
-      if (!val) return renderAdminStudio();
-      dbData.wheelItems[idx] = val;
-      await saveAllDataToIDB();
-      renderAdminStudio();
-      showToast('✅ Đã lưu chỉnh sửa ô vòng quay!');
-    }
-
-    async function admMoveWheelItem(idx, dir) {
-      const target = idx + dir;
-      const list = dbData.wheelItems || [];
-      if (target < 0 || target >= list.length) return;
-      [list[idx], list[target]] = [list[target], list[idx]];
-      await saveAllDataToIDB();
-      renderAdminStudio();
+      showToast('🎡 Đã thêm ô vào Vòng Quay & đồng bộ Cloud!');
     }
 
     async function admDeleteWheelItem(idx) {
-      if ((dbData.wheelItems || []).length <= 2) {
-        return showToast('⚠️ Vòng quay cần giữ lại ít nhất 2 ô!');
-      }
+      if ((dbData.wheelItems || []).length <= 2) return showToast('⚠️ Vòng quay cần giữ lại ít nhất 2 ô!');
       dbData.wheelItems.splice(idx, 1);
       await saveAllDataToIDB();
       renderAdminStudio();
@@ -5190,436 +5138,271 @@
     async function admSaveBulkWheelItems() {
       const raw = document.getElementById('admWheelBulkText')?.value || '';
       const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
-      if (list.length < 2) return showToast('⚠️ Cần nhập ít nhất 2 ô phần thưởng!');
+      if (list.length < 2) return showToast('⚠️ Vòng quay cần ít nhất 2 ô!');
       dbData.wheelItems = list;
       await saveAllDataToIDB();
       renderAdminStudio();
-      showToast('✅ Đã cập nhật toàn bộ Vòng Quay May Mắn!');
+      showToast('✅ Đã cập nhật toàn bộ Vòng Quay & đồng bộ Cloud!');
     }
 
     async function admResetDefaultWheel() {
-      dbData.wheelItems = [...DEFAULT_DB_DATA.wheelItems];
+      dbData.wheelItems = JSON.parse(JSON.stringify(DEFAULT_DB_DATA.wheelItems));
       await saveAllDataToIDB();
       renderAdminStudio();
-      showToast('♻️ Đã khôi phục các ô Vòng Quay mẫu!');
+      showToast('♻️ Đã khôi phục mẫu Vòng Quay mặc định!');
     }
 
-    async function admAddCrossword() {
-      const title = document.getElementById('admCwTitle').value.trim();
-      const keyword = document.getElementById('admCwKeyword').value.trim().toUpperCase().replace(/\s+/g, '');
-      const raw = document.getElementById('admCwRows').value.trim();
-      if (!title || !keyword || !raw) return showToast('⚠️ Nhập đủ thông tin ô chữ!');
-      const rows = raw.split('\n').map(l => {
-        const p = l.split('|');
-        return p.length >= 2 ? { answer: p[0].trim().toUpperCase().replace(/\s+/g, ''), clue: p.slice(1).join('|').trim() } : null;
-      }).filter(Boolean);
-      dbData.crosswordSets.push({ id: 'cw-' + Date.now(), title, keyword, rows });
-      await saveAllDataToIDB();
-      document.getElementById('admCwTitle').value = '';
-      document.getElementById('admCwKeyword').value = '';
-      document.getElementById('admCwRows').value = '';
-      renderAdminStudio();
-      showToast('✅ Đã lưu & đồng bộ Cloud bộ ô chữ!');
-    }
-
-    async function admDeleteCw(idx) {
-      if (dbData.crosswordSets.length <= 1) return;
-      dbData.crosswordSets.splice(idx, 1);
-      await saveAllDataToIDB();
-      renderAdminStudio();
-    }
-
-    async function admAddHeadsUp() {
-      const cat = document.getElementById('admHuCat').value.trim() || 'Tổng Hợp';
-      const raw = document.getElementById('admHuWords').value.trim();
-      if (!raw) return;
-      raw.split(/[\n,]+/).map(w => w.trim()).filter(Boolean).forEach(w => dbData.headsUpWords.unshift({ word: w, category: cat }));
-      await saveAllDataToIDB();
-      document.getElementById('admHuWords').value = '';
-      renderAdminStudio();
-      showToast('✅ Đã thêm từ khóa!');
-    }
-
-    async function admDeleteHu(idx) {
-      dbData.headsUpWords.splice(idx, 1);
-      await saveAllDataToIDB();
-      renderAdminStudio();
-    }
-
-    let admZmPendingFile = null;
-    let admZmTestZoomActive = false;
-
-    function admApplyPreviewZoomTransform() {
-      const img = document.getElementById('admZmPreviewImg');
-      const cross = document.getElementById('admZmCrosshair');
-      const btn = document.getElementById('admZmTestZoomBtn');
-      const x = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
-      const y = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
-      const maxPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale')?.value, 10) || 550));
-
-      if (img) {
-        img.style.transition = 'transform 0.35s ease';
-        img.style.transformOrigin = `${x}% ${y}%`;
-        img.style.transform = admZmTestZoomActive ? `scale(${(maxPct / 100).toFixed(2)})` : 'scale(1)';
-      }
-      if (cross) {
-        cross.classList.toggle('hidden', admZmTestZoomActive);
-      }
-      if (btn) {
-        btn.textContent = admZmTestZoomActive ? '🖼️ Trở Về Toàn Cảnh' : '👁️ Xem Thử Góc Zoom';
-        btn.className = admZmTestZoomActive
-          ? 'bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-[11px]'
-          : 'bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/60 text-sky-300 font-extrabold px-2.5 py-0.5 rounded-lg text-[11px]';
-      }
-    }
-
-    function admToggleTestZoomPreview() {
-      admZmTestZoomActive = !admZmTestZoomActive;
-      admApplyPreviewZoomTransform();
-    }
-
-    function admHandleZoomScaleSlider(val) {
-      const maxPct = Math.min(1000, Math.max(200, parseInt(val, 10) || 550));
-      const badge = document.getElementById('admZmMaxScaleVal');
-      const summary = document.getElementById('admZmStepsSummary');
-      if (badge) badge.textContent = `${maxPct}%`;
-      if (summary) {
-        const steps = buildZoomStepsForItem({ maxZoomPct: maxPct });
-        summary.textContent = `Các nấc thu nhỏ trên TV: ${steps.map(s => s.label.replace(' (Toàn cảnh)', '')).join(' → ')}`;
-      }
-      admApplyPreviewZoomTransform();
-    }
-
-    function admSetZoomPreview(src) {
-      const ph = document.getElementById('admZmPlaceholder');
-      const wrap = document.getElementById('admZmPreviewWrap');
-      const img = document.getElementById('admZmPreviewImg');
-      if (!ph || !wrap || !img) return;
-      if (src) {
-        img.src = src;
-        ph.classList.add('hidden');
-        wrap.classList.remove('hidden');
-        admSyncCrosshairFromInputs();
-        admApplyPreviewZoomTransform();
-      } else {
-        admZmTestZoomActive = false;
-        img.src = '';
-        img.style.transform = 'scale(1)';
-        wrap.classList.add('hidden');
-        ph.classList.remove('hidden');
-        admApplyPreviewZoomTransform();
-      }
-    }
-
-    function admSyncCrosshairFromInputs() {
-      const x = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
-      const y = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
-      const cross = document.getElementById('admZmCrosshair');
-      if (cross) {
-        cross.style.left = `${x}%`;
-        cross.style.top = `${y}%`;
-      }
-      admApplyPreviewZoomTransform();
-    }
-
-    function admPickZoomOriginOnPreview(event) {
-      event.stopPropagation();
-      if (admZmTestZoomActive) {
-        admZmTestZoomActive = false;
-        admApplyPreviewZoomTransform();
-        return;
-      }
-      const wrap = document.getElementById('admZmPreviewWrap');
-      if (!wrap) return;
-      const rect = wrap.getBoundingClientRect();
-      const x = Math.min(95, Math.max(5, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
-      const y = Math.min(95, Math.max(5, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
-      document.getElementById('admZmOriginX').value = x;
-      document.getElementById('admZmOriginY').value = y;
-      admSyncCrosshairFromInputs();
-      showToast(`🎯 Đã đặt tâm Zoom tại X: ${x}%, Y: ${y}%`);
-    }
-
-    function admHandleZoomFileSelect(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      admZmPendingFile = file;
-      const urlInp = document.getElementById('admZmImageUrl');
-      if (urlInp) urlInp.value = '';
-      const previewUrl = URL.createObjectURL(file);
-      admSetZoomPreview(previewUrl);
-    }
-
-    function admHandleZoomDrop(event) {
-      event.preventDefault();
-      const zone = document.getElementById('admZmDropZone');
-      if (zone) zone.classList.remove('border-amber-400', 'bg-slate-800/90');
-      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-      if (!file || !file.type.startsWith('image/')) {
-        return showToast('⚠️ Vui lòng kéo thả file hình ảnh hợp lệ!');
-      }
-      admZmPendingFile = file;
-      const urlInp = document.getElementById('admZmImageUrl');
-      if (urlInp) urlInp.value = '';
-      const previewUrl = URL.createObjectURL(file);
-      admSetZoomPreview(previewUrl);
-    }
-
-    function admHandleZoomUrlInput(val) {
-      const clean = (val || '').trim();
-      if (clean) {
-        admZmPendingFile = null;
-        const fileInp = document.getElementById('admZmFile');
-        if (fileInp) fileInp.value = '';
-        admSetZoomPreview(clean);
-      } else if (!admZmPendingFile && document.getElementById('admZmEditIdx')?.value === '') {
-        admSetZoomPreview('');
-      }
-    }
-
-    async function admStartEditZoomItem(idx) {
-      const item = dbData.zoomItems[idx];
-      if (!item) return;
-      admZmPendingFile = null;
-      admZmTestZoomActive = false;
-      const maxPct = item.maxZoomPct || 550;
-      document.getElementById('admZmEditIdx').value = String(idx);
-      document.getElementById('admZmAnswer').value = item.answer || '';
-      document.getElementById('admZmHint').value = item.hint || '';
-      document.getElementById('admZmOriginX').value = item.originX || 50;
-      document.getElementById('admZmOriginY').value = item.originY || 50;
-      document.getElementById('admZmMaxScale').value = maxPct;
-      admHandleZoomScaleSlider(maxPct);
-      document.getElementById('admZmFile').value = '';
-      document.getElementById('admZmImageUrl').value = (item.img && item.img.startsWith('http')) ? item.img : '';
-
-      document.getElementById('admZmFormHeading').textContent = `✏️ Sửa Ảnh Zoom #${idx + 1}`;
-      document.getElementById('admZmSubmitBtn').textContent = '💾 Cập Nhật Ảnh & Đồng Bộ Cloud';
-      document.getElementById('admZmSubmitBtn').className = 'w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
-      document.getElementById('admZmCancelEditBtn').classList.remove('hidden');
-
-      const resolved = await resolveImageSrc(item.img);
-      admSetZoomPreview(resolved);
-    }
-
-    function admCancelEditZoomItem() {
-      admZmPendingFile = null;
-      admZmTestZoomActive = false;
-      document.getElementById('admZmEditIdx').value = '';
-      document.getElementById('admZmAnswer').value = '';
-      document.getElementById('admZmHint').value = '';
-      document.getElementById('admZmOriginX').value = 50;
-      document.getElementById('admZmOriginY').value = 50;
-      document.getElementById('admZmMaxScale').value = 550;
-      admHandleZoomScaleSlider(550);
-      document.getElementById('admZmFile').value = '';
-      document.getElementById('admZmImageUrl').value = '';
-      document.getElementById('admZmFormHeading').textContent = '🔍 Thêm / Chỉnh Sửa Ảnh Zoom';
-      document.getElementById('admZmSubmitBtn').textContent = '💾 Lưu Ảnh & Đồng Bộ Cloud';
-      document.getElementById('admZmSubmitBtn').className = 'w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg';
-      document.getElementById('admZmCancelEditBtn').classList.add('hidden');
-      admSetZoomPreview('');
-    }
-
-    async function admSaveZoomItem() {
-      const editIdxRaw = document.getElementById('admZmEditIdx').value.trim();
-      const answer = document.getElementById('admZmAnswer').value.trim().toUpperCase();
-      const hint = document.getElementById('admZmHint').value.trim();
-      const urlVal = document.getElementById('admZmImageUrl').value.trim();
-      const originX = parseInt(document.getElementById('admZmOriginX').value, 10) || 50;
-      const originY = parseInt(document.getElementById('admZmOriginY').value, 10) || 50;
-      const maxZoomPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale').value, 10) || 550));
-
-      if (!answer || !hint) return showToast('⚠️ Vui lòng nhập đầy đủ Đáp án và Câu gợi ý!');
-
-      let newImgRef = '';
-      if (admZmPendingFile) {
-        const imgKey = 'zm-blob-' + Date.now();
-        await idbSet(STORE_IMAGES, imgKey, admZmPendingFile);
-        newImgRef = imgKey;
-      } else if (urlVal) {
-        newImgRef = urlVal;
-      }
-
-      if (editIdxRaw !== '') {
-        const idx = parseInt(editIdxRaw, 10);
-        const existing = dbData.zoomItems[idx];
-        if (existing) {
-          if (newImgRef && existing.img && existing.img.startsWith('zm-blob-')) {
-            await idbDelete(STORE_IMAGES, existing.img);
-          }
-          dbData.zoomItems[idx] = {
-            ...existing,
-            answer,
-            hint,
-            originX,
-            originY,
-            maxZoomPct,
-            img: newImgRef || existing.img
-          };
-          await saveAllDataToIDB();
-          admCancelEditZoomItem();
-          renderAdminStudio();
-          showToast(`✅ Đã cập nhật & đồng bộ Cloud Ảnh #${idx + 1}!`);
-          return;
-        }
-      }
-
-      if (!newImgRef) return showToast('⚠️ Vui lòng chọn file ảnh, kéo thả ảnh hoặc dán link ảnh!');
-
-      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, maxZoomPct, img: newImgRef });
-      await saveAllDataToIDB();
-      admCancelEditZoomItem();
-      renderAdminStudio();
-      showToast('✅ Đã lưu ảnh mới & đồng bộ lên Cloud!');
-    }
-
-    async function admDeleteZm(idx) {
-      if (dbData.zoomItems.length <= 1) return showToast('⚠️ Cần giữ lại ít nhất 1 ảnh trong kho!');
-      const item = dbData.zoomItems[idx];
-      if (item.img && item.img.startsWith('zm-blob-')) await idbDelete(STORE_IMAGES, item.img);
-      dbData.zoomItems.splice(idx, 1);
-      admCancelEditZoomItem();
-      await saveAllDataToIDB();
-      renderAdminStudio();
-    }
-
+    // --- HÀM ĐUỔI HÌNH BẮT CHỮ ---
     async function admAddDhbcItem() {
       const emojis = document.getElementById('admDhbcEmojis').value.trim();
       const answer = document.getElementById('admDhbcAnswer').value.trim().toUpperCase();
-      const hint = document.getElementById('admDhbcHint').value.trim() || 'Ca dao tục ngữ Việt Nam';
-      if (!emojis || !answer) return showToast('⚠️ Nhập Emoji và Đáp án!');
+      const hint = document.getElementById('admDhbcHint').value.trim() || 'Thành ngữ Việt Nam';
+      if (!emojis || !answer) return showToast('⚠️ Nhập đủ biểu tượng và đáp án!');
       dbData.dhbcItems.push({ emojis, answer, hint });
-      await saveAllDataToIDB();
       document.getElementById('admDhbcEmojis').value = '';
       document.getElementById('admDhbcAnswer').value = '';
       document.getElementById('admDhbcHint').value = '';
+      await saveAllDataToIDB();
       renderAdminStudio();
-      showToast('✅ Đã thêm câu Đuổi Hình Bắt Chữ!');
+      showToast('✅ Đã thêm câu Đuổi Hình & đồng bộ Cloud!');
+    }
+    async function admDeleteDhbc(idx) { dbData.dhbcItems.splice(idx, 1); await saveAllDataToIDB(); renderAdminStudio(); }
+
+    // --- HÀM NGHE NHẠC HIỆU ĐOÁN CHƯƠNG TRÌNH TRONG ADMIN ---
+    let pendingMusicRef = '';
+
+    async function admHandleMusicFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 6 * 1024 * 1024) {
+        showToast('⚠️ File nhạc quá lớn (>6MB)! Hãy cắt ngắn đoạn nhạc hiệu (~15-30s) hoặc dán link YouTube/TikTok.');
+        return;
+      }
+      const blobId = 'ms-blob-' + Date.now();
+      await idbSet(STORE_IMAGES, blobId, file);
+      pendingMusicRef = blobId;
+      document.getElementById('admMusicUrl').value = '';
+      const badge = document.getElementById('admMusicFileBadge');
+      if (badge) badge.textContent = `✅ Đã nạp file: ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (testAudio) {
+        testAudio.src = await resolveImageSrc(blobId);
+        testAudio.classList.remove('hidden');
+      }
+      showToast('🎵 Đã tải file nhạc lên! Nhập tên chương trình và bấm Lưu.');
     }
 
-    async function admDeleteDhbcItem(idx) {
-      if (dbData.dhbcItems.length <= 1) return;
-      dbData.dhbcItems.splice(idx, 1);
+    function admHandleMusicUrlInput(val) {
+      const clean = (val || '').trim();
+      if (clean) {
+        pendingMusicRef = clean;
+        const badge = document.getElementById('admMusicFileBadge');
+        if (badge) badge.textContent = 'Đang dùng link trực tuyến (YouTube / TikTok / MP3)';
+        const testAudio = document.getElementById('admMusicTestAudio');
+        if (testAudio) {
+          testAudio.pause();
+          testAudio.classList.add('hidden');
+        }
+      }
+    }
+
+    async function admEditMusicItem(idx) {
+      const item = (dbData.musicItems || [])[idx];
+      if (!item) return;
+      document.getElementById('admMusicEditIdx').value = String(idx);
+      document.getElementById('admMusicAnswer').value = item.answer || '';
+      document.getElementById('admMusicHint').value = item.hint || '';
+      document.getElementById('admMusicStartSec').value = item.startSec || 0;
+      pendingMusicRef = item.mediaUrl || '';
+      document.getElementById('admMusicUrl').value = (item.mediaUrl && item.mediaUrl.startsWith('http')) ? item.mediaUrl : '';
+
+      const badge = document.getElementById('admMusicFileBadge');
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (item.mediaUrl && (item.mediaUrl.startsWith('data:audio') || item.mediaUrl.startsWith('ms-blob-'))) {
+        if (badge) badge.textContent = '✅ Đang sử dụng file âm thanh đã tải lên';
+        if (testAudio) {
+          testAudio.src = await resolveImageSrc(item.mediaUrl);
+          testAudio.classList.remove('hidden');
+        }
+      } else {
+        if (badge) badge.textContent = item.mediaUrl ? 'Đang dùng link nhạc trực tuyến' : 'Đang dùng nhạc hiệu mẫu tích hợp';
+        if (testAudio) testAudio.classList.add('hidden');
+      }
+
+      document.getElementById('admMusicFormHeading').textContent = `✏️ Đang Sửa Nhạc Hiệu #${idx + 1}`;
+      document.getElementById('admMusicSubmitBtn').textContent = '💾 Cập Nhật Nhạc Hiệu & Cloud';
+      document.getElementById('admMusicCancelBtn').classList.remove('hidden');
+    }
+
+    function admCancelEditMusicItem() {
+      document.getElementById('admMusicEditIdx').value = '';
+      document.getElementById('admMusicUrl').value = '';
+      document.getElementById('admMusicFile').value = '';
+      document.getElementById('admMusicAnswer').value = '';
+      document.getElementById('admMusicHint').value = '';
+      document.getElementById('admMusicStartSec').value = 0;
+      pendingMusicRef = '';
+      const badge = document.getElementById('admMusicFileBadge');
+      if (badge) badge.textContent = 'Chưa chọn file nhạc từ máy';
+      const testAudio = document.getElementById('admMusicTestAudio');
+      if (testAudio) {
+        testAudio.pause();
+        testAudio.classList.add('hidden');
+      }
+      document.getElementById('admMusicFormHeading').textContent = '🎵 Thêm / Sửa Nhạc Hiệu Chương Trình';
+      document.getElementById('admMusicSubmitBtn').textContent = '💾 Lưu Nhạc Hiệu & Đồng Bộ Cloud';
+      document.getElementById('admMusicCancelBtn').classList.add('hidden');
+    }
+
+    async function admSaveMusicItem() {
+      const editIdxStr = document.getElementById('admMusicEditIdx').value.trim();
+      const answer = document.getElementById('admMusicAnswer').value.trim().toUpperCase();
+      const hint = document.getElementById('admMusicHint').value.trim() || 'Lắng nghe giai điệu quen thuộc trên sóng truyền hình!';
+      const startSec = Math.max(0, parseInt(document.getElementById('admMusicStartSec').value, 10) || 0);
+      const urlVal = document.getElementById('admMusicUrl').value.trim();
+
+      if (!answer) return showToast('⚠️ Vui lòng nhập Tên Chương Trình / Đáp Án!');
+
+      let finalMediaUrl = urlVal || pendingMusicRef;
+      if (editIdxStr === '' && !finalMediaUrl) {
+        return showToast('⚠️ Vui lòng dán link YouTube / TikTok hoặc tải file nhạc từ máy!');
+      }
+
+      dbData.musicItems = dbData.musicItems || [];
+      const info = parseMediaSourceInfo(finalMediaUrl);
+
+      if (editIdxStr !== '') {
+        const idx = parseInt(editIdxStr, 10);
+        const existing = dbData.musicItems[idx] || {};
+        dbData.musicItems[idx] = {
+          id: existing.id || ('ms-' + Date.now()),
+          answer,
+          hint,
+          sourceType: info.type,
+          synthPreset: existing.synthPreset || 'thoisu',
+          mediaUrl: finalMediaUrl,
+          startSec
+        };
+        showToast(`✅ Đã cập nhật nhạc hiệu "${answer}" & đồng bộ Cloud!`);
+      } else {
+        dbData.musicItems.push({
+          id: 'ms-' + Date.now(),
+          answer,
+          hint,
+          sourceType: info.type,
+          synthPreset: 'thoisu',
+          mediaUrl: finalMediaUrl,
+          startSec
+        });
+        showToast(`🎵 Đã lưu nhạc hiệu "${answer}" & đồng bộ Cloud!`);
+      }
+
+      admCancelEditMusicItem();
       await saveAllDataToIDB();
       renderAdminStudio();
     }
 
+    async function admDeleteMusic(idx) {
+      const item = (dbData.musicItems || [])[idx];
+      if (item && item.mediaUrl && item.mediaUrl.startsWith('ms-blob-')) {
+        await idbDelete(STORE_IMAGES, item.mediaUrl);
+      }
+      dbData.musicItems.splice(idx, 1);
+      await saveAllDataToIDB();
+      renderAdminStudio();
+    }
+
+    // --- XUẤT FILE INDEX.HTML MỚI ĐỂ UP GITHUB (CHỨA SẴN TOÀN BỘ DỮ LIỆU & CẤU HÌNH) ---
+    async function exportUpdatedHtmlForGithub() {
+      try {
+        showToast('⏳ Đang đóng gói toàn bộ dữ liệu vào file index.html...');
+        const packedDb = await buildSyncableDbPayload();
+        const packedConfig = {
+          pin: syncConfig.pin || '8888',
+          firebaseUrl: getCleanFirebaseUrl()
+        };
+
+        let rawHtml = document.documentElement.outerHTML;
+        if (!rawHtml.toLowerCase().startsWith('<!doctype')) {
+          rawHtml = '<!DOCTYPE html>\n' + rawHtml;
+        }
+
+        const configBlockRegex = /\/\* __BAKED_DEFAULT_CONFIG_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_CONFIG_END__ \*\//;
+        const dbBlockRegex = /\/\* __BAKED_DEFAULT_DB_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_DB_END__ \*\//;
+
+        const newConfigCode = `/* __BAKED_DEFAULT_CONFIG_START__ */\n    const DEFAULT_SYNC_CONFIG = ${JSON.stringify(packedConfig, null, 2)};\n    /* __BAKED_DEFAULT_CONFIG_END__ */`;
+        const newDbCode = `/* __BAKED_DEFAULT_DB_START__ */\n    const DEFAULT_DB_DATA = ${JSON.stringify(packedDb, null, 2)};\n    /* __BAKED_DEFAULT_DB_END__ */`;
+
+        if (!configBlockRegex.test(rawHtml) || !dbBlockRegex.test(rawHtml)) {
+          showToast('⚠️ Không tìm thấy khối dữ liệu nguồn để đóng gói!');
+          return;
+        }
+
+        const updatedHtml = rawHtml
+          .replace(configBlockRegex, newConfigCode)
+          .replace(dbBlockRegex, newDbCode);
+
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('🚀 Đã xuất file index.html mới! Bạn chỉ cần tải file này đè lên GitHub.');
+      } catch (err) {
+        console.error('Export HTML error:', err);
+        showToast('⚠️ Lỗi khi xuất file HTML mới!');
+      }
+    }
+
+    // --- BACKUP & RESTORE JSON ---
     async function exportFullBackupJson() {
-      showToast('⏳ Đang đóng gói dữ liệu & hình ảnh...');
-      const exportClone = JSON.parse(JSON.stringify(dbData));
-      for (const z of exportClone.zoomItems) {
-        if (z.img && !z.img.startsWith('data:')) {
-          const blob = await idbGet(STORE_IMAGES, z.img);
-          if (blob instanceof Blob) z.img = await blobToDataURL(blob);
-        }
-      }
-      for (const cg of exportClone.customGames) {
-        for (const q of cg.questions) {
-          if (q.img && !q.img.startsWith('data:')) {
-            const blob = await idbGet(STORE_IMAGES, q.img);
-            if (blob instanceof Blob) q.img = await blobToDataURL(blob);
-          }
-        }
-      }
-      const blob = new Blob([JSON.stringify(exportClone)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+      const exportClone = await buildSyncableDbPayload();
+      const blob = new Blob([JSON.stringify(exportClone, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `TourGamePro_FullBackup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `TourGame_Pro_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast('📥 Đã xuất gói dữ liệu hoàn chỉnh!');
+      showToast('📥 Đã xuất file sao lưu JSON!');
     }
 
-    function blobToDataURL(blob) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function importFullBackupJson(event) {
-      const file = event.target.files[0];
+    function importFullBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const imported = JSON.parse(e.target.result);
-          dbData = mergeWithDefaultDb(imported);
-          await saveAllDataToIDB();
-          renderAdminStudio();
-          showToast('🎉 Đã nạp gói dữ liệu & đẩy lên Cloud!');
-        } catch (err) {
-          showToast('⚠️ File JSON không hợp lệ!');
-        }
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.crosswordSets) {
+            dbData = mergeWithDefaultDb(parsed);
+            await saveAllDataToIDB(true);
+            renderAdminStudio();
+            showToast('📤 Đã khôi phục & đồng bộ lên Cloud thành công!');
+          }
+        } catch (err) { showToast('⚠️ File JSON không hợp lệ!'); }
       };
       reader.readAsText(file);
     }
 
     async function resetAllToFactoryDefaults() {
       dbData = JSON.parse(JSON.stringify(DEFAULT_DB_DATA));
-      await saveAllDataToIDB();
+      await saveAllDataToIDB(true);
       renderAdminStudio();
-      showToast('♻️ Đã khôi phục dữ liệu gốc!');
-    }
-
-    async function exportUpdatedHtmlForGithub() {
-      showToast('⏳ Đang đóng gói toàn bộ trò chơi & hình ảnh vào index.html...');
-      try {
-        const bakedDb = await buildSyncableDbPayload();
-        const bakedConfig = {
-          pin: syncConfig.pin || '8888',
-          firebaseUrl: syncConfig.firebaseUrl || ''
-        };
-
-        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-        htmlSource = htmlSource.replace(
-          /\/\* __BAKED_DEFAULT_CONFIG_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_CONFIG_END__ \*\//,
-          `/* __BAKED_DEFAULT_CONFIG_START__ */\n    const DEFAULT_SYNC_CONFIG = ${JSON.stringify(bakedConfig, null, 6)};\n    /* __BAKED_DEFAULT_CONFIG_END__ */`
-        );
-
-        htmlSource = htmlSource.replace(
-          /\/\* __BAKED_DEFAULT_DB_START__ \*\/[\s\S]*?\/\* __BAKED_DEFAULT_DB_END__ \*\//,
-          `/* __BAKED_DEFAULT_DB_START__ */\n    const DEFAULT_DB_DATA = ${JSON.stringify(bakedDb, null, 6)};\n    /* __BAKED_DEFAULT_DB_END__ */`
-        );
-
-        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('✅ Đã tải xuống file index.html mới! Hãy up file này lên GitHub.');
-      } catch (err) {
-        console.error(err);
-        showToast('⚠️ Có lỗi khi đóng gói file index.html!');
-      }
+      showToast('♻️ Đã khôi phục dữ liệu mặc định & đồng bộ Cloud!');
     }
 
     /* =====================================================================
-       10. TIỆN ÍCH UI, MODAL & PHÁO HOA
+11. TIỆN ÍCH CHUNG: MODAL, TOAST, CONFETTI, FULLSCREEN
     ====================================================================== */
     function toggleSyncModal(show) {
       const m = document.getElementById('syncModal');
-      if (!m) return;
       m.classList.toggle('hidden', !show);
       m.classList.toggle('flex', show);
     }
-
     function toggleGuideModal(show) {
       const m = document.getElementById('guideModal');
-      if (!m) return;
       m.classList.toggle('hidden', !show);
       m.classList.toggle('flex', show);
-    }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
     }
 
     let toastTimer = null;
@@ -5632,9 +5415,14 @@
       box.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        box.classList.remove('opacity-100', 'translate-y-0');
         box.classList.add('opacity-0', '-translate-y-4');
-      }, 2400);
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
 
     function launchConfetti() {
@@ -5643,46 +5431,63 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#facc15', '#38bdf8', '#34d399', '#fb7185', '#a78bfa'];
-      const particles = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 12 + 6, h: Math.random() * 8 + 4,
+      const colors = ['#facc15', '#38bdf8', '#4ade80', '#f43f5e', '#c084fc'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vy: Math.random() * 4 + 3, vx: (Math.random() - 0.5) * 3,
-        rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 10
+        vy: Math.random() * 4 + 3,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360
       }));
-      let frame = 0;
-      function step() {
+      let frames = 0;
+      function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+          p.y += p.vy; p.x += p.vx; p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
         });
-        if (++frame < 120) requestAnimationFrame(step);
+        frames++;
+        if (frames < 130) requestAnimationFrame(draw);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      step();
+      draw();
     }
 
-    window.onload = async function () {
-      await loadAllDataFromIDB();
-      let restoredScores = loadSavedScoresFromStorage();
+    /* =====================================================================
+12. KHỞI TẠO HỆ THỐNG KHI TẢI TRANG
+    ====================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
-        const idbScores = await idbGet(STORE_STATE, 'saved_scores');
-        if (idbScores && typeof idbScores === 'object' && ((idbScores[1] || 0) > 0 || (idbScores[2] || 0) > 0)) {
-          restoredScores = {
-            1: Math.max(0, parseInt(idbScores[1], 10) || 0),
-            2: Math.max(0, parseInt(idbScores[2], 10) || 0)
-          };
+        await openIndexedDB();
+        await loadAllDataFromIDB();
+
+        let restoredScores = loadSavedScoresFromStorage();
+        if (restoredScores[1] === 0 && restoredScores[2] === 0) {
+          const idbScores = await idbGet(STORE_STATE, 'saved_scores');
+          if (idbScores && typeof idbScores === 'object') {
+            restoredScores = {
+              1: Math.max(0, parseInt(idbScores[1], 10) || 0),
+              2: Math.max(0, parseInt(idbScores[2], 10) || 0)
+            };
+          }
         }
-      } catch (e) {}
-      liveState.scores = restoredScores;
-      liveState.team1Name = dbData.team1Name;
-      liveState.team2Name = dbData.team2Name;
-      await initSyncEngine();
-      syncTeamNamesUI();
-    };
+        liveState.scores = restoredScores;
+        liveState.team1Name = dbData.team1Name || 'Đội Dãy Trái';
+        liveState.team2Name = dbData.team2Name || 'Đội Dãy Phải';
+        syncTeamNamesUI();
+        await initSyncEngine();
+      } catch (e) {
+        console.error('Lỗi khởi tạo:', e);
+      }
+    });
   </script>
 </body>
 </html>
