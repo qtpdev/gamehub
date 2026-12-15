@@ -1086,6 +1086,29 @@
             </div>
           </div>
 
+          <!-- ĐIỀU CHỈNH KHOẢNG ZOOM & XEM THỬ GÓC NHÌN TRÊN TV -->
+          <div class="bg-slate-950/90 border border-amber-400/40 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="admZmMaxScale" class="text-xs font-black text-amber-300 uppercase">🔍 Khoảng Zoom Ban Đầu:</label>
+              <div class="flex items-center gap-1.5">
+                <span id="admZmMaxScaleVal" class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-xs">550%</span>
+                <button type="button" id="admZmTestZoomBtn" onclick="admToggleTestZoomPreview()" class="bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/60 text-sky-300 font-extrabold px-2.5 py-0.5 rounded-lg text-[11px]">
+                  👁️ Xem Thử Góc Zoom
+                </button>
+              </div>
+            </div>
+            <input id="admZmMaxScale" type="range" min="200" max="1000" step="25" value="550" oninput="admHandleZoomScaleSlider(this.value)" class="w-full accent-amber-400 cursor-pointer">
+            <div class="flex justify-between text-[10px] font-bold text-slate-400">
+              <span>200% (Dễ)</span>
+              <span>550% (Chuẩn)</span>
+              <span>800% (Khó)</span>
+              <span>1000% (Siêu khó)</span>
+            </div>
+            <div id="admZmStepsSummary" class="text-[11px] font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+              Các nấc thu nhỏ trên TV: 550% → 440% → 325% → 215% → 100%
+            </div>
+          </div>
+
           <button id="admZmSubmitBtn" onclick="admSaveZoomItem()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg">
             💾 Lưu Ảnh & Đồng Bộ Cloud
           </button>
@@ -2736,13 +2759,30 @@
     }
 
     // --- GAME 3: ZOOM ẢNH ---
-    const ZOOM_STEPS = [
+    const DEFAULT_ZOOM_STEPS = [
       { scale: 5.5, label: '550%', points: 50 },
       { scale: 3.5, label: '350%', points: 40 },
       { scale: 2.2, label: '220%', points: 30 },
       { scale: 1.4, label: '140%', points: 20 },
       { scale: 1.0, label: '100% (Toàn cảnh)', points: 10 }
     ];
+
+    function buildZoomStepsForItem(item) {
+      const maxPct = Math.min(1000, Math.max(200, parseInt(item && item.maxZoomPct, 10) || 550));
+      if (maxPct === 550) return DEFAULT_ZOOM_STEPS;
+      const pointsList = [50, 40, 30, 20, 10];
+      return [0, 1, 2, 3, 4].map(stepIdx => {
+        if (stepIdx === 4) {
+          return { scale: 1.0, label: '100% (Toàn cảnh)', points: 10 };
+        }
+        const pct = Math.round(maxPct - ((maxPct - 100) * (stepIdx / 4)));
+        return {
+          scale: +(pct / 100).toFixed(2),
+          label: `${pct}%`,
+          points: pointsList[stepIdx]
+        };
+      });
+    }
 
     function remoteLoadZoom(idx) {
       if (!dbData.zoomItems || !dbData.zoomItems.length) return;
@@ -2754,7 +2794,9 @@
     }
 
     function remoteZoomOut() {
-      if (liveState.zmStepIdx < ZOOM_STEPS.length - 1) {
+      const item = (dbData.zoomItems || [])[liveState.zmIndex] || (dbData.zoomItems || [])[0];
+      const steps = buildZoomStepsForItem(item);
+      if (liveState.zmStepIdx < steps.length - 1) {
         liveState.zmStepIdx++;
         playTickSound(false);
         broadcastStateUpdate();
@@ -2763,7 +2805,9 @@
     }
 
     function remoteRevealZoom() {
-      liveState.zmStepIdx = ZOOM_STEPS.length - 1;
+      const item = (dbData.zoomItems || [])[liveState.zmIndex] || (dbData.zoomItems || [])[0];
+      const steps = buildZoomStepsForItem(item);
+      liveState.zmStepIdx = steps.length - 1;
       liveState.zmRevealed = true;
       triggerSoundEffect('victory');
       broadcastStateUpdate();
@@ -3403,7 +3447,8 @@
 
     async function renderTvZoom() {
       const item = dbData.zoomItems[liveState.zmIndex] || dbData.zoomItems[0];
-      const step = ZOOM_STEPS[liveState.zmStepIdx] || ZOOM_STEPS[0];
+      const steps = buildZoomStepsForItem(item);
+      const step = steps[liveState.zmStepIdx] || steps[0];
       const imgEl = document.getElementById('tvZoomImg');
       imgEl.src = await resolveImageSrc(item.img);
       imgEl.style.transformOrigin = `${item.originX || 50}% ${item.originY || 50}%`;
@@ -3767,7 +3812,8 @@
       } else if (g === 'game3') {
         document.getElementById('rm-panel-game3').classList.remove('hidden');
         const item = dbData.zoomItems[liveState.zmIndex] || dbData.zoomItems[0];
-        const step = ZOOM_STEPS[liveState.zmStepIdx] || ZOOM_STEPS[0];
+        const steps = buildZoomStepsForItem(item);
+        const step = steps[liveState.zmStepIdx] || steps[0];
         document.getElementById('rmZoomThumb').src = await resolveImageSrc(item.img);
         document.getElementById('rmZoomSecretAnswer').textContent = item.answer;
         document.getElementById('rmZoomStatus').textContent = `Mức Zoom: ${step.label} (+${step.points}đ) • Ảnh ${liveState.zmIndex + 1}/${dbData.zoomItems.length}`;
@@ -3951,11 +3997,13 @@
         const src = await resolveImageSrc(z.img);
         const ox = z.originX || 50;
         const oy = z.originY || 50;
+        const maxZoom = z.maxZoomPct || 550;
         return `
           <div class="bg-slate-800/95 border border-slate-700 hover:border-emerald-400/50 rounded-2xl overflow-hidden flex flex-col shadow-md transition">
             <div class="relative w-full h-36 bg-slate-950 flex items-center justify-center overflow-hidden border-b border-slate-700">
               <img src="${src}" alt="${z.answer}" class="w-full h-full object-contain">
               <span class="absolute top-2 left-2 bg-slate-950/90 text-amber-300 font-black text-[11px] px-2 py-0.5 rounded-lg border border-amber-400/40">#${idx + 1}</span>
+              <span class="absolute top-2 right-2 bg-emerald-500/90 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-lg">🔍 ${maxZoom}%</span>
               <span class="absolute bottom-2 right-2 bg-slate-950/90 text-emerald-300 font-bold text-[10px] px-2 py-0.5 rounded-lg border border-slate-700">🎯 Tâm: ${ox}%, ${oy}%</span>
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between gap-2">
@@ -3964,7 +4012,7 @@
                 <div class="text-xs text-slate-300 line-clamp-2 mt-0.5">${z.hint}</div>
               </div>
               <div class="flex items-center gap-2 pt-1 border-t border-slate-700/80">
-                <button onclick="admStartEditZoomItem(${idx})" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-1.5 rounded-xl text-xs">✏️ Sửa Ảnh / Tâm</button>
+                <button onclick="admStartEditZoomItem(${idx})" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-1.5 rounded-xl text-xs">✏️ Sửa Ảnh / Zoom</button>
                 <button onclick="admDeleteZm(${idx})" class="bg-rose-600/85 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">Xóa</button>
               </div>
             </div>
@@ -4276,6 +4324,48 @@
     }
 
     let admZmPendingFile = null;
+    let admZmTestZoomActive = false;
+
+    function admApplyPreviewZoomTransform() {
+      const img = document.getElementById('admZmPreviewImg');
+      const cross = document.getElementById('admZmCrosshair');
+      const btn = document.getElementById('admZmTestZoomBtn');
+      const x = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginX')?.value, 10) || 50));
+      const y = Math.min(95, Math.max(5, parseInt(document.getElementById('admZmOriginY')?.value, 10) || 50));
+      const maxPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale')?.value, 10) || 550));
+
+      if (img) {
+        img.style.transition = 'transform 0.35s ease';
+        img.style.transformOrigin = `${x}% ${y}%`;
+        img.style.transform = admZmTestZoomActive ? `scale(${(maxPct / 100).toFixed(2)})` : 'scale(1)';
+      }
+      if (cross) {
+        cross.classList.toggle('hidden', admZmTestZoomActive);
+      }
+      if (btn) {
+        btn.textContent = admZmTestZoomActive ? '🖼️ Trở Về Toàn Cảnh' : '👁️ Xem Thử Góc Zoom';
+        btn.className = admZmTestZoomActive
+          ? 'bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-[11px]'
+          : 'bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/60 text-sky-300 font-extrabold px-2.5 py-0.5 rounded-lg text-[11px]';
+      }
+    }
+
+    function admToggleTestZoomPreview() {
+      admZmTestZoomActive = !admZmTestZoomActive;
+      admApplyPreviewZoomTransform();
+    }
+
+    function admHandleZoomScaleSlider(val) {
+      const maxPct = Math.min(1000, Math.max(200, parseInt(val, 10) || 550));
+      const badge = document.getElementById('admZmMaxScaleVal');
+      const summary = document.getElementById('admZmStepsSummary');
+      if (badge) badge.textContent = `${maxPct}%`;
+      if (summary) {
+        const steps = buildZoomStepsForItem({ maxZoomPct: maxPct });
+        summary.textContent = `Các nấc thu nhỏ trên TV: ${steps.map(s => s.label.replace(' (Toàn cảnh)', '')).join(' → ')}`;
+      }
+      admApplyPreviewZoomTransform();
+    }
 
     function admSetZoomPreview(src) {
       const ph = document.getElementById('admZmPlaceholder');
@@ -4287,10 +4377,14 @@
         ph.classList.add('hidden');
         wrap.classList.remove('hidden');
         admSyncCrosshairFromInputs();
+        admApplyPreviewZoomTransform();
       } else {
+        admZmTestZoomActive = false;
         img.src = '';
+        img.style.transform = 'scale(1)';
         wrap.classList.add('hidden');
         ph.classList.remove('hidden');
+        admApplyPreviewZoomTransform();
       }
     }
 
@@ -4302,10 +4396,16 @@
         cross.style.left = `${x}%`;
         cross.style.top = `${y}%`;
       }
+      admApplyPreviewZoomTransform();
     }
 
     function admPickZoomOriginOnPreview(event) {
       event.stopPropagation();
+      if (admZmTestZoomActive) {
+        admZmTestZoomActive = false;
+        admApplyPreviewZoomTransform();
+        return;
+      }
       const wrap = document.getElementById('admZmPreviewWrap');
       if (!wrap) return;
       const rect = wrap.getBoundingClientRect();
@@ -4358,11 +4458,15 @@
       const item = dbData.zoomItems[idx];
       if (!item) return;
       admZmPendingFile = null;
+      admZmTestZoomActive = false;
+      const maxPct = item.maxZoomPct || 550;
       document.getElementById('admZmEditIdx').value = String(idx);
       document.getElementById('admZmAnswer').value = item.answer || '';
       document.getElementById('admZmHint').value = item.hint || '';
       document.getElementById('admZmOriginX').value = item.originX || 50;
       document.getElementById('admZmOriginY').value = item.originY || 50;
+      document.getElementById('admZmMaxScale').value = maxPct;
+      admHandleZoomScaleSlider(maxPct);
       document.getElementById('admZmFile').value = '';
       document.getElementById('admZmImageUrl').value = (item.img && item.img.startsWith('http')) ? item.img : '';
 
@@ -4377,11 +4481,14 @@
 
     function admCancelEditZoomItem() {
       admZmPendingFile = null;
+      admZmTestZoomActive = false;
       document.getElementById('admZmEditIdx').value = '';
       document.getElementById('admZmAnswer').value = '';
       document.getElementById('admZmHint').value = '';
       document.getElementById('admZmOriginX').value = 50;
       document.getElementById('admZmOriginY').value = 50;
+      document.getElementById('admZmMaxScale').value = 550;
+      admHandleZoomScaleSlider(550);
       document.getElementById('admZmFile').value = '';
       document.getElementById('admZmImageUrl').value = '';
       document.getElementById('admZmFormHeading').textContent = '🔍 Thêm / Chỉnh Sửa Ảnh Zoom';
@@ -4398,6 +4505,7 @@
       const urlVal = document.getElementById('admZmImageUrl').value.trim();
       const originX = parseInt(document.getElementById('admZmOriginX').value, 10) || 50;
       const originY = parseInt(document.getElementById('admZmOriginY').value, 10) || 50;
+      const maxZoomPct = Math.min(1000, Math.max(200, parseInt(document.getElementById('admZmMaxScale').value, 10) || 550));
 
       if (!answer || !hint) return showToast('⚠️ Vui lòng nhập đầy đủ Đáp án và Câu gợi ý!');
 
@@ -4423,6 +4531,7 @@
             hint,
             originX,
             originY,
+            maxZoomPct,
             img: newImgRef || existing.img
           };
           await saveAllDataToIDB();
@@ -4435,7 +4544,7 @@
 
       if (!newImgRef) return showToast('⚠️ Vui lòng chọn file ảnh, kéo thả ảnh hoặc dán link ảnh!');
 
-      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, img: newImgRef });
+      dbData.zoomItems.push({ id: 'zm-' + Date.now(), answer, hint, originX, originY, maxZoomPct, img: newImgRef });
       await saveAllDataToIDB();
       admCancelEditZoomItem();
       renderAdminStudio();
